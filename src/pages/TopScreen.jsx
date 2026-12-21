@@ -43,7 +43,7 @@ export default function TopScreen({ user , onGoToSend }) {
           padding: "14px 16px",
           border: "none",
           borderRadius: "12px",
-          backgroundColor: "#0b5b58",
+          background: "linear-gradient(115deg, #960022, #d50930)",
           color: "#ffffff",
           fontSize: "16px",
           fontWeight: "bold",
