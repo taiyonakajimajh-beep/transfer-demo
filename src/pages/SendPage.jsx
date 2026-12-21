@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import TransferPage from './TransferPage.jsx'
 import './SendPage.css'
 
 export default function SendPage({ recipients, transactions, onBack }) {
@@ -10,8 +11,9 @@ export default function SendPage({ recipients, transactions, onBack }) {
     return () => window.removeEventListener('hashchange', updateHash)
   }, [])
 
-  if (recipients.some(person => hash === '#send/' + person.id)) {
-    return <main className="blank-transfer" />
+  const selected = recipients.find(person => hash === '#send/' + person.id)
+  if (selected) {
+    return <TransferPage recipient={selected} onBack={() => { window.location.hash = '' }} />
   }
 
   const latest = new Map()
