@@ -101,3 +101,49 @@ h2 { font-size: 1.15rem; }
   body { background: white; }
   .home { margin: 0 auto; box-shadow: none; }
 }
+/* 赤基調のデザイン */
+
+body {
+  color: #2d2024;
+}
+
+/* タイトル */
+.home > .heading h1 {
+  color: #ac0025;
+}
+
+/* アイコン */
+.demo, .avatar {
+  color: #b00027;
+  background: #ffebee;
+}
+
+/* ユーザー情報 */
+.profile {
+  border-color: #f0e4e6;
+}
+
+.profile p, .notice {
+  color: #695b60;
+}
+
+/* 預金残高カード */
+.balance {
+  background:
+    radial-gradient(circle at 105% 120%,
+      #ffffff12 35%, transparent 35.3%),
+    radial-gradient(circle at 105% 120%,
+      #ffffff0d 49%, transparent 49.3%),
+    linear-gradient(115deg, #960022, #d50930);
+}
+
+/* 背景 */
+@media (min-width: 481px) {
+  body {
+    background: #faf5f6;
+  }
+
+  .home {
+    box-shadow: 0 12px 38px #72001b12;
+  }
+}
