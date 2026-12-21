@@ -1,0 +1,86 @@
+import { useState } from 'react'
+import './TransferPage.css'
+
+// 1回あたりの送金上限額（円）
+const SOKIN_JOGEN = 50000
+
+export default function TransferPage({ recipient, onBack }) {
+  const [kingaku, setKingaku] = useState('')
+  const [sent, setSent] = useState(false)
+
+  const amount = Number(kingaku)
+  const isValid = kingaku !== '' && amount >= 1 && amount <= SOKIN_JOGEN
+  const isOver = amount > SOKIN_JOGEN
+
+  const handleChange = (event) => {
+    // 半角数字だけを受け付けます。
+    setKingaku(event.target.value.replace(/[^0-9]/g, ''))
+  }
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    if (isValid) setSent(true)
+  }
+
+  return (
+    <main className="home transfer">
+      <header className="heading">
+        <button type="button" className="send-back" onClick={onBack}>← 送金相手を選択</button>
+        <span className="demo">デモ</span>
+      </header>
+
+      {sent ? (
+        <section className="transfer-done" aria-live="polite">
+          <h1>送金しました</h1>
+          <p>
+            {recipient.name}さんに
+            {amount.toLocaleString('ja-JP')}円を送金しました。
+          </p>
+          <button type="button" className="transfer-submit" onClick={onBack}>
+            送金相手の一覧へ戻る
+          </button>
+        </section>
+      ) : (
+        <form onSubmit={handleSubmit}>
+          <section className="transfer-section" aria-labelledby="transfer-to">
+            <h2 id="transfer-to">送金先</h2>
+            <div className="profile transfer-recipient">
+              <span className="avatar" aria-hidden="true">{recipient.icon}</span>
+              <p>{recipient.name}</p>
+            </div>
+          </section>
+
+          <section className="transfer-section" aria-labelledby="transfer-limit">
+            <h2 id="transfer-limit">送金上限額</h2>
+            <p className="transfer-limit">
+              {SOKIN_JOGEN.toLocaleString('ja-JP')}<span>円</span>
+            </p>
+          </section>
+
+          <section className="transfer-section">
+            <h2><label htmlFor="transfer-amount">送金金額</label></h2>
+            <div className={'transfer-input' + (isOver ? ' error' : '')}>
+              <input
+                id="transfer-amount"
+                type="text"
+                inputMode="numeric"
+                placeholder="金額"
+                value={kingaku}
+                onChange={handleChange}
+                aria-describedby="transfer-error"
+              />
+              <span>円</span>
+            </div>
+            <p id="transfer-error" className="transfer-error" aria-live="polite">
+              {isOver && `送金上限額（${SOKIN_JOGEN.toLocaleString('ja-JP')}円）を超えています。`}
+            </p>
+          </section>
+
+          <button type="submit" className="transfer-submit" disabled={!isValid}>
+            送金
+          </button>
+        </form>
+      )}
+    </main>
+  )
+}
