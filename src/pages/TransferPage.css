@@ -1,0 +1,84 @@
+.transfer button {
+  cursor: pointer;
+  font: inherit;
+  border: none;
+}
+
+.transfer-section { margin-top: 28px; }
+
+.transfer-section h2 {
+  font-size: 0.95rem;
+  color: #695b60;
+}
+
+.transfer-recipient {
+  margin: 12px 0 0;
+  padding-top: 0;
+  border-top: none;
+  font-weight: 600;
+}
+
+.transfer-limit {
+  margin-top: 8px;
+  text-align: right;
+  font-size: 1.4rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.transfer-limit span,
+.transfer-input span {
+  margin-left: 6px;
+  font-size: 1rem;
+}
+
+.transfer-input {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: 1px solid #f0e4e6;
+  border-radius: 12px;
+  background: white;
+}
+
+.transfer-input:focus-within { border-color: #ac0025; }
+.transfer-input.error { border-color: #d50930; }
+
+.transfer-input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: 1.2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.transfer-error {
+  min-height: 1.4em;
+  margin-top: 6px;
+  color: #d50930;
+  font-size: 0.85rem;
+}
+
+.transfer-submit {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #960022, #d50930);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.transfer-submit:disabled {
+  background: #cfc6c8;
+  cursor: not-allowed;
+}
+
+.transfer-done { margin-top: 28px; text-align: center; }
+.transfer-done h1 { color: #ac0025; }
+.transfer-done p { margin-top: 12px; color: #695b60; }
