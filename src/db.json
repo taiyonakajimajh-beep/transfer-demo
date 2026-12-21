@@ -6,6 +6,57 @@
       "icon": "青",
       "kozaBango": "0123456",
       "zandaka": 80000
+    },
+    {
+      "id": "2",
+      "name": "桜井 花",
+      "icon": "桜",
+      "kozaBango": "0234567",
+      "zandaka": 0
+    },
+    {
+      "id": "3",
+      "name": "高橋 陸",
+      "icon": "高",
+      "kozaBango": "1345678",
+      "zandaka": 0
+    },
+    {
+      "id": "4",
+      "name": "森 美月",
+      "icon": "森",
+      "kozaBango": "2456789",
+      "zandaka": 0
+    }
+  ],
+  "history": [
+    {
+      "id": 4,
+      "date": "2026-12-21T10:15:00+09:00",
+      "type": "sent",
+      "amount": 3000,
+      "partnerId": "2"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-20T18:40:00+09:00",
+      "type": "received",
+      "amount": 5000,
+      "partnerId": "3"
+    },
+    {
+      "id": 2,
+      "date": "2026-12-18T12:05:00+09:00",
+      "type": "sent",
+      "amount": 1200,
+      "partnerId": "4"
+    },
+    {
+      "id": 1,
+      "date": "2026-12-16T09:30:00+09:00",
+      "type": "received",
+      "amount": 8000,
+      "partnerId": "2"
     }
   ]
 }

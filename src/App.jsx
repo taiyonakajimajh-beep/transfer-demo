@@ -9,7 +9,8 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState('home')
 
   if (currentPage === 'send') {
-    return <SendPage onBack={() => setCurrentPage('home')} />
+    const recipients = db.userTable.filter(user => user.id !== currentUser.id)
+    return <SendPage recipients={recipients} transactions={db.history} onBack={() => setCurrentPage('home')} />
   }
 
   return (
