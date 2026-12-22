@@ -22,15 +22,20 @@ test('あとから届いた古い日付のお知らせも、見ていなけれ�
   assert.equal(countUnread(withOld, ['a', 'b']), 1)
 })
 
-// TODO: ダミー通知を消すときは、このテストも消す
-test('ダミー通知は、自分以外の2人からの請求として新しい順に2件出る', () => {
+test('送金を受け取ったらお知らせになる（請求への支払いはその旨も出す）', () => {
   const data = {
-    userTable: [{ id: '1', name: '青山 そら' }, { id: '2', name: '桜井 花' }, { id: '3', name: '高橋 陸' }],
-    history: [],
+    userTable: [{ id: '1', name: '青山 そら' }, { id: '2', name: '桜井 花' }],
     requests: [],
+    history: [
+      { id: 1, date: '2026-12-22T10:00:00+09:00', type: 'sent', amount: 2000, ownerId: '2', partnerId: '1' },
+      { id: 2, date: '2026-12-22T11:00:00+09:00', type: 'sent', amount: 3000, ownerId: '2', partnerId: '1', requestId: '1:1', message: '飲み会代' },
+    ],
   }
   const list = notificationsFor(data, '1')
-  assert.equal(list.length, 2)
-  assert.equal(list[0].title, '桜井 花さんから3,000円の請求が届きました')
-  assert.equal(list[1].title, '高橋 陸さんから1,500円の請求が届きました')
+  assert.deepEqual(list.map(item => [item.title, item.body]), [
+    ['桜井 花さんから3,000円を受け取りました', '請求への支払い：飲み会代'],
+    ['桜井 花さんから2,000円を受け取りました', ''],
+  ])
+  // 送った側（桜井さん）には出ない
+  assert.equal(notificationsFor(data, '2').length, 0)
 })

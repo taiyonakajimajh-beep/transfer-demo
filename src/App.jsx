@@ -12,7 +12,7 @@ import { countUnread, notificationsFor, readSeenIds, saveSeenIds } from './notif
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
 import RequestStatusPage from './pages/RequestStatusPage.jsx'
-import { historyFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
+import { historyFor, parseRequest, receivedRequestsFor, recordRequest, requestStatusFor, transfer } from './payment.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -167,7 +167,9 @@ export default function App() {
   // お知らせ（請求が届いたときなど）と未読の数
   const notifications = notificationsFor(accounts, currentUser.id)
   const seenIds = readSeenIds(currentUser.id)
-  const unreadCount = countUnread(notifications, seenIds)
+    const unreadCount = countUnread(notifications, seenIds)
+  // 自分に届いた請求のうち、まだ支払っていないもの
+  const unpaidRequests = receivedRequestsFor(accounts, currentUser.id).filter(item => !item.paid)
 
   // 押したお知らせ（id の配列）を既読にする
   function markAsRead(ids) {
@@ -178,6 +180,8 @@ export default function App() {
   if (currentPage === 'notifications') {
     return (
       <NotificationsPage
+        requests={unpaidRequests}
+        users={userTable}
         notifications={notifications}
         seenIds={seenIds}
         onRead={(id) => markAsRead([id])}
@@ -256,7 +260,7 @@ export default function App() {
 
       onGoToIcon={() => setCurrentPage('icon')}
       onGoToHistory={() => setCurrentPage('history')}
-      unreadCount={unreadCount}
+      unreadCount={unreadCount + unpaidRequests.length}
       // お知らせ画面を開くだけでは既読にしない（1件ずつ押したら既読）
       onGoToNotifications={() => setCurrentPage('notifications')}
       onLogout={() => {
