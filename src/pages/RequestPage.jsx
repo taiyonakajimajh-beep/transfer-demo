@@ -7,22 +7,24 @@ export default function RequestPage({ requesterId, onBack }) {
   const [seikyuKingaku, setSeikyuKingaku] = useState('')
   const [message, setMessage] = useState('')
   // ボタンの下に出すお知らせ（コピー完了・エラー）
+  const [requestLink, setRequestLink] = useState('')
   const [notice, setNotice] = useState('')
 
   // 請求リンクを作ってクリップボードにコピーする
   const handleCopy = async () => {
     let link
     try {
-      link = createRequestLink({ amount: seikyuKingaku, message, requesterId })
+      link = requestLink || createRequestLink({ amount: seikyuKingaku, message, requesterId })
     } catch (error) {
       setNotice(error.message)
       return
     }
     try {
+      setRequestLink(link)
       await navigator.clipboard.writeText(link)
       setNotice('請求リンクをコピーしました')
     } catch {
-      setNotice('請求コピーできませんでした')
+      setNotice('コピーできませんでした。下のリンクを利用してください。')
     }
   }
 
@@ -55,6 +57,7 @@ export default function RequestPage({ requesterId, onBack }) {
             value={seikyuKingaku}
             onChange={(event) => {
               setSeikyuKingaku(event.target.value.replace(/[^0-9]/g, ''))
+              setRequestLink('')
               setNotice('')
             }}
           />
@@ -73,6 +76,7 @@ export default function RequestPage({ requesterId, onBack }) {
           value={message}
           onChange={(event) => {
             setMessage(event.target.value)
+            setRequestLink('')
             setNotice('')
           }}
           rows={3}
@@ -87,6 +91,7 @@ export default function RequestPage({ requesterId, onBack }) {
       <p className="request-copied" aria-live="polite">
         {notice}
       </p>
+      {requestLink && <a className="request-link" href={requestLink}>{requestLink}</a>}
     </main>
   )
 }
