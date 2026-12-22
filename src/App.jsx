@@ -7,6 +7,8 @@ import PaymentPage from './pages/PaymentPage.jsx'
 
 import IconSelectPage from './pages/IconSelectPage.jsx'
 import HistoryPage from './pages/HistoryPage.jsx'
+import NotificationsPage from './pages/NotificationsPage.jsx'
+import { countUnread, notificationsFor, readSeenIds, saveSeenIds } from './notifications.js'
 import db from './db.json'
 import RequestStatusPage from './pages/RequestStatusPage.jsx'
 import { historyFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
@@ -32,6 +34,8 @@ export default function App() {
   const [hash, setHash] = useState(window.location.hash)
   // ログイン中のユーザーのID（未ログインなら null）
   const [activeId, setActiveId] = useState(() => sessionStorage.getItem(sessionKey))
+  // 既読にしたお知らせの id（変更したときに画面を描き直すための状態。保存先は localStorage）
+  const [seenVersion, setSeenVersion] = useState(0)
 
   const request = accounts && parseRequest(hash, accounts.userTable)
 
@@ -147,6 +151,29 @@ export default function App() {
     setCurrentPage('request')
   }
 
+  // お知らせ（請求が届いたときなど）と未読の数
+  const notifications = notificationsFor(accounts, currentUser.id)
+  const seenIds = readSeenIds(currentUser.id)
+  const unreadCount = countUnread(notifications, seenIds)
+
+  // 押したお知らせ（id の配列）を既読にする
+  function markAsRead(ids) {
+    saveSeenIds(currentUser.id, ids)
+    setSeenVersion(seenVersion + 1)
+  }
+
+  if (currentPage === 'notifications') {
+    return (
+      <NotificationsPage
+        notifications={notifications}
+        seenIds={seenIds}
+        onRead={(id) => markAsRead([id])}
+        onReadAll={() => markAsRead(notifications.map(item => item.id))}
+        onBack={() => setCurrentPage('home')}
+      />
+    )
+  }
+
   if (currentPage === 'history') {
     return (
       <HistoryPage
@@ -216,6 +243,9 @@ export default function App() {
 
       onGoToIcon={() => setCurrentPage('icon')}
       onGoToHistory={() => setCurrentPage('history')}
+      unreadCount={unreadCount}
+      // お知らせ画面を開くだけでは既読にしない（1件ずつ押したら既読）
+      onGoToNotifications={() => setCurrentPage('notifications')}
       onLogout={() => {
         // ログアウトしてログイン画面に戻る（送金画面の #send/○ も消す）
         window.location.hash = ''
