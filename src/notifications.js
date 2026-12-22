@@ -1,4 +1,5 @@
 // お知らせ（通知）の一覧と、既読の管理
+import { requestHash } from './directRequest.js'
 
 // ユーザーごとに「既読にしたお知らせの id」を保存するキー
 // （「開いたら全部既読」だったころの記録の影響を受けないよう、キーの名前を分けている）
@@ -10,6 +11,8 @@ const seenKey = 'transfer-demo.notificationsRead'
 //   date  … ISO 形式の日時（並べ替えと表示に使う）
 //   title … 1行目に太字で出す見出し
 //   body  … 2行目に出す説明（省略可）
+//   action … 押したときに開く画面の「#request?...」（請求の支払い画面。省略可）
+//   paid  … 請求をもう支払ったかどうか（請求のお知らせのみ）
 export function notificationsFor(data, userId) {
   const list = []
 
@@ -31,19 +34,23 @@ export function notificationsFor(data, userId) {
     })
   })
 
-  // TODO: 請求が来たらここにお知らせを追加する。
-  // 今の請求の記録（data.requests）には「誰に宛てた請求か」が入っていないため、
-  // 宛先（例: toId）を記録するようにしたあと、次のように足す想定。
-  //
-  // for (const item of data.requests ?? []) {
-  //   if (item.toId !== userId) continue
-  //   list.push({
-  //     id: 'request:' + item.requestId,
-  //     date: item.createdAt,
-  //     title: `${請求者の名前}さんから${item.amount}円の請求が届きました`,
-  //     body: item.message,
-  //   })
-  // }
+  // 相手を指定して送られた請求（宛先 toId が自分のもの）
+  for (const item of data.requests ?? []) {
+    if (item.toId !== userId) continue
+    const from = (data.userTable ?? []).find(user => user.id === item.requesterId)
+    const paid = (data.history ?? []).some(
+      record => record.requestId === item.requestId && record.ownerId === userId
+    )
+    list.push({
+      id: 'request:' + item.requestId,
+      date: item.createdAt,
+      title: `${from?.name ?? '不明なユーザー'}さんから${item.amount.toLocaleString('ja-JP')}円の請求が届きました`,
+      body: item.message,
+      // 押したときに開く支払い画面
+      action: requestHash(item),
+      paid,
+    })
+  }
 
   return list.sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
 }

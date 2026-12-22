@@ -39,18 +39,22 @@ export default function NotificationsPage({ notifications, seenIds, onRead, onRe
         <ul className="notifications-list">
           {notifications.map(item => (
             <li key={item.id}>
-              {/* 押すと、このお知らせだけ既読になる */}
+              {/* 押すと、このお知らせだけ既読になる（請求のお知らせなら支払い画面も開く） */}
               <button
                 type="button"
                 className={'notifications-item' + (isUnread(item) ? ' unread' : '')}
-                onClick={() => onRead(item.id)}
+                onClick={() => onRead(item)}
               >
                 <span className="notifications-item-title">
                   {isUnread(item) && <span className="notifications-new">未読</span>}
+                  {item.paid && <span className="notifications-paid">支払い済み</span>}
                   {item.title}
                 </span>
                 {item.body && <span className="notifications-item-body">{item.body}</span>}
-                <span className="notifications-item-date">{formatDate(item.date)}</span>
+                <span className="notifications-item-date">
+                  {formatDate(item.date)}
+                  {item.action && !item.paid && <span className="notifications-action">支払い画面へ ›</span>}
+                </span>
               </button>
             </li>
           ))}

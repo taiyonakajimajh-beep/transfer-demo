@@ -1,0 +1,83 @@
+/* 請求方法を選ぶ画面（赤基調） */
+
+.request-choice-back {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  cursor: pointer;
+}
+
+.request-choice-title {
+  margin-top: 28px;
+  color: #ac0025;
+}
+
+.request-choice-list {
+  display: grid;
+  gap: 14px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 選択肢1つ分（押せるカード） */
+.request-choice-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 18px 44px 18px 18px;
+  border: 1px solid #f0e4e6;
+  border-radius: 16px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 右端の矢印 */
+.request-choice-item::after {
+  content: '›';
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  color: #ac0025;
+  font-size: 1.6rem;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.request-choice-item:hover { border-color: #d50930; background: #fff7f8; }
+.request-choice-item:focus-visible { outline: 3px solid #d50930; outline-offset: 2px; }
+
+.request-choice-name {
+  display: block;
+  color: #ac0025;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.request-choice-note {
+  display: block;
+  margin-top: 6px;
+  color: #695b60;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* ナイトモード */
+html[data-theme="dark"] .home :is(
+  .request-choice-back, .request-choice-title, .request-choice-name
+) { color: var(--accent); }
+html[data-theme="dark"] .home .request-choice-item::after { color: var(--accent); }
+html[data-theme="dark"] .home .request-choice-item {
+  background: var(--field);
+  border-color: #777783;
+}
+html[data-theme="dark"] .home .request-choice-item:hover {
+  background: var(--soft);
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .home .request-choice-note { color: var(--muted); }
