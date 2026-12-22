@@ -84,17 +84,17 @@ export default function App() {
 
   const history = historyFor(accounts, currentUser.id)
 
-  function handleTransfer(partnerId, amount, request) {
+  function handleTransfer(partnerId, amount, request, message = '') {
     try {
-      const next = transfer(readAccounts(), currentUser.id, partnerId, amount, request)
-      
+      const next = transfer(readAccounts(), currentUser.id, partnerId, amount, request, message)
       if (!next) return false
-      save(next)
-      return true
-    } catch {
-      return false
-    }
+    localStorage.setItem(storageKey, JSON.stringify(next))
+    setAccounts(next)
+    return true
+  } catch {
+    return false
   }
+}
     // 請求リンクを作成したら、その請求を記録する
   function handleCreateRequest(link) {
     const created = parseRequest(new URL(link).hash, userTable)
