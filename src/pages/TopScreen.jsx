@@ -7,7 +7,7 @@ import HistoryList, { sortByNewest } from '../HistoryList.jsx'
 // 口座ホームに出す取引履歴の件数
 const RECENT_COUNT = 5
 
-export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onGoToRequestStatus, onLogout, onGoToIcon, onGoToHistory }) {
+export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onGoToRequestStatus, onLogout, onGoToIcon, onGoToHistory, onGoToNotifications, unreadCount = 0 }) {
 
   const [visible, setVisible] = useState(true)
 
@@ -19,6 +19,26 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
       <header className="heading">
         <h1>口座ホーム</h1>
         <div className="heading-right">
+          {/* 通知ボタン（ベルのマーク）。未読があれば数を出す */}
+          <button
+            type="button"
+            className="notify-button"
+            onClick={onGoToNotifications}
+            aria-label={unreadCount > 0 ? `お知らせ（未読${unreadCount}件）` : 'お知らせ'}
+            title="お知らせ"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
+              fill="none" stroke="currentColor" strokeWidth="2"
+              strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            {unreadCount > 0 && (
+              <span className="notify-badge" aria-hidden="true">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </button>
           {/* ログアウトボタン（ドアから出る矢印のマーク） */}
           <button
             type="button"

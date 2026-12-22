@@ -1,0 +1,67 @@
+/* お知らせ画面（赤基調） */
+
+/* 口座ホームに戻るボタン */
+.notifications-back {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  cursor: pointer;
+}
+
+.notifications-title {
+  margin-top: 28px;
+  color: #ac0025;
+}
+
+.notifications-empty {
+  margin-top: 20px;
+  color: #695b60;
+  font-size: 0.9rem;
+}
+
+/* お知らせの一覧 */
+.notifications-list {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid #f0e4e6;
+}
+
+.notifications-item {
+  padding: 14px 4px;
+  border-top: 1px solid #f0e4e6;
+}
+
+/* 未読のお知らせは背景を薄い赤にする */
+.notifications-item.unread {
+  background: #fff7f8;
+}
+
+.notifications-item-title {
+  font-weight: 600;
+}
+
+.notifications-new {
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: #d50930;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+
+.notifications-item-body {
+  margin-top: 4px;
+  color: #695b60;
+  font-size: 0.875rem;
+}
+
+.notifications-item-date {
+  margin-top: 4px;
+  color: #a99ca0;
+  font-size: 0.8rem;
+}

@@ -7,6 +7,8 @@ import PaymentPage from './pages/PaymentPage.jsx'
 
 import IconSelectPage from './pages/IconSelectPage.jsx'
 import HistoryPage from './pages/HistoryPage.jsx'
+import NotificationsPage from './pages/NotificationsPage.jsx'
+import { countUnread, notificationsFor, readSeenIds, saveSeenIds } from './notifications.js'
 import db from './db.json'
 import RequestStatusPage from './pages/RequestStatusPage.jsx'
 import { historyFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
@@ -32,6 +34,8 @@ export default function App() {
   const [hash, setHash] = useState(window.location.hash)
   // ログイン中のユーザーのID（未ログインなら null）
   const [activeId, setActiveId] = useState(() => sessionStorage.getItem(sessionKey))
+  // お知らせ画面を開く直前に既読だったお知らせの id（それ以外を未読として表示する）
+  const [shownSeenIds, setShownSeenIds] = useState([])
 
   const request = accounts && parseRequest(hash, accounts.userTable)
 
@@ -147,6 +151,20 @@ export default function App() {
     setCurrentPage('request')
   }
 
+  // お知らせ（請求が届いたときなど）と未読の数
+  const notifications = notificationsFor(accounts, currentUser.id)
+  const unreadCount = countUnread(notifications, readSeenIds(currentUser.id))
+
+  if (currentPage === 'notifications') {
+    return (
+      <NotificationsPage
+        notifications={notifications}
+        seenIds={shownSeenIds}
+        onBack={() => setCurrentPage('home')}
+      />
+    )
+  }
+
   if (currentPage === 'history') {
     return (
       <HistoryPage
@@ -216,6 +234,13 @@ export default function App() {
 
       onGoToIcon={() => setCurrentPage('icon')}
       onGoToHistory={() => setCurrentPage('history')}
+      unreadCount={unreadCount}
+      onGoToNotifications={() => {
+        // 開く前の既読の一覧を覚えてから、今あるお知らせをすべて既読にする（未読の数は0になる）
+        setShownSeenIds(readSeenIds(currentUser.id))
+        saveSeenIds(currentUser.id, notifications)
+        setCurrentPage('notifications')
+      }}
       onLogout={() => {
         // ログアウトしてログイン画面に戻る（送金画面の #send/○ も消す）
         window.location.hash = ''
