@@ -1,3 +1,4 @@
+import DigitInput from '../DigitInput.jsx'
 import { useEffect, useState } from 'react'
 import './LoginPage.css'
 
@@ -101,18 +102,16 @@ export default function LoginPage({ users, onLogin }) {
       <form onSubmit={handleSubmit}>
         <section className="login-section">
           <h2><label htmlFor="login-koza">口座番号</label></h2>
-          <input
+          <DigitInput
             id="login-koza"
             className="login-input"
             type="text"
-            inputMode="numeric"
             autoComplete="username"
             placeholder="7桁の口座番号"
             maxLength={7}
             value={kozaBango}
-            onChange={(event) => {
-              // 半角数字だけを受け付けます。
-              setKozaBango(event.target.value.replace(/[^0-9]/g, ''))
+            onValueChange={digits => {
+              setKozaBango(digits)
               setError('')
             }}
           />
@@ -121,18 +120,17 @@ export default function LoginPage({ users, onLogin }) {
         <section className="login-section">
           <h2><label htmlFor="login-password">パスワード</label></h2>
           <div className="login-password">
-            <input
+            <DigitInput
               id="login-password"
               className="login-input"
               type={showPassword ? 'text' : 'password'}
-              inputMode="numeric"
               autoComplete="current-password"
               placeholder="数字1桁"
               maxLength={1}
               value={password}
               disabled={isLocked}
-              onChange={(event) => {
-                setPassword(event.target.value.replace(/[^0-9]/g, ''))
+              onValueChange={digits => {
+                setPassword(digits)
                 setError('')
               }}
               aria-describedby="login-error"
