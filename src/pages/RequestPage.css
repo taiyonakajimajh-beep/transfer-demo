@@ -81,3 +81,17 @@
 .request-message::placeholder {
   color: #a99ca0;
 }
+
+
+/* 請求上限額を超えた場合の枠線 */
+.request-input.error {
+  border-color: #d50930;
+}
+
+/* エラーメッセージ */
+.request-error {
+  min-height: 1.4em;
+  margin-top: 6px;
+  color: #d50930;
+  font-size: 0.85rem;
+}
