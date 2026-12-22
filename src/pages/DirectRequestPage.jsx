@@ -3,6 +3,7 @@ import DigitInput from '../DigitInput.jsx'
 import { UserIcon } from '../icons.jsx'
 import './RequestPage.css'
 import './DirectRequestPage.css'
+import { findRecipient } from '../recipients.js'
 
 // 1回あたりの請求上限額（円）。請求リンクの作成画面と同じ
 const SEIKYU_JOGEN = 50000
@@ -11,17 +12,44 @@ const SEIKYU_JOGEN = 50000
 // candidates … 選べる相手（登録している送金先）
 // initialPartner … 最初から選んでおく相手（取引履歴から来たときなど。なければ null）
 // onSend(toId, amount, message) … 送れたら null、送れなければエラーの文言を返す
-export default function DirectRequestPage({ candidates, initialPartner, onSend, onBack, onHome }) {
+export default function DirectRequestPage({ candidates, users, owner, onAddRecipient, initialPartner, onSend, onBack, onHome }) {
   const [partnerId, setPartnerId] = useState(initialPartner?.id ?? null)
   const [kingaku, setKingaku] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [sent, setSent] = useState(null)
 
-  // 取引履歴から選んだ相手が送金先に登録されていなくても、一覧の先頭に出す
-  const people = initialPartner && !candidates.some(person => person.id === initialPartner.id)
-    ? [initialPartner, ...candidates]
-    : candidates
+ 
+    // 新しい相手の追加（口座番号で検索する欄）
+  const [adding, setAdding] = useState(false)
+  const [number, setNumber] = useState('')
+  const [searched, setSearched] = useState(false)
+  const [remember, setRemember] = useState(true)
+  const [addedPerson, setAddedPerson] = useState(null)
+  const found = searched ? findRecipient(users, owner, number) : {}
+  // 送金用の文言なので、自分の口座のときだけ請求用に言い換える
+  const searchError = found.error?.replace('送金', '請求')
+
+  // 一覧に出す相手：取引履歴から選んだ相手・今回追加した相手（未登録でも出す）＋登録済みの送金先
+  const people = [initialPartner, addedPerson, ...candidates]
+    .filter(Boolean)
+    .filter((person, index, list) => list.findIndex(other => other.id === person.id) === index)
+
+  // 検索した相手を選ぶ（「送金相手にも登録する」場合は登録もする）
+  const chooseFound = () => {
+    const { person, registered } = found
+    if (remember && !registered && !onAddRecipient(person.id)) {
+      setError('相手を登録できませんでした。もう一度お試しください。')
+      return
+    }
+    setAddedPerson(person)
+    setPartnerId(person.id)
+    setAdding(false)
+    setNumber('')
+    setSearched(false)
+    setError('')
+  }
+
   const partner = people.find(person => person.id === partnerId)
 
   const amount = Number(kingaku)
@@ -93,6 +121,62 @@ export default function DirectRequestPage({ candidates, initialPartner, onSend, 
                 </li>
               ))}
             </ul>
+          )}
+
+          {/* 新しい相手を口座番号で探して追加する */}
+          {!adding ? (
+            <button type="button" className="direct-request-add" onClick={() => setAdding(true)}>
+              ＋ 新しい相手を追加
+            </button>
+          ) : (
+            <div className="direct-request-add-box">
+              <label htmlFor="direct-request-number">口座番号（7桁）</label>
+              <div className="direct-request-search">
+                <DigitInput
+                  id="direct-request-number"
+                  autoComplete="off"
+                  placeholder="例：1234567"
+                  value={number}
+                  onValueChange={digits => {
+                    setNumber(digits)
+                    setSearched(false)
+                  }}
+                />
+                <button type="button" onClick={() => setSearched(true)}>検索する</button>
+              </div>
+              <div aria-live="polite">
+                {searchError && <p className="request-error">{searchError}</p>}
+                {found.person && (
+                  <div className="direct-request-found">
+                    <span className="avatar" aria-hidden="true"><UserIcon user={found.person} /></span>
+                    <span className="direct-request-person-info">
+                      <span className="direct-request-person-name">{found.person.name}</span>
+                      <span className="direct-request-person-koza">口座番号　{found.person.kozaBango}</span>
+                    </span>
+                    {!found.registered && (
+                      <label className="direct-request-remember">
+                        <input
+                          type="checkbox"
+                          checked={remember}
+                          onChange={event => setRemember(event.target.checked)}
+                        />
+                        送金相手にも登録する
+                      </label>
+                    )}
+                    <button type="button" className="direct-request-choose" onClick={chooseFound}>
+                      この人に請求する
+                    </button>
+                  </div>
+                )}
+              </div>
+              <button type="button" className="direct-request-add-cancel" onClick={() => {
+                setAdding(false)
+                setNumber('')
+                setSearched(false)
+              }}>
+                やめる
+              </button>
+            </div>
           )}
         </section>
 

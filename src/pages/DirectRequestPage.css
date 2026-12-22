@@ -78,3 +78,90 @@ html[data-theme="dark"] .home .direct-request-person.selected {
   background: var(--soft);
   border-color: var(--accent);
 }
+
+/* 新しい相手を追加 */
+.direct-request-add {
+  margin-top: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.direct-request-add-box {
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid #f0e4e6;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.direct-request-add-box > label {
+  font-size: 0.85rem;
+  color: #695b60;
+}
+
+.direct-request-search {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.direct-request-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #f0e4e6;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.direct-request-search button,
+.direct-request-choose {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(115deg, #960022, #d50930);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.direct-request-found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.direct-request-found .avatar {
+  flex: 0 0 40px;
+  height: 40px;
+  font-size: 1rem;
+}
+
+.direct-request-remember {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: #695b60;
+}
+
+.direct-request-choose {
+  flex-basis: 100%;
+}
+
+.direct-request-add-cancel {
+  margin-top: 10px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #695b60;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}

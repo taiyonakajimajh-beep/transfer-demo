@@ -252,8 +252,11 @@ export default function App() {
       .map(id => userTable.find(user => user.id === id))
       .filter(Boolean)
     return (
-      <DirectRequestPage
+            <DirectRequestPage
         candidates={candidates}
+        users={userTable}
+        owner={currentUser}
+        onAddRecipient={handleAddRecipient}
         initialPartner={requestPartner}
         onSend={handleSendRequest}
         onBack={() => setCurrentPage('requestChoice')}
