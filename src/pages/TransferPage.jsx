@@ -4,22 +4,30 @@ import './TransferPage.css'
 // 1回あたりの送金上限額（円）
 const SOKIN_JOGEN = 50000
 
-export default function TransferPage({ recipient, onBack }) {
+export default function TransferPage({ recipient, balance, onTransfer, onBack }) {
   const [kingaku, setKingaku] = useState('')
   const [sent, setSent] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const amount = Number(kingaku)
-  const isValid = kingaku !== '' && amount >= 1 && amount <= SOKIN_JOGEN
   const isOver = amount > SOKIN_JOGEN
+  const isShort = amount > balance
+  const isValid = kingaku !== '' && amount >= 1 && !isOver && !isShort
 
   const handleChange = (event) => {
     // 半角数字だけを受け付けます。
     setKingaku(event.target.value.replace(/[^0-9]/g, ''))
+    setFailed(false)
   }
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    if (isValid) setSent(true)
+    if (!isValid) return
+    if (onTransfer(recipient.id, amount)) {
+      setSent(true)
+    } else {
+      setFailed(true)
+    }
   }
 
   return (
@@ -73,6 +81,8 @@ export default function TransferPage({ recipient, onBack }) {
             </div>
             <p id="transfer-error" className="transfer-error" aria-live="polite">
               {isOver && `送金上限額（${SOKIN_JOGEN.toLocaleString('ja-JP')}円）を超えています。`}
+              {!isOver && isShort && '残高が不足しています。'}
+              {failed && '送金できませんでした。'}
             </p>
           </section>
 
