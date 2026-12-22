@@ -75,6 +75,31 @@ export default function LoginPage({ users, onLogin }) {
       </form>
 
       <p className="notice">練習用の架空の口座です。</p>
+
+      {/* TODO: 後で消す（動作確認用に、各メンバーのログイン情報を表示） */}
+      <section className="login-hint" aria-labelledby="login-hint-title">
+        <h2 id="login-hint-title">
+          ログイン情報一覧 <span className="login-hint-tag">後で消す</span>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">名前</th>
+              <th scope="col">口座番号</th>
+              <th scope="col">パスワード</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map(person => (
+              <tr key={person.id}>
+                <td>{person.name}</td>
+                <td>{person.kozaBango}</td>
+                <td>{person.password}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </main>
   )
 }

@@ -67,3 +67,49 @@
   background: #cfc6c8;
   cursor: not-allowed;
 }
+
+/* TODO: 後で消す（ログイン情報一覧） */
+.login-hint {
+  margin-top: 24px;
+  padding: 14px 16px;
+  border: 1px dashed #d50930;
+  border-radius: 12px;
+  background: #fff7f8;
+}
+
+.login-hint h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #695b60;
+}
+
+.login-hint-tag {
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: #d50930;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.login-hint table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.login-hint th,
+.login-hint td {
+  padding: 6px 4px;
+  border-top: 1px solid #f0e4e6;
+  text-align: left;
+}
+
+.login-hint th {
+  color: #695b60;
+  font-weight: 600;
+}
