@@ -4,6 +4,7 @@ import './RequestPage.css'
 
 export default function RequestPage({ onBack }) {
   const [seikyuKingaku, setSeikyuKingaku] = useState('')
+  const [message, setMessage] = useState('')
 
   return (
     <main className="home request">
@@ -38,6 +39,21 @@ export default function RequestPage({ onBack }) {
           />
           <span>円</span>
         </div>
+      </section>
+
+      <section className="request-section">
+        <h2>
+          <label htmlFor="request-message">メッセージ（任意）</label>
+        </h2>
+        <textarea
+          id="request-message"
+          className="request-message"
+          placeholder="例：飲み会代お願いします！"
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          rows={3}
+          maxLength={100}
+        />
       </section>
     </main>
   )

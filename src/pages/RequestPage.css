@@ -55,3 +55,29 @@
   margin-left: 6px;
   font-size: 1rem;
 }
+
+/* メッセージ入力欄 */
+.request-message {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: 1px solid #f0e4e6;
+  border-radius: 12px;
+  background: white;
+  color: #695b60;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+.request-message:focus {
+  border-color: #ac0025;
+}
+
+.request-message::placeholder {
+  color: #a99ca0;
+}
