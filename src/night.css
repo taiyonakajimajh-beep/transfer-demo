@@ -1,0 +1,124 @@
+.theme-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffebee;
+  color: #ac0025;
+  font: 24px/1 "Segoe UI Symbol", sans-serif;
+  cursor: pointer;
+}
+.theme-button:hover { background: #ffd9df; }
+.theme-button:focus-visible { outline: 3px solid #ac0025; outline-offset: 2px; }
+
+/* ここからはナイトモードだけに適用 */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111116;
+  --panel: #1d1d25;
+  --field: #292933;
+  --line: #474752;
+  --ink: #f8f6fa;
+  --muted: #c3bfcb;
+  --accent: #ff91a5;
+  --soft: #40232f;
+  background: var(--page);
+}
+
+html[data-theme="dark"] body {
+  background: var(--page);
+  color: var(--ink);
+}
+html[data-theme="dark"] .home {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 12px 38px #0003;
+}
+
+/* タイトル、戻る操作、出金 */
+html[data-theme="dark"] .home :is(
+  .heading h1, .request-title, .history-page-title, .icon-select-title,
+  .transfer-done h1, .request-back, .send-back, .history-back,
+  .icon-select-back, .transfer-home, .login-eye, .request-copied,
+  .history-amount.sent, .login-error, .transfer-error, .request-error
+) { color: var(--accent); }
+
+html[data-theme="dark"] .history-person:enabled::after { color: var(--accent); }
+html[data-theme="dark"] .history-amount.received { color: #77e3bc; }
+
+/* 日付、口座番号、補足、フォームの見出し */
+html[data-theme="dark"] .home :is(
+  .profile p, .notice, .history h2, .history-date, .history-count,
+  .history-empty, .recipients small, .transfer-done p, .login-section h2,
+  .transfer-section h2, .request-section h2, .login-hint h2, .login-hint th,
+  .status-empty, .status-date, .status-message, .status-card h2, .status-none
+) { color: var(--muted); }
+
+html[data-theme="dark"] .home :is(
+  .profile, .history-list, .history-item, .recipients, .recipients li,
+  .login-hint th, .login-hint td
+) { border-color: var(--line); }
+
+/* ボタンとアイコン */
+html[data-theme="dark"] .home :is(
+  .theme-button, .logout-button, .avatar, .login-eye:hover
+) {
+  color: var(--accent);
+  background: var(--soft);
+}
+html[data-theme="dark"] .home :is(
+  .history-more, .request-status-button, .login-hint-reset,
+  .history-actions button:last-child
+) {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .home :is(
+  .theme-button, .logout-button, .history-more, .request-status-button,
+  .recipients a, .history-actions button:last-child
+):hover { background: #522c3b; }
+html[data-theme="dark"] .home .recipients a:focus-visible {
+  background: var(--soft);
+}
+html[data-theme="dark"] .home :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 入力欄とカード */
+html[data-theme="dark"] .home :is(
+  .login-input, .transfer-input, .request-input, .transfer-message,
+  .request-message, .login-hint, .status-card, .icon-select-item,
+  .payment button:not(.pay)
+) {
+  color: var(--ink);
+  background: var(--field);
+  border-color: #777783;
+}
+html[data-theme="dark"] .home :is(.request-input, .transfer-input) input {
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+}
+html[data-theme="dark"] .home :is(input, textarea)::placeholder {
+  color: #b5b1be;
+}
+html[data-theme="dark"] .home :is(
+  .transfer-input:focus-within, .request-input:focus-within,
+  .transfer-input.error, .request-input.error, .icon-select-item:hover,
+  .login-input:focus, .request-message:focus, .transfer-message:focus
+) { border-color: var(--accent); }
+html[data-theme="dark"] .home .icon-select-item.selected {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+html[data-theme="dark"] .home :is(
+  .transfer-submit, .request-copy, .login-submit, .icon-select-submit, .pay
+):disabled {
+  background: #474751;
+  color: #d2d0d9;
+}
