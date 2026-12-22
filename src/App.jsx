@@ -4,6 +4,8 @@ import SendPage from './pages/SendPage.jsx'
 import RequestPage from './pages/RequestPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PaymentPage from './pages/PaymentPage.jsx'
+
+import IconSelectPage from './pages/IconSelectPage.jsx'
 import db from './db.json'
 import RequestStatusPage from './pages/RequestStatusPage.jsx'
 import { historyFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
@@ -100,6 +102,25 @@ export default function App() {
     if (next !== data) save(next)
   }
 
+  // ログイン中のユーザーのアイコン画像を変更して保存する（iconId が null なら文字のアイコンに戻す）
+  function handleChangeIcon(iconId) {
+    try {
+      const saved = readAccounts()
+      const next = {
+        ...saved,
+        userTable: saved.userTable.map(user => {
+          if (user.id !== currentUser.id) return user
+          const { iconImage: _, ...rest } = user
+          return iconId ? { ...rest, iconImage: iconId } : rest
+        }),
+      }
+      localStorage.setItem(storageKey, JSON.stringify(next))
+      setAccounts(next)
+    } catch {
+      // 保存できなかった場合は何もしない
+    }
+  }
+
   if (hash.startsWith('#request')) {
     return (
       <PaymentPage
@@ -113,6 +134,16 @@ export default function App() {
           window.location.hash = ''
           setCurrentPage('home')
         }}
+      />
+    )
+  }
+
+  if (currentPage === 'icon') {
+    return (
+      <IconSelectPage
+        user={currentUser}
+        onSelect={handleChangeIcon}
+        onBack={() => setCurrentPage('home')}
       />
     )
   }
@@ -158,6 +189,7 @@ export default function App() {
       onGoToSend={() => setCurrentPage('send')}
       onGoToRequest={() => setCurrentPage('request')}
       onGoToRequestStatus={() => setCurrentPage('requestStatus')}
+      onGoToIcon={() => setCurrentPage('icon')}
       onLogout={() => {
         // ログアウトしてログイン画面に戻る（送金画面の #send/○ も消す）
         window.location.hash = ''

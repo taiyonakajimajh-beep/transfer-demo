@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import TransferPage from './TransferPage.jsx'
 import './SendPage.css'
+import { UserIcon } from '../icons.jsx'
 
 export default function SendPage({ currentUser, recipients, transactions, onTransfer, onBack }) {
   const [hash, setHash] = useState(window.location.hash)
@@ -43,7 +44,7 @@ export default function SendPage({ currentUser, recipients, transactions, onTran
           return (
             <li key={person.id}>
               <a href={'#send/' + person.id}>
-                <span className="avatar" aria-hidden="true">{person.icon}</span>
+                <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
                 <span>
                   {person.name}
                   {entry && (

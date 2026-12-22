@@ -1,4 +1,5 @@
 import './RequestStatusPage.css'
+import { UserIcon } from '../icons.jsx'
 
 const yen = amount => amount.toLocaleString('ja-JP') + '円'
 
@@ -22,7 +23,7 @@ export default function RequestStatusPage({ requests, users, onBack }) {
         const person = findUser(id)
         return (
           <li key={id}>
-            <span className="avatar" aria-hidden="true">{person?.icon ?? '?'}</span>
+            <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
             <span>{person?.name ?? '不明なユーザー'}</span>
           </li>
         )
