@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 import TopScreen from './pages/TopScreen.jsx'
 import SendPage from './pages/SendPage.jsx'
 import RequestPage from './pages/RequestPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
 import PaymentPage from './pages/PaymentPage.jsx'
 import { historyFor, parseRequest, transfer } from './payment.js'
 import db from './db.json'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
-// ログイン実装までは、請求リンクを開いたタブで桜井花として操作する。
-const demoPayerId = '2'
+// ログイン中のユーザーIDを、タブごとに保存するキー
 const sessionKey = 'transfer-demo.activeUser'
 
 function readAccounts() {
@@ -25,16 +25,10 @@ export default function App() {
   const [accounts, setAccounts] = useState(readAccounts)
   const [currentPage, setCurrentPage] = useState('home')
   const [hash, setHash] = useState(window.location.hash)
+  // ログイン中のユーザーのID（未ログインなら null）
+  const [activeId, setActiveId] = useState(() => sessionStorage.getItem(sessionKey))
 
   const request = accounts && parseRequest(hash, accounts.userTable)
-  const [activeId, setActiveId] = useState(() => accounts && sessionStorage.getItem(sessionKey))
-
-  useEffect(() => {
-    if (!request) return
-    sessionStorage.setItem(sessionKey, demoPayerId)
-    setActiveId(demoPayerId)
-    setCurrentPage('home')
-  }, [request?.requestId])
 
   useEffect(() => {
     const navigate = () => setHash(window.location.hash)
@@ -51,8 +45,23 @@ export default function App() {
     return <main className="home" role="alert">保存したデモ口座を読み込めません。ブラウザの保存設定を確認してください。</main>
   }
   const { userTable } = accounts
-  const currentId = request ? demoPayerId : activeId
-  const currentUser = userTable.find(user => user.id === currentId) ?? userTable[0]
+  const currentUser = userTable.find(user => user.id === activeId)
+
+  // 未ログインのときはログイン画面（請求リンクから来た場合も、ログイン後に支払い画面へ進む）
+  if (!currentUser) {
+    return (
+      <LoginPage
+        // パスワードは保存データではなく db.json のものと照らし合わせる
+        users={db.userTable}
+        onLogin={(userId) => {
+          sessionStorage.setItem(sessionKey, userId)
+          setActiveId(userId)
+          setCurrentPage('home')
+        }}
+      />
+    )
+  }
+
   const history = historyFor(accounts, currentUser.id)
 
   function handleTransfer(partnerId, amount, request) {
@@ -102,12 +111,19 @@ export default function App() {
   }
 
   return (
-      <TopScreen
+    <TopScreen
       user={currentUser}
       users={userTable}
       history={history}
       onGoToSend={() => setCurrentPage('send')}
       onGoToRequest={() => setCurrentPage('request')}
+      onLogout={() => {
+        // ログアウトしてログイン画面に戻る（送金画面の #send/○ も消す）
+        window.location.hash = ''
+        sessionStorage.removeItem(sessionKey)
+        setActiveId(null)
+        setCurrentPage('home')
+      }}
     />
   )
 }

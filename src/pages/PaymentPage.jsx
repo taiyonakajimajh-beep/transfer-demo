@@ -14,7 +14,6 @@ export default function PaymentPage({ request, payer, requester, paid, onPay, on
     <main className="home payment">
       <header className="heading">
         <h1>{!bill ? '無効な請求リンク' : paid ? '支払いが完了しました' : 'お支払い'}</h1>
-        <span className="demo">デモ</span>
       </header>
       {!bill ? (
         <p className="notice" role="alert">請求内容を確認できません。リンクを確認してください。</p>

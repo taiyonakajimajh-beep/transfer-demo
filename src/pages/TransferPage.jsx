@@ -36,7 +36,6 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack })
     <main className="home transfer">
       <header className="heading">
         <button type="button" className="send-back" onClick={onBack}>← 送金相手を選択</button>
-        <span className="demo">デモ</span>
       </header>
 
       {sent ? (

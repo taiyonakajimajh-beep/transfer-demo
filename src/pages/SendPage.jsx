@@ -35,7 +35,6 @@ export default function SendPage({ currentUser, recipients, transactions, onTran
     <main className="home send">
       <header className="heading">
         <button className="send-back" onClick={() => { window.location.hash = ''; onBack() }}>← 口座ホーム</button>
-        <span className="demo">デモ</span>
       </header>
       <h1>送金相手を選択</h1>
       <ul className="recipients">

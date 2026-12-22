@@ -163,6 +163,30 @@ body {
   cursor: pointer;
 }
 
+/* ヘッダー右側（ログアウトボタン） */
+.heading-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ログアウトボタン（マーク） */
+.logout-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #ffebee;
+  color: #ac0025;
+  cursor: pointer;
+}
+
+.logout-button:hover { background: #ffd9df; }
+.logout-button:focus-visible { outline: 3px solid #d50930; outline-offset: 2px; }
+
 /* 取引履歴 */
 .history { margin-top: 28px; }
 .history h2 { font-size: 0.95rem; color: #695b60; }
