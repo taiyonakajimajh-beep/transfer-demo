@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import './TopScreen.css'
+import { UserIcon } from '../icons.jsx'
 
-export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout }) {
+export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout, onGoToIcon }) {
   const [visible, setVisible] = useState(true)
 
   // 新しい順に並べて、最新の5件だけ表示する
@@ -46,9 +47,16 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
       </header>
 
       <section className="profile" aria-label="ユーザー情報">
-        <span className="avatar" role="img" aria-label="ユーザーアイコン">
-          {user.icon}
-        </span>
+        {/* アイコンを押すとアイコン選択画面へ */}
+        <button
+          type="button"
+          className="avatar avatar-button"
+          onClick={onGoToIcon}
+          aria-label="アイコンを変更"
+          title="アイコンを変更"
+        >
+          <UserIcon user={user} />
+        </button>
         <div>
           <h2>{user.name}</h2>
           <p>口座番号　{user.kozaBango}</p>
@@ -108,7 +116,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
         const isSent = item.type === 'sent'
         return (
           <li key={item.id} className="history-item">
-            <span className="avatar" aria-hidden="true">{partner?.icon ?? '?'}</span>
+            <span className="avatar" aria-hidden="true"><UserIcon user={partner} /></span>
             <div className="history-info">
               <p className="history-name">{partner?.name ?? '不明なユーザー'}</p>
               <p className="history-date">

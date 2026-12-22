@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './TransferPage.css'
+import { UserIcon } from '../icons.jsx'
 
 // 1回あたりの送金上限額（円）
 const SOKIN_JOGEN = 50000
@@ -54,7 +55,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack })
           <section className="transfer-section" aria-labelledby="transfer-to">
             <h2 id="transfer-to">送金先</h2>
             <div className="profile transfer-recipient">
-              <span className="avatar" aria-hidden="true">{recipient.icon}</span>
+              <span className="avatar" aria-hidden="true"><UserIcon user={recipient} /></span>
               <p>{recipient.name}</p>
             </div>
           </section>

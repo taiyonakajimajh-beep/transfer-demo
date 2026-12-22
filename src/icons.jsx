@@ -1,0 +1,23 @@
+import icon1 from './assets/icons/icon-1.png'
+import icon2 from './assets/icons/icon-2.png'
+import icon3 from './assets/icons/icon-3.png'
+import icon4 from './assets/icons/icon-4.png'
+import icon5 from './assets/icons/icon-5.png'
+import icon6 from './assets/icons/icon-6.png'
+
+// アイコン選択画面で選べる画像の一覧
+export const ICONS = [
+  { id: 'icon-1', src: icon1 },
+  { id: 'icon-2', src: icon2 },
+  { id: 'icon-3', src: icon3 },
+  { id: 'icon-4', src: icon4 },
+  { id: 'icon-5', src: icon5 },
+  { id: 'icon-6', src: icon6 },
+]
+
+// .avatar の中身。画像を選んでいれば画像、選んでいなければ今までどおり文字（user.icon）を出す
+export function UserIcon({ user }) {
+  const image = ICONS.find(icon => icon.id === user?.iconImage)
+  if (image) return <img src={image.src} alt="" />
+  return user?.icon ?? '?'
+}
