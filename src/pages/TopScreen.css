@@ -340,6 +340,75 @@ body {
   color: white;
 }
 
+
+/* 取引履歴のメッセージ表示 */
+.history-message {
+  display: flex;
+  align-items: flex-start;
+  flex: 0 0 100%;
+  min-width: 0;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #faf3f5;
+  border-radius: 10px;
+}
+
+/* メッセージのアイコン */
+.history-message-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  margin-top: 3px;
+  color: #ac0025;
+}
+
+/* メッセージの表示領域 */
+.history-message-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* メッセージ本文（最大2行） */
+.history-message-text {
+  color: #695b60;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* メッセージを全文表示する */
+.history-message-text.expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+}
+
+/* もっと見る・閉じるボタン */
+.history-message-toggle {
+  display: block;
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ボタンにカーソルを合わせたとき */
+.history-message-toggle:hover {
+  text-decoration: underline;
+}
 /* 通知ボタン（ベルのマーク）。ログアウトボタンと同じ丸い見た目 */
 .notify-button {
   position: relative;

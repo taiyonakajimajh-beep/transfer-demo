@@ -100,10 +100,9 @@ export default function App() {
     }
   }
 
-  function handleTransfer(partnerId, amount, request) {
+  function handleTransfer(partnerId, amount, request, message = '') {
     try {
-      const next = transfer(readAccounts(), currentUser.id, partnerId, amount, request)
-      
+      const next = transfer(readAccounts(), currentUser.id, partnerId, amount, request, message)
       if (!next) return false
       save(next)
       return true

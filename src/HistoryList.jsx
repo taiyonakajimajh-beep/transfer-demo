@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState,useEffect, useRef } from 'react'
 import { UserIcon } from './icons.jsx'
 
 // 新しい順に並べ替える
@@ -14,6 +14,77 @@ const formatDate = (date) =>
     hour: '2-digit',
     minute: '2-digit',
   })
+
+
+
+// 取引履歴のメッセージ表示・開閉機能
+function HistoryMessage({ message }) {
+  const [expanded, setExpanded] = useState(false)
+  const [isLong, setIsLong] = useState(false)
+  const messageRef = useRef(null)
+
+  useEffect(() => {
+    const element = messageRef.current
+    if (!element) return
+
+    const checkLength = () => {
+      const lineHeight = parseFloat(
+        window.getComputedStyle(element).lineHeight
+      )
+
+      setIsLong(element.scrollHeight > lineHeight * 2 + 1)
+    }
+
+    checkLength()
+
+    const observer = new ResizeObserver(checkLength)
+    observer.observe(element)
+
+    return () => observer.disconnect()
+  }, [message, expanded])
+
+  return (
+    <div className="history-message">
+      <span className="history-message-icon" aria-hidden="true">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        >
+          <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H3l2.5-4A8.5 8.5 0 1 1 21 11.5Z" />
+        </svg>
+      </span>
+
+      <div className="history-message-content">
+        <p
+          ref={messageRef}
+          className={
+            'history-message-text' + (expanded ? ' expanded' : '')
+          }
+        >
+          {message}
+        </p>
+
+        {isLong && (
+          <button
+            type="button"
+            className="history-message-toggle"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? '閉じる ↑' : 'もっと見る ↓'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+
 
 // 取引履歴の一覧（口座ホームと取引履歴ページで共通）
 // 名前・アイコンを押すと、その相手への「送金」「請求」を選べる
@@ -68,6 +139,13 @@ export default function HistoryList({ items, users, user, onGoToSend, onGoToRequ
                 </button>
               </div>
             )}
+
+            {/* 取引メッセージの表示 */}
+            {item.message?.trim() && (
+               <HistoryMessage message={item.message} />
+           )}
+
+
           </li>
         )
       })}
