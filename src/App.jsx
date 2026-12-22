@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import PaymentPage from './pages/PaymentPage.jsx'
 
 import IconSelectPage from './pages/IconSelectPage.jsx'
+import HistoryPage from './pages/HistoryPage.jsx'
 import db from './db.json'
 import RequestStatusPage from './pages/RequestStatusPage.jsx'
 import { historyFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
@@ -27,6 +28,7 @@ function readAccounts() {
 export default function App() {
   const [accounts, setAccounts] = useState(readAccounts)
   const [currentPage, setCurrentPage] = useState('home')
+  const [requestPartner, setRequestPartner] = useState(null)
   const [hash, setHash] = useState(window.location.hash)
   // ログイン中のユーザーのID（未ログインなら null）
   const [activeId, setActiveId] = useState(() => sessionStorage.getItem(sessionKey))
@@ -138,6 +140,26 @@ export default function App() {
     )
   }
 
+  // 送金画面・請求画面へ移る（請求は相手を指定できる。指定なしなら null）
+  const goToSend = () => setCurrentPage('send')
+  const goToRequest = (partner = null) => {
+    setRequestPartner(partner)
+    setCurrentPage('request')
+  }
+
+  if (currentPage === 'history') {
+    return (
+      <HistoryPage
+        user={currentUser}
+        users={userTable}
+        history={history}
+        onGoToSend={goToSend}
+        onGoToRequest={goToRequest}
+        onBack={() => setCurrentPage('home')}
+      />
+    )
+  }
+
   if (currentPage === 'icon') {
     return (
       <IconSelectPage
@@ -152,13 +174,14 @@ export default function App() {
     return (
       <RequestPage
         requesterId={currentUser.id}
+        partner={requestPartner}
         onCreateRequest={handleCreateRequest}
         onBack={() => setCurrentPage('home')}
       />
     )
   }
 
-    if (currentPage === 'requestStatus') {
+  if (currentPage === 'requestStatus') {
     return (
       <RequestStatusPage
         requests={requestStatusFor(accounts, currentUser.id)}
@@ -186,10 +209,13 @@ export default function App() {
       user={currentUser}
       users={userTable}
       history={history}
-      onGoToSend={() => setCurrentPage('send')}
-      onGoToRequest={() => setCurrentPage('request')}
+
+      onGoToSend={goToSend}
+      onGoToRequest={goToRequest}
       onGoToRequestStatus={() => setCurrentPage('requestStatus')}
+
       onGoToIcon={() => setCurrentPage('icon')}
+      onGoToHistory={() => setCurrentPage('history')}
       onLogout={() => {
         // ログアウトしてログイン画面に戻る（送金画面の #send/○ も消す）
         window.location.hash = ''

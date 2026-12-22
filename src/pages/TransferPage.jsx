@@ -5,7 +5,7 @@ import { UserIcon } from '../icons.jsx'
 // 1回あたりの送金上限額（円）
 const SOKIN_JOGEN = 50000
 
-export default function TransferPage({ recipient, balance, onTransfer, onBack }) {
+export default function TransferPage({ recipient, balance, onTransfer, onBack, onGoHome }) {
   const [kingaku, setKingaku] = useState('')
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -39,6 +39,17 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack })
         <button type="button" className="send-back" onClick={onBack}>← 送金相手を選択</button>
       </header>
 
+      {/* ホーム画面へ戻るボタン */}
+        {!sent && (
+          <button
+            type="button"
+            className="transfer-home"
+            onClick={onGoHome}
+          >
+            →トップ画面へ戻る
+          </button>
+      )}
+
       {sent ? (
         <section className="transfer-done" aria-live="polite">
           <h1>送金しました</h1>
@@ -46,8 +57,8 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack })
             {recipient.name}さんに
             {amount.toLocaleString('ja-JP')}円を送金しました。
           </p>
-          <button type="button" className="transfer-submit" onClick={onBack}>
-            送金相手の一覧へ戻る
+          <button type="button" className="transfer-submit" onClick={onGoHome}>
+            トップ画面へ戻る
           </button>
         </section>
       ) : (

@@ -20,6 +20,10 @@ export default function SendPage({ currentUser, recipients, transactions, onTran
         balance={currentUser.zandaka}
         onTransfer={onTransfer}
         onBack={() => { window.location.hash = '' }}
+        onGoHome={() => {
+          window.location.hash = ''
+          onBack()
+      }}
       />
     )
   }
