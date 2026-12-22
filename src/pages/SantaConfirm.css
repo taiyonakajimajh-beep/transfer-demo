@@ -1,0 +1,107 @@
+.santa-review {
+  --review-accent: #ac0025;
+  --review-muted: #695b60;
+  --review-line: #f0e4e6;
+  --review-rope: #97612f;
+}
+html[data-theme="dark"] .santa-review {
+  --review-accent: #ff91a5;
+  --review-muted: #c3bfcb;
+  --review-line: #474752;
+  --review-rope: #edbd78;
+}
+
+.santa-review h1 {
+  color: var(--review-accent);
+  margin-bottom: 16px;
+}
+.santa-review .santa-recipient {
+  margin: 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--review-line);
+  overflow-wrap: anywhere;
+}
+.santa-recipient small { display: block; color: var(--review-muted); }
+.santa-total { margin: 18px 0; color: var(--review-muted); font-size: 14px; }
+.santa-total strong {
+  display: block;
+  color: var(--review-accent);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.santa-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--review-line);
+  font-size: 14px;
+}
+.santa-row b {
+  text-align: right;
+  overflow-wrap: anywhere;
+  max-width: 55%;
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+.santa-stage { position: relative; padding-top: 40px; }
+.santa-runner {
+  position: absolute;
+  bottom: 56px;
+  height: 36px;
+  width: 34.5px;
+  overflow: visible;
+  z-index: 1;
+  color: var(--review-rope);
+  pointer-events: none;
+}
+.santa-trigger {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 56px;
+  overflow: hidden;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(115deg,#960022,#d50930);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.santa-trigger[data-waiting="true"] { background: #534a52; }
+.santa-trigger:disabled { background: #726a70; cursor: not-allowed; }
+.santa-fill {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform-origin: left;
+  background: linear-gradient(100deg,#920122,#ce1236);
+}
+.santa-clock { font-size: 13px; font-variant-numeric: tabular-nums; }
+#santa-note {
+  margin: 12px 0 0;
+  color: var(--review-muted);
+  font-size: .85rem;
+  text-align: center;
+}
+.santa-edit {
+  display: block;
+  margin: 8px auto 0;
+  min-height: 44px;
+  border: none;
+  color: var(--review-accent);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.santa-edit:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) {
+  .santa-runner { display: none; }
+}

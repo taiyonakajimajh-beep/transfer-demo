@@ -2,6 +2,7 @@ import DigitInput from '../DigitInput.jsx'
 import { useState } from 'react'
 import './TransferPage.css'
 import { UserIcon } from '../icons.jsx'
+import SantaConfirm from './SantaConfirm.jsx'
 
 // 1回あたりの送金上限額（円）
 const SOKIN_JOGEN = 50000
@@ -9,6 +10,7 @@ const SOKIN_JOGEN = 50000
 export default function TransferPage({ recipient, balance, onTransfer, onBack, onGoHome }) {
   const [kingaku, setKingaku] = useState('')
   const [sent, setSent] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
   const [failed, setFailed] = useState(false)
   //送金時に入力できる任意のメッセージに関する変数↓
   const [OPTIONAL_MESSAGE, setOptionalMessage] = useState('')
@@ -23,14 +25,37 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
     setFailed(false)
   }
 
+    // 入力画面では、まだ残高も履歴も変更しない
   const handleSubmit = (event) => {
     event.preventDefault()
     if (!isValid) return
-    if (onTransfer(recipient.id, amount, undefined, OPTIONAL_MESSAGE)) {
+    setFailed(false)
+    setReviewing(true)
+  }
+
+  // 取り消さずに5秒経ったときだけ呼ばれる
+  const finishTransfer = () => {
+    const success = isValid && onTransfer(recipient.id, amount, undefined, OPTIONAL_MESSAGE)
+    setReviewing(false)
+    if (success) {
       setSent(true)
     } else {
       setFailed(true)
     }
+  }
+
+  if (reviewing && !sent) {
+    return (
+      <SantaConfirm
+        key={recipient.id}
+        recipient={recipient}
+        amount={amount}
+        balance={balance}
+        message={OPTIONAL_MESSAGE}
+        onEdit={() => setReviewing(false)}
+        onConfirm={finishTransfer}
+      />
+    )
   }
 
   return (
@@ -117,7 +142,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
           </section>
 
           <button type="submit" className="transfer-submit" disabled={!isValid}>
-            送金
+            送金内容を確認する
           </button>
         </form>
       )}
