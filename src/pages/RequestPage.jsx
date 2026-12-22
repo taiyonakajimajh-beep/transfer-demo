@@ -20,9 +20,9 @@ export default function RequestPage({ requesterId, onBack }) {
     }
     try {
       await navigator.clipboard.writeText(link)
-      setNotice('リンクをコピーしました')
+      setNotice('請求リンクをコピーしました')
     } catch {
-      setNotice('コピーできませんでした')
+      setNotice('請求コピーできませんでした')
     }
   }
 
