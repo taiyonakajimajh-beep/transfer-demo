@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import './TopScreen.css'
 import { UserIcon } from '../icons.jsx'
 import HistoryList, { sortByNewest } from '../HistoryList.jsx'
 import ThemeButton from '../ThemeButton.jsx'
+import LogoutConfirm from '../LogoutConfirm.jsx'
 
 // 口座ホームに出す取引履歴の件数
 // 口座ホームに出す取引履歴の件数
@@ -11,6 +12,9 @@ const RECENT_COUNT = 5
 export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onGoToRequestStatus, onLogout, onGoToIcon, onGoToHistory, onGoToNotifications, unreadCount = 0 }) {
 
   const [visible, setVisible] = useState(true)
+  // ログアウトの確認を出しているかどうか
+  const [confirmingLogout, setConfirmingLogout] = useState(false)
+  const closeLogoutConfirm = useCallback(() => setConfirmingLogout(false), [])
 
   // 新しい順に並べて、最新の5件だけ表示する
   const recentHistory = sortByNewest(history).slice(0, RECENT_COUNT)
@@ -49,7 +53,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
           <button
             type="button"
             className="logout-button"
-            onClick={onLogout}
+            onClick={() => setConfirmingLogout(true)}
             aria-label="ログアウト"
             title="ログアウト"
           >
@@ -154,6 +158,16 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
     )}
   </section>
 
+      {/* ログアウトのマークを押したときの確認 */}
+      {confirmingLogout && (
+        <LogoutConfirm
+          onConfirm={() => {
+            setConfirmingLogout(false)
+            onLogout()
+          }}
+          onCancel={closeLogoutConfirm}
+        />
+      )}
     </main>
 
     
