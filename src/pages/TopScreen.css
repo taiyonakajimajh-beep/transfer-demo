@@ -162,3 +162,37 @@ body {
   font-weight: bold;
   cursor: pointer;
 }
+
+/* 取引履歴 */
+.history { margin-top: 28px; }
+.history h2 { font-size: 0.95rem; color: #695b60; }
+
+.history-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  border-bottom: 1px solid #f0e4e6;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 4px;
+  border-top: 1px solid #f0e4e6;
+}
+
+.history-item .avatar { flex: 0 0 40px; height: 40px; font-size: 1rem; }
+.history-info { flex: 1; min-width: 0; }
+.history-name { font-weight: 600; }
+.history-date { margin-top: 2px; color: #695b60; font-size: 0.8rem; }
+
+.history-amount {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.history-amount.sent { color: #ac0025; }
+.history-amount.received { color: #09675f; }
+
+.history-empty { margin-top: 10px; color: #695b60; font-size: 0.875rem; }
