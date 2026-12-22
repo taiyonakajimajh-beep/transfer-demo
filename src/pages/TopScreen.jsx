@@ -2,6 +2,7 @@ import { useState } from 'react'
 import './TopScreen.css'
 import { UserIcon } from '../icons.jsx'
 import HistoryList, { sortByNewest } from '../HistoryList.jsx'
+import ThemeButton from '../ThemeButton.jsx'
 
 // 口座ホームに出す取引履歴の件数
 // 口座ホームに出す取引履歴の件数
@@ -19,6 +20,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
       <header className="heading">
         <h1>口座ホーム</h1>
         <div className="heading-right">
+          <ThemeButton />
           {/* 通知ボタン（ベルのマーク）。未読があれば数を出す */}
           <button
             type="button"

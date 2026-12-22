@@ -65,3 +65,18 @@
   color: #a99ca0;
   font-size: 0.8rem;
 }
+
+/* ナイトモード */
+html[data-theme="dark"] .home :is(.notifications-back, .notifications-title) {
+  color: var(--accent);
+}
+html[data-theme="dark"] .home :is(
+  .notifications-empty, .notifications-item-body, .notifications-item-date
+) { color: var(--muted); }
+html[data-theme="dark"] .home :is(.notifications-list, .notifications-item) {
+  border-color: var(--line);
+}
+/* 未読のお知らせは、薄い赤の代わりに暗い赤の背景にする */
+html[data-theme="dark"] .home .notifications-item.unread {
+  background: var(--soft);
+}

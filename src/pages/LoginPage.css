@@ -160,3 +160,9 @@
   font-size: 0.8rem;
   cursor: pointer;
 }
+
+/* ナイトモード：ロック中で入力できないパスワード欄は、少し暗くして押せないことを分かるようにする */
+html[data-theme="dark"] .home .login-input:disabled {
+  background: #1f1f27;
+  color: #8a8794;
+}

@@ -375,3 +375,12 @@ body {
   line-height: 16px;
   text-align: center;
 }
+
+/* ナイトモード：通知ボタンは、ナイトモードのボタンやログアウトボタンと同じ配色にする */
+html[data-theme="dark"] .home .notify-button {
+  color: var(--accent);
+  background: var(--soft);
+}
+html[data-theme="dark"] .home .notify-button:hover { background: #522c3b; }
+/* 未読の数の白い縁取りを、暗い背景の色に合わせる */
+html[data-theme="dark"] .home .notify-badge { border-color: var(--panel); }

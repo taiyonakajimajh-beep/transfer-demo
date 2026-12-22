@@ -1,6 +1,7 @@
 import DigitInput from '../DigitInput.jsx'
 import { useEffect, useState } from 'react'
 import './LoginPage.css'
+import ThemeButton from '../ThemeButton.jsx'
 
 // この回数パスワードを間違えると、その口座をロックする
 const LOCK_LIMIT = 5
@@ -97,7 +98,7 @@ export default function LoginPage({ users, onLogin }) {
     <main className="home login">
       <header className="heading">
         <h1>ログイン</h1>
-      </header>
+      <ThemeButton /></header>
 
       <form onSubmit={handleSubmit}>
         <section className="login-section">
