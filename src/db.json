@@ -13,7 +13,7 @@
       "name": "桜井 花",
       "icon": "桜",
       "kozaBango": "0234567",
-      "zandaka": 0,
+      "zandaka": 30000,
       "password": "2"
     },
     {
@@ -21,7 +21,7 @@
       "name": "高橋 陸",
       "icon": "高",
       "kozaBango": "1345678",
-      "zandaka": 0,
+      "zandaka": 10000,
       "password": "3"
     },
     {
@@ -29,7 +29,7 @@
       "name": "森 美月",
       "icon": "森",
       "kozaBango": "2456789",
-      "zandaka": 0,
+      "zandaka": 1000,
       "password": "4"
     }
   ],
