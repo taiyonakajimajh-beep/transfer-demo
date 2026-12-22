@@ -6,6 +6,8 @@ import SantaConfirm from './SantaConfirm.jsx'
 
 // 1回あたりの送金上限額（円）
 const SOKIN_JOGEN = 50000
+// メッセージの文字数上限
+const MESSAGE_LIMIT = 100
 
 export default function TransferPage({ recipient, balance, onTransfer, onBack, onGoHome }) {
   const [kingaku, setKingaku] = useState('')
@@ -14,6 +16,8 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
   const [failed, setFailed] = useState(false)
   //送金時に入力できる任意のメッセージに関する変数↓
   const [OPTIONAL_MESSAGE, setOptionalMessage] = useState('')
+  // 現在のメッセージの文字数
+  const messageCount = OPTIONAL_MESSAGE.length
 
   const amount = Number(kingaku)
   const isOver = amount > SOKIN_JOGEN
@@ -137,8 +141,22 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
               value={OPTIONAL_MESSAGE}
               onChange={(event) => setOptionalMessage(event.target.value)}
               rows={3}
-              maxLength={100}
+              maxLength={MESSAGE_LIMIT}
             />
+
+            {/* メッセージの文字数表示 */}
+            <p className={`transfer-message-count ${messageCount >= MESSAGE_LIMIT ? 'limit' : ''}`}>
+                {messageCount} / {MESSAGE_LIMIT}文字
+            </p>
+
+            {/* 文字数上限に達した場合の警告 */}
+            {messageCount >= MESSAGE_LIMIT && (
+              <p className="transfer-message-warning">
+                入力可能な文字数の上限に達しました。
+              </p>
+        )}
+
+
           </section>
 
           <button type="submit" className="transfer-submit" disabled={!isValid}>

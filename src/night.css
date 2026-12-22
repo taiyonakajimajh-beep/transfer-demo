@@ -139,3 +139,18 @@ html[data-theme="dark"] .home :is(
 ) {
   color: var(--accent);
 }
+
+
+
+/* メッセージの文字数表示のナイトモード対応 */
+html[data-theme="dark"] .home .transfer-message-count {
+  color: var(--muted);
+}
+
+/* 文字数上限に達した場合のナイトモード対応 */
+html[data-theme="dark"] .home :is(
+  .transfer-message-count.limit,
+  .transfer-message-warning
+) {
+  color: var(--accent);
+}
