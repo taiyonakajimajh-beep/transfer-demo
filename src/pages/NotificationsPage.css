@@ -29,15 +29,35 @@
   border-bottom: 1px solid #f0e4e6;
 }
 
+/* お知らせ1件（押すと既読になるボタン） */
 .notifications-item {
+  display: block;
+  width: 100%;
   padding: 14px 4px;
+  border: none;
   border-top: 1px solid #f0e4e6;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notifications-item:hover { background: #faf5f6; }
+.notifications-item:focus-visible { outline: 3px solid #d50930; outline-offset: -3px; }
+
+.notifications-item-title,
+.notifications-item-body,
+.notifications-item-date {
+  display: block;
 }
 
 /* 未読のお知らせは背景を薄い赤にする */
 .notifications-item.unread {
   background: #fff7f8;
 }
+
+.notifications-item.unread:hover { background: #ffeef1; }
 
 .notifications-item-title {
   font-weight: 600;
@@ -66,6 +86,32 @@
   font-size: 0.8rem;
 }
 
+/* 見出しと「すべて既読にする」を横に並べる */
+.notifications-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.notifications-heading .notifications-title {
+  margin-top: 0;
+}
+
+.notifications-read-all {
+  padding: 6px 12px;
+  border: 1px solid #d50930;
+  border-radius: 20px;
+  background: white;
+  color: #ac0025;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.notifications-read-all:hover { background: #fff7f8; }
+
 /* ナイトモード */
 html[data-theme="dark"] .home :is(.notifications-back, .notifications-title) {
   color: var(--accent);
@@ -80,3 +126,11 @@ html[data-theme="dark"] .home :is(.notifications-list, .notifications-item) {
 html[data-theme="dark"] .home .notifications-item.unread {
   background: var(--soft);
 }
+html[data-theme="dark"] .home .notifications-item:hover { background: #26262f; }
+html[data-theme="dark"] .home .notifications-item.unread:hover { background: #522c3b; }
+html[data-theme="dark"] .home .notifications-read-all {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .home .notifications-read-all:hover { background: #522c3b; }

@@ -1,8 +1,8 @@
 // お知らせ（通知）の一覧と、既読の管理
 
 // ユーザーごとに「既読にしたお知らせの id」を保存するキー
-// （以前の「最後に見た日時」を保存していたキーとは別にして、古い記録の影響を受けないようにする）
-const seenKey = 'transfer-demo.notificationsSeenIds'
+// （「開いたら全部既読」だったころの記録の影響を受けないよう、キーの名前を分けている）
+const seenKey = 'transfer-demo.notificationsRead'
 
 // ログイン中のユーザーへのお知らせを、新しい順に返す
 // 1件の形: { id, date, title, body }
@@ -59,12 +59,12 @@ export function readSeenIds(userId) {
   }
 }
 
-// 表示したお知らせを既読として記録する
-export function saveSeenIds(userId, notifications) {
+// 指定したお知らせ（id の配列）を既読として記録する
+export function saveSeenIds(userId, idsToAdd) {
   try {
     const all = JSON.parse(localStorage.getItem(seenKey)) ?? {}
     const before = Array.isArray(all[userId]) ? all[userId] : []
-    const ids = [...new Set([...before, ...notifications.map(item => item.id)])]
+    const ids = [...new Set([...before, ...idsToAdd])]
     localStorage.setItem(seenKey, JSON.stringify({ ...all, [userId]: ids }))
   } catch {
     // 保存できなくても画面の表示には影響させない
