@@ -1,26 +1,16 @@
 import { useState } from 'react'
 import './TopScreen.css'
 import { UserIcon } from '../icons.jsx'
+import HistoryList, { sortByNewest } from '../HistoryList.jsx'
 
-export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout, onGoToIcon }) {
+// 口座ホームに出す取引履歴の件数
+const RECENT_COUNT = 5
+
+export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout, onGoToIcon, onGoToHistory }) {
   const [visible, setVisible] = useState(true)
 
   // 新しい順に並べて、最新の5件だけ表示する
-  const recentHistory = [...history]
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
-    .slice(0, 5)
-
-  // 相手のIDから、ユーザー情報（名前・アイコン）を探す
-  const findUser = (id) => users.find(person => person.id === id)
-
-  // 日時を「12/22 11:40」の形にする
-  const formatDate = (date) =>
-    new Date(date).toLocaleString('ja-JP', {
-      month: 'numeric',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
+  const recentHistory = sortByNewest(history).slice(0, RECENT_COUNT)
 
   return (
     <main className="home">
@@ -110,27 +100,14 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
     {recentHistory.length === 0 ? (
       <p className="history-empty">取引履歴はまだありません。</p>
     ) : (
-      <ul className="history-list">
-      {recentHistory.map(item => {
-        const partner = findUser(item.partnerId)
-        const isSent = item.type === 'sent'
-        return (
-          <li key={item.id} className="history-item">
-            <span className="avatar" aria-hidden="true"><UserIcon user={partner} /></span>
-            <div className="history-info">
-              <p className="history-name">{partner?.name ?? '不明なユーザー'}</p>
-              <p className="history-date">
-                {formatDate(item.date)}　{isSent ? '送金' : '受取'}
-              </p>
-            </div>
-            <p className={'history-amount ' + (isSent ? 'sent' : 'received')}>
-              {isSent ? '−' : '+'}{item.amount.toLocaleString('ja-JP')}円
-            </p>
-          </li>
-        )
-      })}
-    </ul>
-  )}
+      <>
+        <HistoryList items={recentHistory} users={users} />
+        {/* 全件を表示する取引履歴ページへ */}
+        <button type="button" className="history-more" onClick={onGoToHistory}>
+          すべての取引履歴を見る（全{history.length}件）
+        </button>
+      </>
+    )}
   </section>
 
     </main>

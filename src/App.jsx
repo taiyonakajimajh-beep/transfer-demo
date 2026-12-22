@@ -5,6 +5,7 @@ import RequestPage from './pages/RequestPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PaymentPage from './pages/PaymentPage.jsx'
 import IconSelectPage from './pages/IconSelectPage.jsx'
+import HistoryPage from './pages/HistoryPage.jsx'
 import { historyFor, parseRequest, transfer } from './payment.js'
 import db from './db.json'
 
@@ -113,6 +114,16 @@ export default function App() {
     )
   }
 
+  if (currentPage === 'history') {
+    return (
+      <HistoryPage
+        users={userTable}
+        history={history}
+        onBack={() => setCurrentPage('home')}
+      />
+    )
+  }
+
   if (currentPage === 'icon') {
     return (
       <IconSelectPage
@@ -148,6 +159,7 @@ export default function App() {
       onGoToSend={() => setCurrentPage('send')}
       onGoToRequest={() => setCurrentPage('request')}
       onGoToIcon={() => setCurrentPage('icon')}
+      onGoToHistory={() => setCurrentPage('history')}
       onLogout={() => {
         // ログアウトしてログイン画面に戻る（送金画面の #send/○ も消す）
         window.location.hash = ''
