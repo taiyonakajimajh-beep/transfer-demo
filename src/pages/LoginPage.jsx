@@ -1,23 +1,95 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './LoginPage.css'
+
+// この回数パスワードを間違えると、その口座をロックする
+const LOCK_LIMIT = 5
+// ロックしてから再挑戦できるまでの時間（1時間）
+const LOCK_MS = 60 * 60 * 1000
+// 口座番号ごとの失敗記録を保存するキー（再読み込みしてもロックが残るように保存）
+const failuresKey = 'transfer-demo.loginFailures'
+
+function readFailures() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(failuresKey)) ?? {}
+    // 形式が違う記録（古い保存データなど）は読み飛ばす
+    return Object.fromEntries(
+      Object.entries(saved).filter(([, entry]) => typeof entry?.count === 'number')
+    )
+  } catch {
+    return {}
+  }
+}
+
+function saveFailures(failures) {
+  try {
+    localStorage.setItem(failuresKey, JSON.stringify(failures))
+  } catch {
+    // 保存できなくても、この画面を開いている間は数え続ける
+  }
+}
 
 export default function LoginPage({ users, onLogin }) {
   const [kozaBango, setKozaBango] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  // パスワードを表示するかどうか（目のマークで切り替え）
+  const [showPassword, setShowPassword] = useState(false)
+  // 口座番号ごとの失敗記録 { "0123456": { count: 5, lockedUntil: 1766…(ミリ秒) }, ... }
+  const [failures, setFailures] = useState(readFailures)
+  // 現在時刻（ロックの残り時間の表示と、時間切れでの自動解除に使う）
+  const [now, setNow] = useState(Date.now)
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  // 入力中の口座のロック状態と、いまの失敗回数
+  const entry = failures[kozaBango]
+  const lockedUntil = entry?.lockedUntil ?? 0
+  const isLocked = lockedUntil > now
+  // ロックの時間が過ぎていれば、失敗回数は0から数え直す
+  const failCount = entry && !(lockedUntil && lockedUntil <= now) ? entry.count : 0
+  const remainingMinutes = Math.ceil((lockedUntil - now) / 60000)
 
   const isFilled = kozaBango !== '' && password !== ''
 
+  const updateFailures = (next) => {
+    setFailures(next)
+    saveFailures(next)
+  }
+
   const handleSubmit = (event) => {
     event.preventDefault()
-    const user = users.find(
-      person => person.kozaBango === kozaBango && person.password === password
-    )
-    if (user) {
-      onLogin(user.id)
-    } else {
-      setError('口座番号またはパスワードが違います。')
+    if (isLocked) return
+
+    const account = users.find(person => person.kozaBango === kozaBango)
+    if (account && account.password === password) {
+      // 成功したら、その口座の失敗回数をリセットする
+      const { [kozaBango]: _, ...rest } = failures
+      updateFailures(rest)
+      onLogin(account.id)
+      return
     }
+
+    setPassword('')
+    if (!account) {
+      setError('口座番号またはパスワードが違います。')
+      return
+    }
+
+    const count = failCount + 1
+    updateFailures({
+      ...failures,
+      [kozaBango]: count >= LOCK_LIMIT
+        ? { count, lockedUntil: Date.now() + LOCK_MS }
+        : { count },
+    })
+    setError(
+      count >= LOCK_LIMIT
+        ? ''
+        : `口座番号またはパスワードが違います。あと${LOCK_LIMIT - count}回間違えるとロックされます。`
+    )
   }
 
   return (
@@ -48,28 +120,51 @@ export default function LoginPage({ users, onLogin }) {
 
         <section className="login-section">
           <h2><label htmlFor="login-password">パスワード</label></h2>
-          <input
-            id="login-password"
-            className="login-input"
-            type="password"
-            inputMode="numeric"
-            autoComplete="current-password"
-            placeholder="数字1桁"
-            maxLength={1}
-            value={password}
-            onChange={(event) => {
-              setPassword(event.target.value.replace(/[^0-9]/g, ''))
-              setError('')
-            }}
-            aria-describedby="login-error"
-          />
+          <div className="login-password">
+            <input
+              id="login-password"
+              className="login-input"
+              type={showPassword ? 'text' : 'password'}
+              inputMode="numeric"
+              autoComplete="current-password"
+              placeholder="数字1桁"
+              maxLength={1}
+              value={password}
+              disabled={isLocked}
+              onChange={(event) => {
+                setPassword(event.target.value.replace(/[^0-9]/g, ''))
+                setError('')
+              }}
+              aria-describedby="login-error"
+            />
+            {/* パスワードの表示・非表示を切り替える目のマーク */}
+            <button
+              type="button"
+              className="login-eye"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'パスワードを隠す' : 'パスワードを表示'}
+              aria-pressed={showPassword}
+              title={showPassword ? 'パスワードを隠す' : 'パスワードを表示'}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
+                fill="none" stroke="currentColor" strokeWidth="2"
+                strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+                {/* 表示中でないときは斜線を引いて「隠している」ことを示す */}
+                {!showPassword && <line x1="3" y1="3" x2="21" y2="21" />}
+              </svg>
+            </button>
+          </div>
         </section>
 
         <p id="login-error" className="login-error" aria-live="polite">
-          {error}
+          {isLocked
+            ? `パスワードを${LOCK_LIMIT}回間違えたため、この口座はロックされています。あと約${remainingMinutes}分で再挑戦できます。`
+            : error}
         </p>
 
-        <button type="submit" className="login-submit" disabled={!isFilled}>
+        <button type="submit" className="login-submit" disabled={!isFilled || isLocked}>
           ログイン
         </button>
       </form>
@@ -99,6 +194,16 @@ export default function LoginPage({ users, onLogin }) {
             ))}
           </tbody>
         </table>
+        <button
+          type="button"
+          className="login-hint-reset"
+          onClick={() => {
+            updateFailures({})
+            setError('')
+          }}
+        >
+          すべてのロックを解除
+        </button>
       </section>
     </main>
   )

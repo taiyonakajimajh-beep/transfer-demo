@@ -40,6 +40,41 @@
   letter-spacing: normal;
 }
 
+/* パスワード欄（右端に目のマーク） */
+.login-password {
+  position: relative;
+}
+
+.login-password .login-input {
+  padding-right: 52px;
+}
+
+.login-input:disabled {
+  background: #f6f1f2;
+  color: #a99ca0;
+}
+
+.login-eye {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 5px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #ac0025;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.login-eye:hover { background: #ffebee; }
+.login-eye:focus-visible { outline: 3px solid #d50930; outline-offset: 1px; }
+
 /* エラーメッセージ */
 .login-error {
   min-height: 1.4em;
@@ -112,4 +147,16 @@
 .login-hint th {
   color: #695b60;
   font-weight: 600;
+}
+
+.login-hint-reset {
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid #d50930;
+  border-radius: 20px;
+  background: white;
+  color: #ac0025;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
 }
