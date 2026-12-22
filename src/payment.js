@@ -28,7 +28,7 @@ export function transfer(data, senderId, recipientId, amount, request = null) {
   const to = data.userTable.find(user => user.id === recipientId)
   if (!from || !to || from === to || !Number.isSafeInteger(amount) || amount < 1) return null
   if (request && (request.amount !== amount || request.requesterId !== recipientId
-    || data.history.some(item => item.requestId === request.requestId))) return null
+    || data.history.some(item => item.requestId === request.requestId && item.ownerId === senderId))) return null
   if (from.zandaka < amount || !Number.isSafeInteger(to.zandaka + amount)) return null
   const userTable = data.userTable.map(user => {
     if (user === from) return { ...user, zandaka: user.zandaka - amount }
@@ -44,5 +44,49 @@ export function transfer(data, senderId, recipientId, amount, request = null) {
     ownerId: senderId,
     partnerId: recipientId,
   }
-  return { userTable, history: [record, ...data.history] }
+  return { ...data, userTable, history: [record, ...data.history] }
+}
+
+// 請求を記録する（請求者が作成したとき／ほかの人がリンクを開いたとき）
+// 変化がなければ同じ data をそのまま返す
+export function recordRequest(data, request, userId) {
+  if (!request) return data
+  const requests = data.requests ?? []
+  const saved = requests.find(item => item.requestId === request.requestId)
+  const isRequester = userId === request.requesterId
+
+  // まだ記録されていない請求なら、リンクの内容から1件作る
+  if (!saved) {
+    const { requestId, requesterId, amount, message, createdAt } = request
+    const newRequest = {
+      requestId, requesterId, amount, message, createdAt,
+      receivedBy: isRequester ? [] : [userId],
+    }
+    return { ...data, requests: [newRequest, ...requests] }
+  }
+
+  // 記録済みの請求：開いた人が請求者以外で、まだ入っていなければ追加する
+  if (isRequester || saved.receivedBy.includes(userId)) return data
+  return {
+    ...data,
+    requests: requests.map(item =>
+      item === saved ? { ...item, receivedBy: [...item.receivedBy, userId] } : item
+    ),
+  }
+}
+
+// 自分が出した請求ごとに、支払った人・まだ払っていない人をまとめる
+export function requestStatusFor(data, userId) {
+  return (data.requests ?? [])
+    .filter(item => item.requesterId === userId)
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .map(item => {
+      const payments = data.history.filter(h => h.requestId === item.requestId)
+      const paidIds = payments.map(h => h.ownerId)
+      return {
+        ...item,
+        payments,
+        unpaidIds: item.receivedBy.filter(id => !paidIds.includes(id)),
+      }
+    })
 }

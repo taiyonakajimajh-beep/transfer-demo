@@ -4,9 +4,11 @@ import { UserIcon } from '../icons.jsx'
 import HistoryList, { sortByNewest } from '../HistoryList.jsx'
 
 // 口座ホームに出す取引履歴の件数
+// 口座ホームに出す取引履歴の件数
 const RECENT_COUNT = 5
 
-export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout, onGoToIcon, onGoToHistory }) {
+export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onGoToRequestStatus, onLogout, onGoToIcon, onGoToHistory }) {
+
   const [visible, setVisible] = useState(true)
 
   // 新しい順に並べて、最新の5件だけ表示する
@@ -94,6 +96,16 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
 >
   請求する
 </button>
+
+{/* 請求状況の確認画面への遷移ボタン */}
+<button
+  type="button"
+  className="request-status-button"
+  onClick={onGoToRequestStatus}
+>
+  請求状況を確認
+</button>
+
   {/* 取引履歴（最新5件） */}
     <section className="history" aria-labelledby="history-title">
     <h2 id="history-title">取引履歴</h2>
@@ -121,3 +133,5 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
     
   )
 }
+
+

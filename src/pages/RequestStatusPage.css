@@ -1,0 +1,96 @@
+/* 請求状況の確認画面 */
+.request-status .request-back {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  cursor: pointer;
+}
+
+.request-status .request-title {
+  margin-top: 28px;
+  color: #ac0025;
+}
+
+.status-empty {
+  margin-top: 20px;
+  color: #695b60;
+}
+
+.status-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+/* 請求1件ぶんのカード */
+.status-card {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid #f0e4e6;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.status-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.status-amount {
+  font-size: 1.3rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-date {
+  color: #695b60;
+  font-size: 0.8rem;
+}
+
+.status-message {
+  margin-top: 6px;
+  color: #695b60;
+}
+
+.status-card h2 {
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: #695b60;
+}
+
+.status-card h2 span {
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+.status-none {
+  margin-top: 6px;
+  color: #a99ca0;
+  font-size: 0.85rem;
+}
+
+/* 支払った人・未払いの人の一覧 */
+.status-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.status-people li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.status-people .avatar {
+  flex: 0 0 32px;
+  height: 32px;
+  font-size: 0.85rem;
+}

@@ -4,10 +4,12 @@ import SendPage from './pages/SendPage.jsx'
 import RequestPage from './pages/RequestPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PaymentPage from './pages/PaymentPage.jsx'
+
 import IconSelectPage from './pages/IconSelectPage.jsx'
 import HistoryPage from './pages/HistoryPage.jsx'
-import { historyFor, parseRequest, transfer } from './payment.js'
 import db from './db.json'
+import RequestStatusPage from './pages/RequestStatusPage.jsx'
+import { historyFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -32,6 +34,21 @@ export default function App() {
   const [activeId, setActiveId] = useState(() => sessionStorage.getItem(sessionKey))
 
   const request = accounts && parseRequest(hash, accounts.userTable)
+
+    // 保存データを localStorage と画面の両方に反映する
+  function save(next) {
+    localStorage.setItem(storageKey, JSON.stringify(next))
+    setAccounts(next)
+  }
+
+  useEffect(() => {                                                     
+    if (!request || !activeId) return                                   
+    const data = readAccounts()                                         
+    if (!data || !data.userTable.some(user => user.id === activeId)) return 
+    const next = recordRequest(data, request, activeId)                 
+    if (next !== data) save(next)                                       
+    // eslint-disable-next-line react-hooks/exhaustive-deps             
+  }, [request?.requestId, activeId]) 
 
   useEffect(() => {
     const navigate = () => setHash(window.location.hash)
@@ -70,13 +87,21 @@ export default function App() {
   function handleTransfer(partnerId, amount, request) {
     try {
       const next = transfer(readAccounts(), currentUser.id, partnerId, amount, request)
+      
       if (!next) return false
-      localStorage.setItem(storageKey, JSON.stringify(next))
-      setAccounts(next)
+      save(next)
       return true
     } catch {
       return false
     }
+  }
+    // 請求リンクを作成したら、その請求を記録する
+  function handleCreateRequest(link) {
+    const created = parseRequest(new URL(link).hash, userTable)
+    const data = readAccounts()
+    if (!created || !data) return
+    const next = recordRequest(data, created, currentUser.id)
+    if (next !== data) save(next)
   }
 
   // ログイン中のユーザーのアイコン画像を変更して保存する（iconId が null なら文字のアイコンに戻す）
@@ -105,7 +130,7 @@ export default function App() {
         request={request}
         payer={currentUser}
         requester={userTable.find(user => user.id === request?.requesterId)}
-        paid={request && accounts.history.find(item => item.requestId === request.requestId)}
+        paid={request && accounts.history.find(item => item.requestId === request.requestId && item.ownerId === currentUser.id)}
         onPay={handleTransfer}
         onHome={() => {
           window.location.hash = ''
@@ -145,11 +170,22 @@ export default function App() {
     )
   }
 
-    if (currentPage === 'request') {
+  if (currentPage === 'request') {
     return (
       <RequestPage
         requesterId={currentUser.id}
         partner={requestPartner}
+        onCreateRequest={handleCreateRequest}
+        onBack={() => setCurrentPage('home')}
+      />
+    )
+  }
+
+  if (currentPage === 'requestStatus') {
+    return (
+      <RequestStatusPage
+        requests={requestStatusFor(accounts, currentUser.id)}
+        users={userTable}
         onBack={() => setCurrentPage('home')}
       />
     )
@@ -173,8 +209,11 @@ export default function App() {
       user={currentUser}
       users={userTable}
       history={history}
+
       onGoToSend={goToSend}
       onGoToRequest={goToRequest}
+      onGoToRequestStatus={() => setCurrentPage('requestStatus')}
+
       onGoToIcon={() => setCurrentPage('icon')}
       onGoToHistory={() => setCurrentPage('history')}
       onLogout={() => {
