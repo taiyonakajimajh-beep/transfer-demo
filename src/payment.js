@@ -74,3 +74,19 @@ export function recordRequest(data, request, userId) {
     ),
   }
 }
+
+// 自分が出した請求ごとに、支払った人・まだ払っていない人をまとめる
+export function requestStatusFor(data, userId) {
+  return (data.requests ?? [])
+    .filter(item => item.requesterId === userId)
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .map(item => {
+      const payments = data.history.filter(h => h.requestId === item.requestId)
+      const paidIds = payments.map(h => h.ownerId)
+      return {
+        ...item,
+        payments,
+        unpaidIds: item.receivedBy.filter(id => !paidIds.includes(id)),
+      }
+    })
+}

@@ -5,7 +5,8 @@ import RequestPage from './pages/RequestPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PaymentPage from './pages/PaymentPage.jsx'
 import db from './db.json'
-import { historyFor, parseRequest, recordRequest, transfer } from './payment.js'
+import RequestStatusPage from './pages/RequestStatusPage.jsx'
+import { historyFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -126,6 +127,16 @@ export default function App() {
     )
   }
 
+    if (currentPage === 'requestStatus') {
+    return (
+      <RequestStatusPage
+        requests={requestStatusFor(accounts, currentUser.id)}
+        users={userTable}
+        onBack={() => setCurrentPage('home')}
+      />
+    )
+  }
+
   if (currentPage === 'send') {
     const recipients = userTable.filter(user => user.id !== currentUser.id)
     return (
@@ -146,6 +157,7 @@ export default function App() {
       history={history}
       onGoToSend={() => setCurrentPage('send')}
       onGoToRequest={() => setCurrentPage('request')}
+      onGoToRequestStatus={() => setCurrentPage('requestStatus')}
       onLogout={() => {
         // ログアウトしてログイン画面に戻る（送金画面の #send/○ も消す）
         window.location.hash = ''

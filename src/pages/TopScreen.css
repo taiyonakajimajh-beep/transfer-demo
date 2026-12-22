@@ -220,3 +220,19 @@ body {
 .history-amount.received { color: #09675f; }
 
 .history-empty { margin-top: 10px; color: #695b60; font-size: 0.875rem; }
+
+/* 請求状況の確認画面への遷移ボタン */
+.request-status-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid #d50930;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #ac0025;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.request-status-button:hover { background: #fff5f7; }

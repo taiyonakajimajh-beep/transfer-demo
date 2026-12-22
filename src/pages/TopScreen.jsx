@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import './TopScreen.css'
 
-export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout }) {
+export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onGoToRequestStatus, onLogout }) {
   const [visible, setVisible] = useState(true)
 
   // 新しい順に並べて、最新の5件だけ表示する
@@ -96,6 +96,16 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
 >
   請求する
 </button>
+
+{/* 請求状況の確認画面への遷移ボタン */}
+<button
+  type="button"
+  className="request-status-button"
+  onClick={onGoToRequestStatus}
+>
+  請求状況を確認
+</button>
+
   {/* 取引履歴（最新5件） */}
     <section className="history" aria-labelledby="history-title">
     <h2 id="history-title">取引履歴</h2>
