@@ -1,0 +1,83 @@
+
+/* トップ画面に戻るボタン */
+.request-back {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* タイトル */
+.request-title {
+  margin-top: 28px;
+  color: #ac0025;
+}
+
+/* 請求金額 */
+.request-section {
+  margin-top: 28px;
+}
+
+.request-section h2 {
+  font-size: 0.95rem;
+  color: #695b60;
+}
+
+/* 金額入力欄 */
+.request-input {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: 1px solid #f0e4e6;
+  border-radius: 12px;
+  background: white;
+}
+
+.request-input:focus-within {
+  border-color: #ac0025;
+}
+
+.request-input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: 1.2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.request-input span {
+  margin-left: 6px;
+  font-size: 1rem;
+}
+
+/* メッセージ入力欄 */
+.request-message {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: 1px solid #f0e4e6;
+  border-radius: 12px;
+  background: white;
+  color: #695b60;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+.request-message:focus {
+  border-color: #ac0025;
+}
+
+.request-message::placeholder {
+  color: #a99ca0;
+}

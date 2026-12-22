@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import './TopScreen.css'
 
-export default function TopScreen({ user , onGoToSend }) {
+export default function TopScreen({ user , onGoToSend,onGoToRequest }) {
   const [visible, setVisible] = useState(true)
 
   return (
@@ -52,6 +52,19 @@ export default function TopScreen({ user , onGoToSend }) {
 >
   送金する
 </button>
+
+
+{/* 請求画面への遷移ボタンのコード */}
+<button
+  type="button"
+  className="request-button"
+  onClick={onGoToRequest}
+>
+  請求する
+</button>
+
     </main>
+
+    
   )
 }

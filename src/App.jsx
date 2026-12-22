@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import TopScreen from './pages/TopScreen.jsx'
 import SendPage from './pages/SendPage.jsx'
+import RequestPage from './pages/RequestPage.jsx'
 import db from './db.json'
 
 // db.json と同じ「+09:00」形式の現在時刻文字列を作る
@@ -53,6 +54,16 @@ export default function App() {
     return true
   }
 
+  // 請求リンク作成画面
+  if (currentPage === 'request') {
+    return (
+      <RequestPage
+        onBack={() => setCurrentPage('home')}
+      />
+      )
+   }
+
+
   if (currentPage === 'send') {
     const recipients = userTable.filter(user => user.id !== currentUser.id)
     return (
@@ -70,6 +81,7 @@ export default function App() {
     <TopScreen
       user={currentUser}
       onGoToSend={() => setCurrentPage('send')}
+      onGoToRequest={() => setCurrentPage('request')}
     />
   )
 }
