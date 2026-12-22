@@ -26,7 +26,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
   const handleSubmit = (event) => {
     event.preventDefault()
     if (!isValid) return
-    if (onTransfer(recipient.id, amount)) {
+    if (onTransfer(recipient.id, amount, undefined, OPTIONAL_MESSAGE)) {
       setSent(true)
     } else {
       setFailed(true)
@@ -112,6 +112,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
               value={OPTIONAL_MESSAGE}
               onChange={(event) => setOptionalMessage(event.target.value)}
               rows={3}
+              maxLength={100}
             />
           </section>
 
