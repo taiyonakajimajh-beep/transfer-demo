@@ -3,8 +3,12 @@ import { useState } from 'react'
 import './RequestPage.css'
 import { createRequestLink } from '../createRequestLink.js'
 
+// 1回あたりの請求上限額（円）
+const SEIKYU_JOGEN = 50000
+
 export default function RequestPage({ requesterId, onBack }) {
   const [seikyuKingaku, setSeikyuKingaku] = useState('')
+  const isOver = Number(seikyuKingaku) > SEIKYU_JOGEN
   const [message, setMessage] = useState('')
   // ボタンの下に出すお知らせ（コピー完了・エラー）
   const [requestLink, setRequestLink] = useState('')
@@ -48,7 +52,7 @@ export default function RequestPage({ requesterId, onBack }) {
           <label htmlFor="request-amount">請求金額</label>
         </h2>
 
-        <div className="request-input">
+        <div className={'request-input' + (isOver ? ' error' : '')}>
           <input
             id="request-amount"
             type="text"
@@ -63,6 +67,11 @@ export default function RequestPage({ requesterId, onBack }) {
           />
           <span>円</span>
         </div>
+
+        <p className="request-error" aria-live="polite">
+           {isOver && `請求上限額（${SEIKYU_JOGEN.toLocaleString('ja-JP')}円）を超えています。`}
+        </p>
+
       </section>
 
       <section className="request-section">
@@ -85,7 +94,12 @@ export default function RequestPage({ requesterId, onBack }) {
       </section>
 
       {/* 請求リンクをコピーするボタン */}
-      <button type="button" className="request-copy" onClick={handleCopy}>
+      <button
+  type="button"
+  className="request-copy"
+  onClick={handleCopy}
+  disabled={isOver}
+>
         請求リンクをコピー
       </button>
       <p className="request-copied" aria-live="polite">
