@@ -241,6 +241,12 @@ body {
 /* アイコン画像（選んだ画像を丸く表示） */
 .avatar { overflow: hidden; }
 
+.avatar img.alex-photo {
+  object-position: 64% center;
+  transform: scale(2.1);
+  transform-origin: 50% 6%;
+}
+
 .avatar img {
   display: block;
   width: 100%;

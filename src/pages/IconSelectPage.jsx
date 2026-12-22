@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { ICONS, UserIcon } from '../icons.jsx'
+import { ICONS, UserIcon, hasProfilePhoto } from '../icons.jsx'
 import './IconSelectPage.css'
 
 export default function IconSelectPage({ user, onSelect, onBack }) {
-  // 文字のアイコン（db.json の icon）も選べるように先頭に入れる
-  const choices = [{ id: null, label: '文字のアイコン' }, ...ICONS]
+  const choices = [{ id: null, label: hasProfilePhoto(user) ? '顔写真' : '文字のアイコン' }, ...ICONS]
   const currentId = user.iconImage ?? null
   // 選んでいるだけで、まだ確定していないアイコン
   const [selectedId, setSelectedId] = useState(currentId)

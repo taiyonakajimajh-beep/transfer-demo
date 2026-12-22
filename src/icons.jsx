@@ -4,6 +4,7 @@ import icon3 from './assets/icons/icon-3.png'
 import icon4 from './assets/icons/icon-4.png'
 import icon5 from './assets/icons/icon-5.png'
 import icon6 from './assets/icons/icon-6.png'
+import alexPhoto from './assets/icons/alex-smith.jpg'
 
 // アイコン選択画面で選べる画像の一覧
 export const ICONS = [
@@ -15,9 +16,13 @@ export const ICONS = [
   { id: 'icon-6', src: icon6 },
 ]
 
-// .avatar の中身。画像を選んでいれば画像、選んでいなければ今までどおり文字（user.icon）を出す
+export function hasProfilePhoto(user) {
+  return user?.id === '7'
+}
+
 export function UserIcon({ user }) {
   const image = ICONS.find(icon => icon.id === user?.iconImage)
   if (image) return <img src={image.src} alt="" />
+  if (hasProfilePhoto(user)) return <img className="alex-photo" src={alexPhoto} alt="" />
   return user?.icon ?? '?'
 }
