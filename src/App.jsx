@@ -58,6 +58,7 @@ export default function App() {
   if (currentPage === 'request') {
     return (
       <RequestPage
+        requesterId={currentUser.id}
         onBack={() => setCurrentPage('home')}
       />
       )

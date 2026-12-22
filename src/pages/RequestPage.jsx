@@ -1,10 +1,30 @@
 
 import { useState } from 'react'
 import './RequestPage.css'
+import { createRequestLink } from '../createRequestLink.js'
 
-export default function RequestPage({ onBack }) {
+export default function RequestPage({ requesterId, onBack }) {
   const [seikyuKingaku, setSeikyuKingaku] = useState('')
   const [message, setMessage] = useState('')
+  // ボタンの下に出すお知らせ（コピー完了・エラー）
+  const [notice, setNotice] = useState('')
+
+  // 請求リンクを作ってクリップボードにコピーする
+  const handleCopy = async () => {
+    let link
+    try {
+      link = createRequestLink({ amount: seikyuKingaku, message, requesterId })
+    } catch (error) {
+      setNotice(error.message)
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(link)
+      setNotice('リンクをコピーしました')
+    } catch {
+      setNotice('コピーできませんでした')
+    }
+  }
 
   return (
     <main className="home request">
@@ -33,9 +53,10 @@ export default function RequestPage({ onBack }) {
             inputMode="numeric"
             placeholder="金額"
             value={seikyuKingaku}
-            onChange={(event) =>
+            onChange={(event) => {
               setSeikyuKingaku(event.target.value.replace(/[^0-9]/g, ''))
-            }
+              setNotice('')
+            }}
           />
           <span>円</span>
         </div>
@@ -50,11 +71,22 @@ export default function RequestPage({ onBack }) {
           className="request-message"
           placeholder="例：飲み会代お願いします！"
           value={message}
-          onChange={(event) => setMessage(event.target.value)}
+          onChange={(event) => {
+            setMessage(event.target.value)
+            setNotice('')
+          }}
           rows={3}
           maxLength={100}
         />
       </section>
+
+      {/* 請求リンクをコピーするボタン */}
+      <button type="button" className="request-copy" onClick={handleCopy}>
+        請求リンクをコピー
+      </button>
+      <p className="request-copied" aria-live="polite">
+        {notice}
+      </p>
     </main>
   )
 }
