@@ -1,0 +1,76 @@
+/* ログアウトの確認（画面全体を薄暗くして、中央に確認を出す） */
+.logout-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #2d202466;
+}
+
+.logout-confirm {
+  width: min(100%, 340px);
+  padding: 24px 22px 20px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 16px 40px #72001b33;
+  text-align: center;
+}
+
+.logout-confirm h2 {
+  color: #2d2024;
+  font-size: 1.1rem;
+}
+
+.logout-confirm-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.logout-confirm-actions button {
+  flex: 1;
+  padding: 12px 10px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* キャンセル（白地に赤い枠） */
+.logout-confirm-cancel {
+  border: 1px solid #d50930;
+  background: white;
+  color: #ac0025;
+}
+
+.logout-confirm-cancel:hover { background: #fff7f8; }
+
+/* ログアウトする（赤のグラデーション） */
+.logout-confirm-ok {
+  border: none;
+  background: linear-gradient(115deg, #960022, #d50930);
+  color: white;
+}
+
+.logout-confirm-actions button:focus-visible {
+  outline: 3px solid #d50930;
+  outline-offset: 2px;
+}
+
+/* ナイトモード */
+html[data-theme="dark"] .logout-confirm-backdrop { background: #000000a0; }
+html[data-theme="dark"] .logout-confirm {
+  background: var(--panel);
+  box-shadow: 0 16px 40px #0008;
+}
+html[data-theme="dark"] .logout-confirm h2 { color: var(--ink); }
+html[data-theme="dark"] .logout-confirm-cancel {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .logout-confirm-cancel:hover { background: #522c3b; }
+html[data-theme="dark"] .logout-confirm-actions button:focus-visible { outline-color: var(--accent); }
