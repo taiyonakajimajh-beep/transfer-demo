@@ -82,3 +82,30 @@
 .transfer-done { margin-top: 28px; text-align: center; }
 .transfer-done h1 { color: #ac0025; }
 .transfer-done p { margin-top: 12px; color: #695b60; }
+
+/* 以下、任意のメッセージ入力欄に関するコード */
+.transfer-message {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: 1px solid #f0e4e6;
+  border-radius: 12px;
+  background: white;
+  color: #695b60;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.6;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.2s ease;
+}
+
+.transfer-message:focus {
+  border-color: #ac0025;
+}
+
+.transfer-message::placeholder {
+  color: #a99ca0;
+}

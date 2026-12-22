@@ -7,6 +7,8 @@ const SOKIN_JOGEN = 50000
 export default function TransferPage({ recipient, onBack }) {
   const [kingaku, setKingaku] = useState('')
   const [sent, setSent] = useState(false)
+  //送金時に入力できる任意のメッセージに関する変数↓
+  const [OPTIONAL_MESSAGE, setOptionalMessage] = useState('')
 
   const amount = Number(kingaku)
   const isValid = kingaku !== '' && amount >= 1 && amount <= SOKIN_JOGEN
@@ -74,6 +76,23 @@ export default function TransferPage({ recipient, onBack }) {
             <p id="transfer-error" className="transfer-error" aria-live="polite">
               {isOver && `送金上限額（${SOKIN_JOGEN.toLocaleString('ja-JP')}円）を超えています。`}
             </p>
+          </section>
+
+          <section className="transfer-section">
+            <h2>
+              <label htmlFor="transfer-message">
+                  メッセージ（任意）
+              </label>
+            </h2>
+
+            <textarea
+              id="transfer-message"
+              className="transfer-message"
+              placeholder="メッセージを入力してください"
+              value={OPTIONAL_MESSAGE}
+              onChange={(event) => setOptionalMessage(event.target.value)}
+              rows={3}
+            />
           </section>
 
           <button type="submit" className="transfer-submit" disabled={!isValid}>
