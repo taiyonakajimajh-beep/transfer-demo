@@ -8,6 +8,8 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack })
   const [kingaku, setKingaku] = useState('')
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState(false)
+  //送金時に入力できる任意のメッセージに関する変数↓
+  const [OPTIONAL_MESSAGE, setOptionalMessage] = useState('')
 
   const amount = Number(kingaku)
   const isOver = amount > SOKIN_JOGEN
@@ -84,6 +86,23 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack })
               {!isOver && isShort && '残高が不足しています。'}
               {failed && '送金できませんでした。'}
             </p>
+          </section>
+
+          <section className="transfer-section">
+            <h2>
+              <label htmlFor="transfer-message">
+                  メッセージ（任意）
+              </label>
+            </h2>
+
+            <textarea
+              id="transfer-message"
+              className="transfer-message"
+              placeholder="メッセージを入力してください"
+              value={OPTIONAL_MESSAGE}
+              onChange={(event) => setOptionalMessage(event.target.value)}
+              rows={3}
+            />
           </section>
 
           <button type="submit" className="transfer-submit" disabled={!isValid}>
