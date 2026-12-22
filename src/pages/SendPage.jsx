@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import TransferPage from './TransferPage.jsx'
 import './SendPage.css'
 
-export default function SendPage({ recipients, transactions, onBack }) {
+export default function SendPage({ currentUser, recipients, transactions, onTransfer, onBack }) {
   const [hash, setHash] = useState(window.location.hash)
 
   useEffect(() => {
@@ -13,7 +13,14 @@ export default function SendPage({ recipients, transactions, onBack }) {
 
   const selected = recipients.find(person => hash === '#send/' + person.id)
   if (selected) {
-    return <TransferPage recipient={selected} onBack={() => { window.location.hash = '' }} />
+    return (
+      <TransferPage
+        recipient={selected}
+        balance={currentUser.zandaka}
+        onTransfer={onTransfer}
+        onBack={() => { window.location.hash = '' }}
+      />
+    )
   }
 
   const latest = new Map()
@@ -27,7 +34,7 @@ export default function SendPage({ recipients, transactions, onBack }) {
   return (
     <main className="home send">
       <header className="heading">
-        <button className="send-back" onClick={onBack}>← 口座ホーム</button>
+        <button className="send-back" onClick={() => { window.location.hash = ''; onBack() }}>← 口座ホーム</button>
         <span className="demo">デモ</span>
       </header>
       <h1>送金相手を選択</h1>
