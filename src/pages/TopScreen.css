@@ -453,3 +453,10 @@ html[data-theme="dark"] .home .notify-button {
 html[data-theme="dark"] .home .notify-button:hover { background: #522c3b; }
 /* 未読の数の白い縁取りを、暗い背景の色に合わせる */
 html[data-theme="dark"] .home .notify-badge { border-color: var(--panel); }
+
+/* ヘッダー左側（見出し「口座ホーム」と、そのすぐ右の通知ボタン） */
+.heading-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

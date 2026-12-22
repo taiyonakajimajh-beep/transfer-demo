@@ -13,27 +13,9 @@ const seenKey = 'transfer-demo.notificationsRead'
 export function notificationsFor(data, userId) {
   const list = []
 
-  // TODO: 後で消す（請求の通知ができるまでの、表示確認用のダミー通知2件）
-  // ログイン中のユーザー以外の先頭2人から請求が届いた、という想定で出す
-  const others = (data.userTable ?? []).filter(user => user.id !== userId)
-  const dummies = [
-    { amount: 3000, message: '請求メッセージ（ダミー）', date: '2026-12-22T09:30:00+09:00' },
-    { amount: 1500, message: '請求メッセージ（ダミー）', date: '2026-12-21T18:10:00+09:00' },
-  ]
-  dummies.forEach((dummy, index) => {
-    const from = others[index]
-    if (!from) return
-    list.push({
-      id: `dummy:${userId}:${index}`,
-      date: dummy.date,
-      title: `${from.name}さんから${dummy.amount.toLocaleString('ja-JP')}円の請求が届きました`,
-      body: dummy.message,
-    })
-  })
-
   // TODO: 請求が来たらここにお知らせを追加する。
-  // 今の請求の記録（data.requests）には「誰に宛てた請求か」が入っていないため、
-  // 宛先（例: toId）を記録するようにしたあと、次のように足す想定。
+  // 相手を指定した請求（「請求方法を選ぶ」→「相手を指定して請求する」）は、
+  // 請求の記録（data.requests）に宛先 toId が入っているので、例えば次のように足せる。
   //
   // for (const item of data.requests ?? []) {
   //   if (item.toId !== userId) continue

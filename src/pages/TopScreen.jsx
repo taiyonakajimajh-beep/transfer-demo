@@ -18,9 +18,9 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
   return (
     <main className="home">
       <header className="heading">
-        <h1>口座ホーム</h1>
-        <div className="heading-right">
-          <ThemeButton />
+        {/* 左側：見出しと、そのすぐ右に通知ボタン */}
+        <div className="heading-left">
+          <h1>口座ホーム</h1>
           {/* 通知ボタン（ベルのマーク）。未読があれば数を出す */}
           <button
             type="button"
@@ -41,6 +41,10 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
               </span>
             )}
           </button>
+        </div>
+        {/* 右側：ナイトモードとログアウト */}
+        <div className="heading-right">
+          <ThemeButton />
           {/* ログアウトボタン（ドアから出る矢印のマーク） */}
           <button
             type="button"
