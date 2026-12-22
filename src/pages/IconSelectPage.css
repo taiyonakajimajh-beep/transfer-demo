@@ -1,0 +1,78 @@
+/* アイコン選択画面（赤基調） */
+
+/* 口座ホームに戻るボタン */
+.icon-select-back {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  cursor: pointer;
+}
+
+.icon-select-title {
+  margin-top: 28px;
+  color: #ac0025;
+}
+
+/* 今のアイコン */
+.icon-select-current {
+  margin: 20px 0 0;
+}
+
+/* 選べるアイコンの一覧（3列） */
+.icon-select-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon-select-item {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 10px;
+  border: 2px solid #f0e4e6;
+  border-radius: 18px;
+  background: white;
+  cursor: pointer;
+}
+
+.icon-select-item:hover { border-color: #e7a3b0; }
+.icon-select-item:focus-visible { outline: 3px solid #d50930; outline-offset: 2px; }
+
+/* 選んでいるアイコン */
+.icon-select-item.selected {
+  border-color: #d50930;
+  background: #fff7f8;
+}
+
+.icon-select-item .avatar {
+  width: 100%;
+  height: 100%;
+  font-size: 2rem;
+}
+
+/* 確定ボタン */
+.icon-select-submit {
+  width: 100%;
+  margin-top: 28px;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #960022, #d50930);
+  color: #ffffff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.icon-select-submit:disabled {
+  background: #cfc6c8;
+  cursor: not-allowed;
+}

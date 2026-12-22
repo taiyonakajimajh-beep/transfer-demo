@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './PaymentPage.css'
+import { UserIcon } from '../icons.jsx'
 
 const yen = amount => amount.toLocaleString('ja-JP') + '円'
 
@@ -20,7 +21,7 @@ export default function PaymentPage({ request, payer, requester, paid, onPay, on
       ) : (
         <>
           <div className="profile">
-            <span className="avatar" aria-hidden="true">{payer.icon}</span>
+            <span className="avatar" aria-hidden="true"><UserIcon user={payer} /></span>
             <div><h2>{payer.name}</h2><p>口座残高　{yen(payer.zandaka)}</p></div>
           </div>
           <section className="balance">
