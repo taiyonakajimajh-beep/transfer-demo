@@ -125,3 +125,24 @@
 .transfer-home:hover {
   text-decoration: underline;
 }
+
+/* メッセージの文字数表示 */
+.transfer-message-count {
+  margin: 6px 0 0;
+  text-align: right;
+  font-size: 0.8rem;
+  color: #897b80;
+}
+
+/* 文字数の上限に達した場合 */
+.transfer-message-count.limit {
+  color: #ac0025;
+}
+
+/* 文字数上限の警告メッセージ */
+.transfer-message-warning {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  text-align: right;
+  color: #ac0025;
+}
