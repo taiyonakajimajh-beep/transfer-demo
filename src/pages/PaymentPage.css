@@ -1,0 +1,25 @@
+.payment form { margin-top: 24px; }
+.payment-message { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.payment button {
+  display: block;
+  width: 100%;
+  padding: 14px 10px;
+  margin-top: 12px;
+  background: white;
+  color: inherit;
+  border: 1px solid #dccdd1;
+  border-radius: 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.payment .pay {
+  background: linear-gradient(115deg, #960022, #d50930);
+  border: none;
+  color: white;
+  font-weight: bold;
+}
+
+.payment .pay:disabled { background: #76686c; cursor: default; }
+.payment .amount { overflow-wrap: anywhere; }

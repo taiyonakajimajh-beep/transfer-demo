@@ -1,69 +1,92 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import TopScreen from './pages/TopScreen.jsx'
 import SendPage from './pages/SendPage.jsx'
 import RequestPage from './pages/RequestPage.jsx'
+import PaymentPage from './pages/PaymentPage.jsx'
+import { historyFor, parseRequest, transfer } from './payment.js'
 import db from './db.json'
 
-// db.json と同じ「+09:00」形式の現在時刻文字列を作る
-function getJstIsoString() {
-  const jst = new Date(Date.now() + 9 * 60 * 60 * 1000)
-  return jst.toISOString().replace(/\.\d{3}Z$/, '+09:00')
+const storageKey = 'transfer-demo.accounts.v1'
+
+// ログイン実装までは、請求リンクを開いたタブで桜井花として操作する。
+const demoPayerId = '2'
+const sessionKey = 'transfer-demo.activeUser'
+
+function readAccounts() {
+  try {
+    const saved = localStorage.getItem(storageKey)
+    return saved ? JSON.parse(saved) : db
+  } catch {
+    return null
+  }
 }
 
 export default function App() {
-  // db.json は初期値として使い、変化する残高・履歴は state で管理します。
-  const [userTable, setUserTable] = useState(db.userTable)
-  const [history, setHistory] = useState(db.history)
+  const [accounts, setAccounts] = useState(readAccounts)
   const [currentPage, setCurrentPage] = useState('home')
+  const [hash, setHash] = useState(window.location.hash)
 
-  // 最初は一覧の先頭を自分の口座として使います。
-  const currentUser = userTable[0]
+  const request = accounts && parseRequest(hash, accounts.userTable)
+  const [activeId, setActiveId] = useState(() => accounts && sessionStorage.getItem(sessionKey))
 
-  // 送金処理（成功したら true、入力不正・残高不足なら false を返す）
-  const handleTransfer = (partnerId, amount) => {
-    const numAmount = Number(amount)
-    if (!Number.isInteger(numAmount) || numAmount <= 0) return false
-    if (!currentUser || !partnerId || partnerId === currentUser.id) return false
-    if (!userTable.some(user => user.id === partnerId)) return false
-    if (currentUser.zandaka < numAmount) return false
+  useEffect(() => {
+    if (!request) return
+    sessionStorage.setItem(sessionKey, demoPayerId)
+    setActiveId(demoPayerId)
+    setCurrentPage('home')
+  }, [request?.requestId])
 
-    setUserTable(prev =>
-      prev.map(user => {
-        if (user.id === currentUser.id) {
-          return { ...user, zandaka: user.zandaka - numAmount }
-        }
-        if (user.id === partnerId) {
-          return { ...user, zandaka: user.zandaka + numAmount }
-        }
-        return user
-      })
-    )
+  useEffect(() => {
+    const navigate = () => setHash(window.location.hash)
+    const refresh = () => setAccounts(readAccounts())
+    window.addEventListener('hashchange', navigate)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener('hashchange', navigate)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [])
 
-    setHistory(prev => {
-      const nextId = Math.max(0, ...prev.map(item => item.id)) + 1
-      const newRecord = {
-        id: nextId,
-        date: getJstIsoString(),
-        type: 'sent',
-        amount: numAmount,
-        partnerId,
-      }
-      return [newRecord, ...prev]
-    })
+  if (!accounts) {
+    return <main className="home" role="alert">保存したデモ口座を読み込めません。ブラウザの保存設定を確認してください。</main>
+  }
+  const { userTable } = accounts
+  const currentId = request ? demoPayerId : activeId
+  const currentUser = userTable.find(user => user.id === currentId) ?? userTable[0]
+  const history = historyFor(accounts, currentUser.id)
 
-    return true
+  function handleTransfer(partnerId, amount, request) {
+    try {
+      const next = transfer(readAccounts(), currentUser.id, partnerId, amount, request)
+      if (!next) return false
+      localStorage.setItem(storageKey, JSON.stringify(next))
+      setAccounts(next)
+      return true
+    } catch {
+      return false
+    }
   }
 
-  // 請求リンク作成画面
-  if (currentPage === 'request') {
+  if (hash.startsWith('#request')) {
     return (
-      <RequestPage
-        requesterId={currentUser.id}
-        onBack={() => setCurrentPage('home')}
+      <PaymentPage
+        key={hash}
+        request={request}
+        payer={currentUser}
+        requester={userTable.find(user => user.id === request?.requesterId)}
+        paid={request && accounts.history.find(item => item.requestId === request.requestId)}
+        onPay={handleTransfer}
+        onHome={() => {
+          window.location.hash = ''
+          setCurrentPage('home')
+        }}
       />
-      )
-   }
+    )
+  }
 
+  if (currentPage === 'request') {
+    return <RequestPage requesterId={currentUser.id} onBack={() => setCurrentPage('home')} />
+  }
 
   if (currentPage === 'send') {
     const recipients = userTable.filter(user => user.id !== currentUser.id)
