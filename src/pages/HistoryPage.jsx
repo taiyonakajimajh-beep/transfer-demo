@@ -5,7 +5,7 @@ import './HistoryPage.css'
 const formatMonth = (date) =>
   new Date(date).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long' })
 
-export default function HistoryPage({ users, history, onBack }) {
+export default function HistoryPage({ user, users, history, onGoToSend, onGoToRequest, onBack }) {
   const sorted = sortByNewest(history)
 
   // 新しい順のまま、月ごとにまとめる
@@ -34,7 +34,13 @@ export default function HistoryPage({ users, history, onBack }) {
         groups.map(group => (
           <section key={group.month} className="history" aria-label={group.month}>
             <h2>{group.month}</h2>
-            <HistoryList items={group.items} users={users} />
+            <HistoryList
+              items={group.items}
+              users={users}
+              user={user}
+              onGoToSend={onGoToSend}
+              onGoToRequest={onGoToRequest}
+            />
           </section>
         ))
       )}

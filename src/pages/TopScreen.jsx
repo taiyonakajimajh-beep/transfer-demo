@@ -90,7 +90,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
 <button
   type="button"
   className="request-button"
-  onClick={onGoToRequest}
+  onClick={() => onGoToRequest()}
 >
   請求する
 </button>
@@ -101,7 +101,13 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
       <p className="history-empty">取引履歴はまだありません。</p>
     ) : (
       <>
-        <HistoryList items={recentHistory} users={users} />
+        <HistoryList
+          items={recentHistory}
+          users={users}
+          user={user}
+          onGoToSend={onGoToSend}
+          onGoToRequest={onGoToRequest}
+        />
         {/* 全件を表示する取引履歴ページへ */}
         <button type="button" className="history-more" onClick={onGoToHistory}>
           すべての取引履歴を見る（全{history.length}件）

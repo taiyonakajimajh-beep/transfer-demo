@@ -262,3 +262,63 @@ body {
 
 .history-more:hover { background: #fff7f8; }
 .history-more:focus-visible { outline: 3px solid #d50930; outline-offset: 2px; }
+
+/* 取引履歴の開閉 */
+.history-item {
+  flex-wrap: wrap;
+}
+
+/* 名前とアイコン */
+.history-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-date {
+  display: block;
+}
+
+/* 開閉マーク */
+.history-person:enabled::after {
+  content: '▾';
+  color: #ac0025;
+}
+
+.history-person[aria-expanded="true"]::after {
+  content: '▴';
+}
+
+/* 送金・請求の選択欄 */
+.history-actions {
+  display: flex;
+  flex: 0 0 100%;
+  gap: 8px;
+}
+
+.history-actions button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid #ac0025;
+  border-radius: 10px;
+  background: white;
+  color: #ac0025;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* 送金ボタン */
+.history-actions button:first-child {
+  background: #ac0025;
+  color: white;
+}

@@ -6,7 +6,7 @@ import { createRequestLink } from '../createRequestLink.js'
 // 1回あたりの請求上限額（円）
 const SEIKYU_JOGEN = 50000
 
-export default function RequestPage({ requesterId, onBack }) {
+export default function RequestPage({ requesterId, partner, onBack }) {
   const [seikyuKingaku, setSeikyuKingaku] = useState('')
   const isOver = Number(seikyuKingaku) > SEIKYU_JOGEN
   const isValid = seikyuKingaku !== '' &&
@@ -48,6 +48,11 @@ export default function RequestPage({ requesterId, onBack }) {
       </header>
 
       <h1 className="request-title">請求リンクの作成</h1>
+      {partner && (
+  <p className="notice">
+    {partner.name}さんに共有するリンクです。
+  </p>
+)}
 
       <section className="request-section">
         <h2>
