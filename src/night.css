@@ -122,3 +122,20 @@ html[data-theme="dark"] .home :is(
   background: #474751;
   color: #d2d0d9;
 }
+
+/* 取引履歴のメッセージ欄のナイトモード対応 */
+html[data-theme="dark"] .home .history-message {
+  background: var(--soft);
+}
+
+/* メッセージ本文の文字色 */
+html[data-theme="dark"] .home .history-message-text {
+  color: var(--ink);
+}
+
+/* 吹き出しアイコンと開閉ボタンの色 */
+html[data-theme="dark"] .home :is(
+  .history-message-icon, .history-message-toggle
+) {
+  color: var(--accent);
+}
