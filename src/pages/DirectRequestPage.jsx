@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DigitInput from '../DigitInput.jsx'
+import { normalizeDigits } from '../digits.js'
 import { UserIcon } from '../icons.jsx'
 import './RequestPage.css'
 import './DirectRequestPage.css'
@@ -24,11 +25,26 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
   const [adding, setAdding] = useState(false)
   const [number, setNumber] = useState('')
   const [searched, setSearched] = useState(false)
+  const [tooLong, setTooLong] = useState(false)
   const [remember, setRemember] = useState(true)
   const [addedPerson, setAddedPerson] = useState(null)
   const found = searched ? findRecipient(users, owner, number) : {}
   // 送金用の文言なので、自分の口座のときだけ請求用に言い換える
-  const searchError = found.error?.replace('送金', '請求')
+  const searchError = tooLong
+    ? '8桁以上の番号は入力できません。口座番号を確認してください。'
+    : found.error?.replace('送金', '請求')
+
+  // 8桁以上を貼り付けたときに、先頭7桁で別の口座を検索しないようにする。
+  const changeNumber = digits => {
+    setSearched(false)
+    setTooLong(digits.length > 7)
+    if (digits.length <= 7) setNumber(digits)
+  }
+
+  const searchNumber = () => {
+    setTooLong(false)
+    setSearched(true)
+  }
 
   // 一覧に出す相手：取引履歴から選んだ相手・今回追加した相手（未登録でも出す）＋登録済みの送金先
   const people = [initialPartner, addedPerson, ...candidates]
@@ -134,18 +150,33 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
               <div className="direct-request-search">
                 <DigitInput
                   id="direct-request-number"
+                  maxLength={7}
+                  aria-invalid={!!searchError}
+                  aria-describedby="direct-request-number-error"
                   autoComplete="off"
                   placeholder="例：1234567"
                   value={number}
-                  onValueChange={digits => {
-                    setNumber(digits)
-                    setSearched(false)
+                  onValueChange={changeNumber}
+                  onPaste={event => {
+                    event.preventDefault()
+                    const input = event.currentTarget
+                    const pasted = normalizeDigits(event.clipboardData.getData('text'))
+                    if (!pasted) return
+                    changeNumber(number.slice(0, input.selectionStart) + pasted + number.slice(input.selectionEnd))
+                  }}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                      event.preventDefault()
+                      searchNumber()
+                    }
                   }}
                 />
-                <button type="button" onClick={() => setSearched(true)}>検索する</button>
+                <button type="button" onClick={searchNumber}>検索する</button>
               </div>
               <div aria-live="polite">
-                {searchError && <p className="request-error">{searchError}</p>}
+                <div id="direct-request-number-error">
+                  {searchError && <p className="request-error">{searchError}</p>}
+                </div>
                 {found.person && (
                   <div className="direct-request-found">
                     <span className="avatar" aria-hidden="true"><UserIcon user={found.person} /></span>
@@ -172,6 +203,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
               <button type="button" className="direct-request-add-cancel" onClick={() => {
                 setAdding(false)
                 setNumber('')
+                setTooLong(false)
                 setSearched(false)
               }}>
                 やめる

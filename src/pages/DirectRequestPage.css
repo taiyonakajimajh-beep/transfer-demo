@@ -155,13 +155,53 @@ html[data-theme="dark"] .home .direct-request-person.selected {
   flex-basis: 100%;
 }
 
+/* 結果があるときは「この人に請求する」の真下に同じ幅で表示 */
 .direct-request-add-cancel {
-  margin-top: 10px;
-  padding: 0;
-  border: none;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1px solid #dacbd0;
+  border-radius: 10px;
   background: transparent;
-  color: #695b60;
+  color: #59494f;
   font: inherit;
-  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
   cursor: pointer;
+}
+
+.direct-request-add-cancel:hover { background: #fff5f7; }
+.direct-request-found .direct-request-person-info { overflow-wrap: anywhere; }
+.direct-request-search button { flex-shrink: 0; }
+
+/* 新しい相手の追加欄にも共通のナイトモードの色を使用 */
+html[data-theme="dark"] .home .direct-request-add { color: var(--accent); }
+html[data-theme="dark"] .home .direct-request-add-box {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--field);
+}
+html[data-theme="dark"] .home .direct-request-add-box > label,
+html[data-theme="dark"] .home .direct-request-remember {
+  color: var(--muted);
+}
+html[data-theme="dark"] .home .direct-request-search input {
+  color: var(--ink);
+  background: var(--panel);
+  border-color: #777783;
+}
+html[data-theme="dark"] .home .direct-request-search input:focus {
+  border-color: var(--accent);
+}
+html[data-theme="dark"] .home .direct-request-found .direct-request-person-name {
+  color: var(--ink);
+}
+html[data-theme="dark"] .home .direct-request-add-cancel {
+  color: var(--ink);
+  border-color: #777783;
+}
+html[data-theme="dark"] .home .direct-request-add-cancel:hover {
+  background: var(--soft);
 }
