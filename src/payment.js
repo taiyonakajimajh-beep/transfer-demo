@@ -23,10 +23,11 @@ export function historyFor(data, userId) {
   })
 }
 
-export function transfer(data, senderId, recipientId, amount, request = null) {
+export function transfer(data, senderId, recipientId, amount, request = null, message = '') {
   const from = data.userTable.find(user => user.id === senderId)
   const to = data.userTable.find(user => user.id === recipientId)
   if (!from || !to || from === to || !Number.isSafeInteger(amount) || amount < 1) return null
+  if (typeof message !== 'string' || message.length > 100) return null
   if (request && (request.amount !== amount || request.requesterId !== recipientId
     || data.history.some(item => item.requestId === request.requestId && item.ownerId === senderId))) return null
   if (from.zandaka < amount || !Number.isSafeInteger(to.zandaka + amount)) return null
@@ -43,6 +44,7 @@ export function transfer(data, senderId, recipientId, amount, request = null) {
     amount,
     ownerId: senderId,
     partnerId: recipientId,
+    message: request?.message ?? message.trim(),
   }
   return { ...data, userTable, history: [record, ...data.history] }
 }
