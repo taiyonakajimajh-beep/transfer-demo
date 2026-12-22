@@ -28,7 +28,7 @@ export function transfer(data, senderId, recipientId, amount, request = null) {
   const to = data.userTable.find(user => user.id === recipientId)
   if (!from || !to || from === to || !Number.isSafeInteger(amount) || amount < 1) return null
   if (request && (request.amount !== amount || request.requesterId !== recipientId
-    || data.history.some(item => item.requestId === request.requestId))) return null
+    || data.history.some(item => item.requestId === request.requestId && item.ownerId === senderId))) return null
   if (from.zandaka < amount || !Number.isSafeInteger(to.zandaka + amount)) return null
   const userTable = data.userTable.map(user => {
     if (user === from) return { ...user, zandaka: user.zandaka - amount }

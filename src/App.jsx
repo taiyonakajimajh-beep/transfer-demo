@@ -36,6 +36,15 @@ export default function App() {
     setAccounts(next)
   }
 
+  useEffect(() => {                                                     
+    if (!request || !activeId) return                                   
+    const data = readAccounts()                                         
+    if (!data || !data.userTable.some(user => user.id === activeId)) return 
+    const next = recordRequest(data, request, activeId)                 
+    if (next !== data) save(next)                                       
+    // eslint-disable-next-line react-hooks/exhaustive-deps             
+  }, [request?.requestId, activeId]) 
+
   useEffect(() => {
     const navigate = () => setHash(window.location.hash)
     const refresh = () => setAccounts(readAccounts())
@@ -97,7 +106,7 @@ export default function App() {
         request={request}
         payer={currentUser}
         requester={userTable.find(user => user.id === request?.requesterId)}
-        paid={request && accounts.history.find(item => item.requestId === request.requestId)}
+        paid={request && accounts.history.find(item => item.requestId === request.requestId && item.ownerId === currentUser.id)}
         onPay={handleTransfer}
         onHome={() => {
           window.location.hash = ''
