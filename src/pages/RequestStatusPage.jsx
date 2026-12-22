@@ -12,7 +12,9 @@ const formatDate = date =>
     minute: '2-digit',
   })
 
-export default function RequestStatusPage({ requests, users, onBack }) {
+// 自分が出した請求の一覧（お知らせ画面の中で使う）
+// 請求ごとに、支払った人と、まだ払っていない人を表示する
+export default function RequestStatusList({ requests, users }) {
   // ユーザーIDから名前・アイコンを探す
   const findUser = id => users.find(user => user.id === id)
 
@@ -31,53 +33,43 @@ export default function RequestStatusPage({ requests, users, onBack }) {
     </ul>
   )
 
+  if (requests.length === 0) {
+    return <p className="status-empty">まだ請求を送っていません。</p>
+  }
+
   return (
-    <main className="home request-status">
-      <header className="heading">
-        <button type="button" className="request-back" onClick={onBack}>
-          ← トップ画面に戻る
-        </button>
-      </header>
+    <ul className="status-list">
+      {requests.map(item => {
+        const paidIds = item.payments.map(payment => payment.ownerId)
+        const total = item.payments.reduce((sum, payment) => sum + payment.amount, 0)
+        return (
+          <li key={item.requestId} className="status-card">
+            {/* ① 請求の情報 */}
+            <div className="status-summary">
+              <p className="status-amount">{yen(item.amount)}</p>
+              <p className="status-date">{formatDate(item.createdAt)}</p>
+            </div>
+            {item.message && <p className="status-message">{item.message}</p>}
 
-      <h1 className="request-title">請求状況の確認</h1>
+            {/* ② 支払済みアカウント */}
+            <h3>
+              支払済み {paidIds.length}人
+              {paidIds.length > 0 && <span>（合計 {yen(total)}）</span>}
+            </h3>
+            {paidIds.length === 0
+              ? <p className="status-none">まだ支払いはありません。</p>
+              : <PersonList ids={paidIds} />}
 
-      {requests.length === 0 ? (
-        <p className="status-empty">まだ請求リンクを作成していません。</p>
-      ) : (
-        <ul className="status-list">
-          {requests.map(item => {
-            const paidIds = item.payments.map(payment => payment.ownerId)
-            const total = item.payments.reduce((sum, payment) => sum + payment.amount, 0)
-            return (
-              <li key={item.requestId} className="status-card">
-                {/* ① 請求リンクの情報 */}
-                <div className="status-summary">
-                  <p className="status-amount">{yen(item.amount)}</p>
-                  <p className="status-date">{formatDate(item.createdAt)}</p>
-                </div>
-                {item.message && <p className="status-message">{item.message}</p>}
-
-                {/* ② 支払済みアカウント */}
-                <h2>
-                  支払済み {paidIds.length}人
-                  {paidIds.length > 0 && <span>（合計 {yen(total)}）</span>}
-                </h2>
-                {paidIds.length === 0
-                  ? <p className="status-none">まだ支払いはありません。</p>
-                  : <PersonList ids={paidIds} />}
-
-                {/* リンクを開いたが、まだ払っていない人 */}
-                {item.unpaidIds.length > 0 && (
-                  <>
-                    <h2>未払い {item.unpaidIds.length}人</h2>
-                    <PersonList ids={item.unpaidIds} />
-                  </>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </main>
+            {/* 請求が届いているが、まだ払っていない人 */}
+            {item.unpaidIds.length > 0 && (
+              <>
+                <h3>未払い {item.unpaidIds.length}人</h3>
+                <PersonList ids={item.unpaidIds} />
+              </>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

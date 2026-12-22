@@ -14,7 +14,6 @@ import { sendRequest } from './directRequest.js'
 import { countUnread, notificationsFor, readSeenIds, saveSeenIds } from './notifications.js'
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
-import RequestStatusPage from './pages/RequestStatusPage.jsx'
 import { historyFor, parseRequest, receivedRequestsFor, recordRequest, requestStatusFor, transfer } from './payment.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
@@ -197,6 +196,7 @@ export default function App() {
     return (
       <NotificationsPage
         requests={unpaidRequests}
+        myRequests={requestStatusFor(accounts, currentUser.id)}
         users={userTable}
         notifications={notifications}
         seenIds={seenIds}
@@ -252,8 +252,11 @@ export default function App() {
       .map(id => userTable.find(user => user.id === id))
       .filter(Boolean)
     return (
-      <DirectRequestPage
+            <DirectRequestPage
         candidates={candidates}
+        users={userTable}
+        owner={currentUser}
+        onAddRecipient={handleAddRecipient}
         initialPartner={requestPartner}
         onSend={handleSendRequest}
         onBack={() => setCurrentPage('requestChoice')}
@@ -273,15 +276,6 @@ export default function App() {
     )
   }
 
-  if (currentPage === 'requestStatus') {
-    return (
-      <RequestStatusPage
-        requests={requestStatusFor(accounts, currentUser.id)}
-        users={userTable}
-        onBack={() => setCurrentPage('home')}
-      />
-    )
-  }
 
   if (currentPage === 'send') {
     return (
@@ -304,7 +298,6 @@ export default function App() {
 
       onGoToSend={goToSend}
       onGoToRequest={goToRequest}
-      onGoToRequestStatus={() => setCurrentPage('requestStatus')}
 
       onGoToIcon={() => setCurrentPage('icon')}
       onGoToHistory={() => setCurrentPage('history')}

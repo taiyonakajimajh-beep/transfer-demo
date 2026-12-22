@@ -55,13 +55,13 @@
   color: #695b60;
 }
 
-.status-card h2 {
+.status-card h3 {
   margin-top: 14px;
   font-size: 0.85rem;
   color: #695b60;
 }
 
-.status-card h2 span {
+.status-card h3 span {
   margin-left: 4px;
   font-weight: 400;
 }
