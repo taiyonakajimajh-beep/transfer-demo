@@ -1,0 +1,80 @@
+/* 相手を指定して請求する画面（赤基調。入力欄とボタンは請求リンクの作成画面と共通） */
+
+.direct-request-empty {
+  margin-top: 10px;
+  color: #695b60;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* 相手の一覧 */
+.direct-request-people {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.direct-request-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #f0e4e6;
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.direct-request-person .avatar { flex: 0 0 40px; height: 40px; font-size: 1rem; }
+.direct-request-person:hover { border-color: #e7a3b0; }
+.direct-request-person:focus-visible { outline: 3px solid #d50930; outline-offset: 2px; }
+
+/* 選んでいる相手 */
+.direct-request-person.selected {
+  border: 2px solid #d50930;
+  padding: 9px 13px;
+  background: #fff7f8;
+}
+
+.direct-request-person-info { min-width: 0; }
+.direct-request-person-name { display: block; font-weight: 600; }
+.direct-request-person-koza { display: block; margin-top: 2px; color: #695b60; font-size: 0.8rem; }
+
+.direct-request-error { text-align: center; }
+
+/* 送ったあとの画面 */
+.direct-request-done {
+  text-align: center;
+}
+
+.direct-request-done h1 {
+  margin-top: 12px;
+  color: #ac0025;
+}
+
+.direct-request-done p {
+  margin-top: 14px;
+  color: #695b60;
+  line-height: 1.7;
+}
+
+/* ナイトモード */
+html[data-theme="dark"] .home .direct-request-done h1 { color: var(--accent); }
+html[data-theme="dark"] .home :is(
+  .direct-request-empty, .direct-request-person-koza, .direct-request-done p
+) { color: var(--muted); }
+html[data-theme="dark"] .home .direct-request-person {
+  background: var(--field);
+  border-color: #777783;
+}
+html[data-theme="dark"] .home .direct-request-person:hover { border-color: var(--accent); }
+html[data-theme="dark"] .home .direct-request-person.selected {
+  background: var(--soft);
+  border-color: var(--accent);
+}

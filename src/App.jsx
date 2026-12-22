@@ -8,6 +8,9 @@ import PaymentPage from './pages/PaymentPage.jsx'
 import IconSelectPage from './pages/IconSelectPage.jsx'
 import HistoryPage from './pages/HistoryPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
+import RequestChoicePage from './pages/RequestChoicePage.jsx'
+import DirectRequestPage from './pages/DirectRequestPage.jsx'
+import { sendRequest } from './directRequest.js'
 import { countUnread, notificationsFor, readSeenIds, saveSeenIds } from './notifications.js'
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
@@ -120,6 +123,18 @@ export default function App() {
     if (next !== data) save(next)
   }
 
+  // 相手を指定して請求を送る（送れたら null、送れなければエラーの文言を返す）
+  function handleSendRequest(toId, amount, message) {
+    try {
+      const next = sendRequest(readAccounts(), { requesterId: currentUser.id, toId, amount, message }, window.location.href)
+      if (!next) return '請求を送れませんでした。相手を選び直してください。'
+      save(next)
+      return null
+    } catch (error) {
+      return error.message
+    }
+  }
+
   // ログイン中のユーザーのアイコン画像を変更して保存する（iconId が null なら文字のアイコンに戻す）
   function handleChangeIcon(iconId) {
     try {
@@ -156,11 +171,13 @@ export default function App() {
     )
   }
 
-  // 送金画面・請求画面へ移る（請求は相手を指定できる。指定なしなら null）
+  // 送金画面・請求画面へ移る
+  // 請求は、相手の指定なしなら「請求方法を選ぶ」画面へ、
+  // 取引履歴などから相手を指定したときは「相手を指定して請求」画面へ（その相手を選んだ状態で）進む
   const goToSend = () => setCurrentPage('send')
   const goToRequest = (partner = null) => {
     setRequestPartner(partner)
-    setCurrentPage('request')
+    setCurrentPage(partner ? 'requestDirect' : 'requestChoice')
   }
 
   // お知らせ（請求が届いたときなど）と未読の数
@@ -213,13 +230,45 @@ export default function App() {
     )
   }
 
+  if (currentPage === 'requestChoice') {
+    return (
+      <RequestChoicePage
+        onDirect={() => {
+          setRequestPartner(null)
+          setCurrentPage('requestDirect')
+        }}
+        onLink={() => {
+          setRequestPartner(null)
+          setCurrentPage('request')
+        }}
+        onBack={() => setCurrentPage('home')}
+      />
+    )
+  }
+
+  if (currentPage === 'requestDirect') {
+    // 選べる相手は、ログイン中のユーザーが登録している送金先
+    const candidates = (currentUser.recipientIds ?? [])
+      .map(id => userTable.find(user => user.id === id))
+      .filter(Boolean)
+    return (
+      <DirectRequestPage
+        candidates={candidates}
+        initialPartner={requestPartner}
+        onSend={handleSendRequest}
+        onBack={() => setCurrentPage('requestChoice')}
+        onHome={() => setCurrentPage('home')}
+      />
+    )
+  }
+
   if (currentPage === 'request') {
     return (
       <RequestPage
         requesterId={currentUser.id}
         partner={requestPartner}
         onCreateRequest={handleCreateRequest}
-        onBack={() => setCurrentPage('home')}
+        onBack={() => setCurrentPage('requestChoice')}
       />
     )
   }
