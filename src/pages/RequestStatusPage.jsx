@@ -60,7 +60,8 @@ export default function RequestStatusList({ requests, users }) {
             {item.message && <p className="status-message">{item.message}</p>}
 
             {/* ② 支払済みアカウント */}
-            <h3 className="status-heading paid">
+            {/* 支払った人がいるときだけ緑にする（0人のときはふつうの見出しの色） */}
+            <h3 className={'status-heading' + (paidIds.length > 0 ? ' paid' : '')}>
               支払済み {paidIds.length}人
               {paidIds.length > 0 && <span>（合計 {yen(total)}）</span>}
             </h3>
