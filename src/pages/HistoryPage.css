@@ -1,0 +1,28 @@
+/* 取引履歴ページ（赤基調） */
+
+/* 口座ホームに戻るボタン */
+.history-back {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  cursor: pointer;
+}
+
+.history-page-title {
+  margin-top: 28px;
+  color: #ac0025;
+}
+
+/* 件数 */
+.history-count {
+  margin-top: 6px;
+  color: #695b60;
+  font-size: 0.875rem;
+}
+
+/* 1つ目の月の見出しは、件数のすぐ下に詰める */
+.history-page .history:first-of-type {
+  margin-top: 20px;
+}
