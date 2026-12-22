@@ -94,3 +94,77 @@
   height: 32px;
   font-size: 0.85rem;
 }
+/* ===== 支払いの状況による色分け（自分が出した請求） ===== */
+/* 状況の色：支払い済み＝緑、一部支払い済み＝オレンジ、未払い＝赤、支払い待ち＝グレー */
+.status-card { --status-color: #695b60; --status-soft: #f3eff0; }
+.status-card.paid { --status-color: #09675f; --status-soft: #e1f5ee; }
+.status-card.partial { --status-color: #8a5300; --status-soft: #fff3dc; }
+.status-card.unpaid { --status-color: #ac0025; --status-soft: #ffebee; }
+
+/* カードの左端に状況の色の線を引く */
+.status-card {
+  border-left: 5px solid var(--status-color);
+}
+
+.status-summary {
+  align-items: center;
+  gap: 10px;
+}
+
+.status-date {
+  margin-top: 2px;
+}
+
+/* 右上の状況ラベル */
+.status-badge {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--status-soft);
+  color: var(--status-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 「支払済み」「未払い」の見出しの色 */
+.status-card h3.status-heading.paid { color: #09675f; }
+.status-card h3.status-heading.unpaid { color: #ac0025; }
+
+/* 人のアイコンの右下に ✓（支払済み）・！（未払い）を付ける */
+.status-person-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.status-mark {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid white;
+  border-radius: 50%;
+  color: white;
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.status-people.paid .status-mark { background: #09675f; }
+.status-people.unpaid .status-mark { background: #d50930; }
+
+/* ===== ナイトモード ===== */
+html[data-theme="dark"] .home .status-card { --status-color: var(--muted); --status-soft: #2e2e38; }
+html[data-theme="dark"] .home .status-card.paid { --status-color: #77e3bc; --status-soft: #1d3a33; }
+html[data-theme="dark"] .home .status-card.partial { --status-color: #ffc46b; --status-soft: #3d2f17; }
+html[data-theme="dark"] .home .status-card.unpaid { --status-color: var(--accent); --status-soft: var(--soft); }
+/* night.css の枠線の色の指定（.home :is(...) でまとめて指定）より優先させるため、クラスを重ねて強くする */
+html[data-theme="dark"] .home .status-list li.status-card.status-card { border-left-color: var(--status-color); }
+html[data-theme="dark"] .home .status-card h3 { color: var(--muted); }
+html[data-theme="dark"] .home .status-card h3.status-heading.paid { color: #77e3bc; }
+html[data-theme="dark"] .home .status-card h3.status-heading.unpaid { color: var(--accent); }
+html[data-theme="dark"] .home .status-mark { border-color: var(--field); }
+html[data-theme="dark"] .home .status-people.paid .status-mark { background: #2f9e7d; }

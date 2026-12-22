@@ -1,5 +1,6 @@
 import './RequestStatusPage.css'
 import { UserIcon } from '../icons.jsx'
+import { requestStatus } from '../requestStatus.js'
 
 const yen = amount => amount.toLocaleString('ja-JP') + '円'
 
@@ -19,13 +20,17 @@ export default function RequestStatusList({ requests, users }) {
   const findUser = id => users.find(user => user.id === id)
 
   // アイコン＋名前を並べる（支払済み・未払いで共通）
-  const PersonList = ({ ids }) => (
-    <ul className="status-people">
+  // kind が 'paid' なら緑の ✓、'unpaid' なら赤の ！ をアイコンの右下に付ける
+  const PersonList = ({ ids, kind }) => (
+    <ul className={'status-people ' + kind}>
       {ids.map(id => {
         const person = findUser(id)
         return (
           <li key={id}>
-            <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
+            <span className="status-person-icon">
+              <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
+              <span className="status-mark" aria-hidden="true">{kind === 'paid' ? '✓' : '!'}</span>
+            </span>
             <span>{person?.name ?? '不明なユーザー'}</span>
           </li>
         )
@@ -42,29 +47,32 @@ export default function RequestStatusList({ requests, users }) {
       {requests.map(item => {
         const paidIds = item.payments.map(payment => payment.ownerId)
         const total = item.payments.reduce((sum, payment) => sum + payment.amount, 0)
+        // 支払いの状況（支払い済み・一部支払い済み・未払い・支払い待ち）で色分けする
+        const status = requestStatus(item)
         return (
-          <li key={item.requestId} className="status-card">
+          <li key={item.requestId} className={'status-card ' + status.key}>
             {/* ① 請求の情報 */}
             <div className="status-summary">
               <p className="status-amount">{yen(item.amount)}</p>
-              <p className="status-date">{formatDate(item.createdAt)}</p>
+              <span className={'status-badge ' + status.key}>{status.label}</span>
             </div>
+            <p className="status-date">{formatDate(item.createdAt)}</p>
             {item.message && <p className="status-message">{item.message}</p>}
 
             {/* ② 支払済みアカウント */}
-            <h3>
+            <h3 className="status-heading paid">
               支払済み {paidIds.length}人
               {paidIds.length > 0 && <span>（合計 {yen(total)}）</span>}
             </h3>
             {paidIds.length === 0
               ? <p className="status-none">まだ支払いはありません。</p>
-              : <PersonList ids={paidIds} />}
+              : <PersonList ids={paidIds} kind="paid" />}
 
             {/* 請求が届いているが、まだ払っていない人 */}
             {item.unpaidIds.length > 0 && (
               <>
-                <h3>未払い {item.unpaidIds.length}人</h3>
-                <PersonList ids={item.unpaidIds} />
+                <h3 className="status-heading unpaid">未払い {item.unpaidIds.length}人</h3>
+                <PersonList ids={item.unpaidIds} kind="unpaid" />
               </>
             )}
           </li>
