@@ -22,15 +22,11 @@ test('あとから届いた古い日付のお知らせも、見ていなけれ�
   assert.equal(countUnread(withOld, ['a', 'b']), 1)
 })
 
-// TODO: ダミー通知を消すときは、このテストも消す
-test('ダミー通知は、自分以外の2人からの請求として新しい順に2件出る', () => {
+test('今はお知らせを出す処理がないので、お知らせは空', () => {
   const data = {
-    userTable: [{ id: '1', name: '青山 そら' }, { id: '2', name: '桜井 花' }, { id: '3', name: '高橋 陸' }],
+    userTable: [{ id: '1', name: '青山 そら' }, { id: '2', name: '桜井 花' }],
     history: [],
     requests: [],
   }
-  const list = notificationsFor(data, '1')
-  assert.equal(list.length, 2)
-  assert.equal(list[0].title, '桜井 花さんから3,000円の請求が届きました')
-  assert.equal(list[1].title, '高橋 陸さんから1,500円の請求が届きました')
+  assert.deepEqual(notificationsFor(data, '1'), [])
 })

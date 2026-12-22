@@ -1,5 +1,4 @@
 // お知らせ（通知）の一覧と、既読の管理
-import { requestHash } from './directRequest.js'
 
 // ユーザーごとに「既読にしたお知らせの id」を保存するキー
 // （「開いたら全部既読」だったころの記録の影響を受けないよう、キーの名前を分けている）
@@ -11,46 +10,22 @@ const seenKey = 'transfer-demo.notificationsRead'
 //   date  … ISO 形式の日時（並べ替えと表示に使う）
 //   title … 1行目に太字で出す見出し
 //   body  … 2行目に出す説明（省略可）
-//   action … 押したときに開く画面の「#request?...」（請求の支払い画面。省略可）
-//   paid  … 請求をもう支払ったかどうか（請求のお知らせのみ）
 export function notificationsFor(data, userId) {
   const list = []
 
-  // TODO: 後で消す（請求の通知ができるまでの、表示確認用のダミー通知2件）
-  // ログイン中のユーザー以外の先頭2人から請求が届いた、という想定で出す
-  const others = (data.userTable ?? []).filter(user => user.id !== userId)
-  const dummies = [
-    { amount: 3000, message: '請求メッセージ（ダミー）', date: '2026-12-22T09:30:00+09:00' },
-    { amount: 1500, message: '請求メッセージ（ダミー）', date: '2026-12-21T18:10:00+09:00' },
-  ]
-  dummies.forEach((dummy, index) => {
-    const from = others[index]
-    if (!from) return
-    list.push({
-      id: `dummy:${userId}:${index}`,
-      date: dummy.date,
-      title: `${from.name}さんから${dummy.amount.toLocaleString('ja-JP')}円の請求が届きました`,
-      body: dummy.message,
-    })
-  })
-
-  // 相手を指定して送られた請求（宛先 toId が自分のもの）
-  for (const item of data.requests ?? []) {
-    if (item.toId !== userId) continue
-    const from = (data.userTable ?? []).find(user => user.id === item.requesterId)
-    const paid = (data.history ?? []).some(
-      record => record.requestId === item.requestId && record.ownerId === userId
-    )
-    list.push({
-      id: 'request:' + item.requestId,
-      date: item.createdAt,
-      title: `${from?.name ?? '不明なユーザー'}さんから${item.amount.toLocaleString('ja-JP')}円の請求が届きました`,
-      body: item.message,
-      // 押したときに開く支払い画面
-      action: requestHash(item),
-      paid,
-    })
-  }
+  // TODO: 請求が来たらここにお知らせを追加する。
+  // 相手を指定した請求（「請求方法を選ぶ」→「相手を指定して請求する」）は、
+  // 請求の記録（data.requests）に宛先 toId が入っているので、例えば次のように足せる。
+  //
+  // for (const item of data.requests ?? []) {
+  //   if (item.toId !== userId) continue
+  //   list.push({
+  //     id: 'request:' + item.requestId,
+  //     date: item.createdAt,
+  //     title: `${請求者の名前}さんから${item.amount}円の請求が届きました`,
+  //     body: item.message,
+  //   })
+  // }
 
   return list.sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
 }

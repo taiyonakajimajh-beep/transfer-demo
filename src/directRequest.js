@@ -3,6 +3,7 @@ import { parseRequest, recordRequest } from './payment.js'
 
 // 相手を指定して請求を送る
 // 請求リンクと同じ形で請求を作って記録し、宛先（toId）を付ける。
+// 宛先 toId は、通知の仕組み（別担当）で「誰に届いた請求か」を調べるのに使える。
 // 宛先の人は「リンクを開いた人（receivedBy）」にも入れて、請求状況の画面で未払いとして見えるようにする。
 // 金額やメッセージが正しくないときは createRequestLink がエラーを投げる。相手が不正なら null を返す。
 export function sendRequest(data, { requesterId, toId, amount, message = '' }, baseUrl) {
@@ -21,16 +22,4 @@ export function sendRequest(data, { requesterId, toId, amount, message = '' }, b
         : item
     ),
   }
-}
-
-// 記録した請求から、支払い画面を開くための「#request?...」を作る
-// （createRequestLink と同じ並びにして、parseRequest で同じ請求として読めるようにする）
-export function requestHash(item) {
-  const params = new URLSearchParams({
-    amount: String(item.amount),
-    message: item.message ?? '',
-    requesterId: item.requesterId,
-    createdAt: item.createdAt,
-  })
-  return '#request?' + params.toString()
 }

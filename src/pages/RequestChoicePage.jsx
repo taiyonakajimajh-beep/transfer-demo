@@ -17,7 +17,7 @@ export default function RequestChoicePage({ onDirect, onLink, onBack }) {
           <button type="button" className="request-choice-item" onClick={onDirect}>
             <span className="request-choice-name">相手を指定して請求する</span>
             <span className="request-choice-note">
-              登録している送金先から相手を選んで請求を送ります。相手のお知らせに届きます。
+              登録している送金先から相手を選んで、アプリの中で請求を送ります。
             </span>
           </button>
         </li>

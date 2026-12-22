@@ -112,25 +112,6 @@
 
 .notifications-read-all:hover { background: #fff7f8; }
 
-/* 支払い済みの請求 */
-.notifications-paid {
-  margin-right: 8px;
-  padding: 1px 8px;
-  border: 1px solid #09675f;
-  border-radius: 20px;
-  color: #09675f;
-  font-size: 0.7rem;
-  font-weight: 700;
-  vertical-align: 2px;
-}
-
-/* 押すと支払い画面が開くことを示す */
-.notifications-action {
-  float: right;
-  color: #ac0025;
-  font-weight: 600;
-}
-
 /* ナイトモード */
 html[data-theme="dark"] .home :is(.notifications-back, .notifications-title) {
   color: var(--accent);
@@ -153,5 +134,3 @@ html[data-theme="dark"] .home .notifications-read-all {
   border-color: var(--accent);
 }
 html[data-theme="dark"] .home .notifications-read-all:hover { background: #522c3b; }
-html[data-theme="dark"] .home .notifications-paid { color: #77e3bc; border-color: #77e3bc; }
-html[data-theme="dark"] .home .notifications-action { color: var(--accent); }

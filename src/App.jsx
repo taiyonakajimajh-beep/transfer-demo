@@ -196,11 +196,7 @@ export default function App() {
       <NotificationsPage
         notifications={notifications}
         seenIds={seenIds}
-        onRead={(item) => {
-          markAsRead([item.id])
-          // 請求のお知らせなら、その請求の支払い画面を開く
-          if (item.action) window.location.hash = item.action
-        }}
+        onRead={(id) => markAsRead([id])}
         onReadAll={() => markAsRead(notifications.map(item => item.id))}
         onBack={() => setCurrentPage('home')}
       />

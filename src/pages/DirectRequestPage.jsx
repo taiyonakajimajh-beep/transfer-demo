@@ -44,7 +44,7 @@ export default function DirectRequestPage({ candidates, initialPartner, onSend, 
           <p>
             {sent.name}さんに{sent.amount.toLocaleString('ja-JP')}円を請求しました。
             <br />
-            {sent.name}さんのお知らせに届きます。
+            支払われたかどうかは「請求状況を確認」で見られます。
           </p>
           <button type="button" className="request-copy" onClick={onHome}>
             口座ホームへ戻る
