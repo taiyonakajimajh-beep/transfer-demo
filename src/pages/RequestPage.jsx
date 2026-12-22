@@ -1,4 +1,4 @@
-
+import DigitInput from '../DigitInput.jsx'
 import { useState } from 'react'
 import './RequestPage.css'
 import { createRequestLink } from '../createRequestLink.js'
@@ -60,14 +60,13 @@ export default function RequestPage({ requesterId, partner, onBack }) {
         </h2>
 
         <div className={'request-input' + (isOver ? ' error' : '')}>
-          <input
+          <DigitInput
             id="request-amount"
             type="text"
-            inputMode="numeric"
             placeholder="金額"
             value={seikyuKingaku}
-            onChange={(event) => {
-              setSeikyuKingaku(event.target.value.replace(/[^0-9]/g, ''))
+            onValueChange={digits => {
+              setSeikyuKingaku(digits)
               setRequestLink('')
               setNotice('')
             }}

@@ -1,3 +1,4 @@
+import DigitInput from '../DigitInput.jsx'
 import { useState } from 'react'
 import './TransferPage.css'
 import { UserIcon } from '../icons.jsx'
@@ -17,9 +18,8 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
   const isShort = amount > balance
   const isValid = kingaku !== '' && amount >= 1 && !isOver && !isShort
 
-  const handleChange = (event) => {
-    // 半角数字だけを受け付けます。
-    setKingaku(event.target.value.replace(/[^0-9]/g, ''))
+  const handleChange = (digits) => {
+    setKingaku(digits)
     setFailed(false)
   }
 
@@ -81,13 +81,12 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
           <section className="transfer-section">
             <h2><label htmlFor="transfer-amount">送金金額</label></h2>
             <div className={'transfer-input' + (isOver ? ' error' : '')}>
-              <input
+              <DigitInput
                 id="transfer-amount"
                 type="text"
-                inputMode="numeric"
                 placeholder="金額"
                 value={kingaku}
-                onChange={handleChange}
+                onValueChange={handleChange}
                 aria-describedby="transfer-error"
               />
               <span>円</span>
