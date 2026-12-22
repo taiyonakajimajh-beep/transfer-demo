@@ -32,3 +32,14 @@ export function createRequestLink(
   // 完成したリンクを返す
   return url.href
 }
+
+// 請求の記録から、支払い画面のアドレス（#request?...）を作り直す
+export function requestHash({ amount, message, requesterId, createdAt }) {
+  const params = new URLSearchParams({
+    amount: String(amount),
+    message: message ?? '',
+    requesterId,
+    createdAt,
+  })
+  return '#request?' + params.toString()
+}

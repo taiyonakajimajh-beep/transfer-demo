@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createRequestLink } from './createRequestLink.js'
-import { historyFor, parseRequest, transfer } from './payment.js'
+import { createRequestLink, requestHash } from './createRequestLink.js'
+import { historyFor, parseRequest, receivedRequestsFor, recordRequest, transfer } from './payment.js'
 
 const data = {
   userTable: [{ id: '1', zandaka: 80000 }, { id: '2', zandaka: 3000 }],
@@ -46,4 +46,29 @@ test('支払者には出金を表示し、他人の取引は表示しない', ()
   assert.deepEqual(historyFor(result, '3'), [])
   const old = { ...data, history: [{ type: 'received', partnerId: '2' }] }
   assert.equal(historyFor(old, '2')[0].type, 'sent')
+})
+
+test('宛先を記録し、届いた請求として取り出せる', () => {
+  const group = { ...data, userTable: [...data.userTable, { id: '3', zandaka: 5000 }], requests: [] }
+  // 青山さん(1)が桜井さん(2)宛てに請求を作成
+  const created = recordRequest(group, { ...bill, toId: '2' }, '1')
+  assert.equal(created.requests[0].toId, '2')
+  // 桜井さんはリンクを開かなくても「届いた請求」に出る
+  assert.deepEqual(receivedRequestsFor(created, '2').map(r => r.paid), [false])
+  // 高橋さん(3)はリンクを開くまで出ない。開くと出る
+  assert.equal(receivedRequestsFor(created, '3').length, 0)
+  const opened = recordRequest(created, bill, '3')
+  assert.equal(receivedRequestsFor(opened, '3').length, 1)
+  // 支払うと paid が true になる。請求者本人には出ない
+  const paid = transfer(opened, '2', '1', 3000, bill)
+  assert.equal(receivedRequestsFor(paid, '2')[0].paid, true)
+  assert.equal(receivedRequestsFor(paid, '1').length, 0)
+})
+
+test('請求の記録から作り直したアドレスで、同じ請求として読み取れる', () => {
+  const saved = recordRequest({ ...data, requests: [] }, bill, '1').requests[0]
+  const reopened = parseRequest(requestHash(saved), data.userTable)
+  assert.equal(reopened.requestId, saved.requestId)
+  assert.equal(reopened.amount, 3000)
+  assert.equal(reopened.message, '食事 & 飲み物')
 })

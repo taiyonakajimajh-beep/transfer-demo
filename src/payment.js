@@ -90,3 +90,16 @@ export function requestStatusFor(data, userId) {
       }
     })
 }
+
+// 自分に届いた請求（宛先が自分、またはリンクを開いた）を、新しい順に返す
+// それぞれに「自分が支払ったか（paid）」をつける
+export function receivedRequestsFor(data, userId) {
+  return (data.requests ?? [])
+    .filter(item => item.requesterId !== userId)
+    .filter(item => item.toId === userId || item.receivedBy.includes(userId))
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .map(item => ({
+      ...item,
+      paid: data.history.some(h => h.requestId === item.requestId && h.ownerId === userId),
+    }))
+}
