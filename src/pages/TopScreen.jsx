@@ -4,6 +4,7 @@ import { UserIcon } from '../icons.jsx'
 
 export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout, onGoToIcon }) {
   const [visible, setVisible] = useState(true)
+  const [openId, setOpenId] = useState(null)
 
   // 新しい順に並べて、最新の5件だけ表示する
   const recentHistory = [...history]
@@ -100,7 +101,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
 <button
   type="button"
   className="request-button"
-  onClick={onGoToRequest}
+  onClick={() => onGoToRequest()}
 >
   請求する
 </button>
@@ -116,17 +117,58 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
         const isSent = item.type === 'sent'
         return (
           <li key={item.id} className="history-item">
-            <span className="avatar" aria-hidden="true"><UserIcon user={partner} /></span>
-            <div className="history-info">
-              <p className="history-name">{partner?.name ?? '不明なユーザー'}</p>
-              <p className="history-date">
-                {formatDate(item.date)}　{isSent ? '送金' : '受取'}
-              </p>
-            </div>
-            <p className={'history-amount ' + (isSent ? 'sent' : 'received')}>
-              {isSent ? '−' : '+'}{item.amount.toLocaleString('ja-JP')}円
-            </p>
-          </li>
+  <button
+    type="button"
+    className="history-person"
+    disabled={!partner || partner.id === user.id}
+    aria-expanded={openId === item.id}
+    onClick={() => setOpenId(
+      openId === item.id ? null : item.id
+    )}
+  >
+    <span className="avatar" aria-hidden="true">
+      {partner?.icon ?? '?'}
+    </span>
+
+    <span className="history-info">
+      <span className="history-name">
+        {partner?.name ?? '不明なユーザー'}
+      </span>
+
+      <span className="history-date">
+        {formatDate(item.date)}　{isSent ? '送金' : '受取'}
+      </span>
+    </span>
+  </button>
+
+  <p className={'history-amount ' + (isSent ? 'sent' : 'received')}>
+    {isSent ? '−' : '+'}
+    {item.amount.toLocaleString('ja-JP')}円
+  </p>
+
+  {openId === item.id && partner && partner.id !== user.id && (
+    <div className="history-actions">
+
+      <button
+        type="button"
+        onClick={() => {
+          window.location.hash = '#send/' + partner.id
+          onGoToSend()
+        }}
+      >
+        送金
+      </button>
+
+      <button
+        type="button"
+        onClick={() => onGoToRequest(partner)}
+      >
+        請求
+      </button>
+
+    </div>
+  )}
+</li>
         )
       })}
     </ul>

@@ -25,6 +25,7 @@ function readAccounts() {
 export default function App() {
   const [accounts, setAccounts] = useState(readAccounts)
   const [currentPage, setCurrentPage] = useState('home')
+  const [requestPartner, setRequestPartner] = useState(null)
   const [hash, setHash] = useState(window.location.hash)
   // ログイン中のユーザーのID（未ログインなら null）
   const [activeId, setActiveId] = useState(() => sessionStorage.getItem(sessionKey))
@@ -123,8 +124,14 @@ export default function App() {
     )
   }
 
-  if (currentPage === 'request') {
-    return <RequestPage requesterId={currentUser.id} onBack={() => setCurrentPage('home')} />
+    if (currentPage === 'request') {
+    return (
+      <RequestPage
+        requesterId={currentUser.id}
+        partner={requestPartner}
+        onBack={() => setCurrentPage('home')}
+      />
+    )
   }
 
   if (currentPage === 'send') {
@@ -146,7 +153,10 @@ export default function App() {
       users={userTable}
       history={history}
       onGoToSend={() => setCurrentPage('send')}
-      onGoToRequest={() => setCurrentPage('request')}
+      onGoToRequest={(partner = null) => {
+  setRequestPartner(partner)
+  setCurrentPage('request')
+}}
       onGoToIcon={() => setCurrentPage('icon')}
       onLogout={() => {
         // ログアウトしてログイン画面に戻る（送金画面の #send/○ も消す）
