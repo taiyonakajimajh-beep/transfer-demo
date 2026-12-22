@@ -1,8 +1,7 @@
 .payment form { margin-top: 24px; }
-.payment label { font-weight: 600; }
 .payment-message { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-.payment select, .payment button {
+.payment button {
   display: block;
   width: 100%;
   padding: 14px 10px;
@@ -24,4 +23,3 @@
 
 .payment .pay:disabled { background: #76686c; cursor: default; }
 .payment .amount { overflow-wrap: anywhere; }
-.request-link { display: block; margin-top: 16px; overflow-wrap: anywhere; color: #960022; }

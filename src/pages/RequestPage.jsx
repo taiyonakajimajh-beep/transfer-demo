@@ -24,7 +24,7 @@ export default function RequestPage({ requesterId, onBack }) {
       await navigator.clipboard.writeText(link)
       setNotice('請求リンクをコピーしました')
     } catch {
-      setNotice('コピーできませんでした。下のリンクを利用してください。')
+      setNotice('コピーできませんでした。ブラウザのクリップボードの権限を確認して、もう一度お試しください。')
     }
   }
 
@@ -91,7 +91,6 @@ export default function RequestPage({ requesterId, onBack }) {
       <p className="request-copied" aria-live="polite">
         {notice}
       </p>
-      {requestLink && <a className="request-link" href={requestLink}>{requestLink}</a>}
     </main>
   )
 }
