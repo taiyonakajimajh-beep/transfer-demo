@@ -245,6 +245,26 @@ body {
 
 .avatar-button:hover { box-shadow: 0 0 0 3px #f6c6cf; }
 .avatar-button:focus-visible { outline: 3px solid #d50930; outline-offset: 2px; }
+
+/* 取引履歴をすべて見るボタン */
+.history-more {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px solid #d50930;
+  border-radius: 12px;
+  background: white;
+  color: #ac0025;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history-more:hover { background: #fff7f8; }
+.history-more:focus-visible { outline: 3px solid #d50930; outline-offset: 2px; }
+
 /* 取引履歴の開閉 */
 .history-item {
   flex-wrap: wrap;
