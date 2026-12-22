@@ -10,6 +10,7 @@ import HistoryPage from './pages/HistoryPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
 import { countUnread, notificationsFor, readSeenIds, saveSeenIds } from './notifications.js'
 import db from './db.json'
+import { addRecipient, restoreAccounts } from './recipients.js'
 import RequestStatusPage from './pages/RequestStatusPage.jsx'
 import { historyFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
 
@@ -21,7 +22,7 @@ const sessionKey = 'transfer-demo.activeUser'
 function readAccounts() {
   try {
     const saved = localStorage.getItem(storageKey)
-    return saved ? JSON.parse(saved) : db
+    return saved ? restoreAccounts(JSON.parse(saved), db.userTable) : db
   } catch {
     return null
   }
@@ -87,6 +88,17 @@ export default function App() {
   }
 
   const history = historyFor(accounts, currentUser.id)
+
+  function handleAddRecipient(id) {
+    try {
+      const next = addRecipient(readAccounts(), currentUser.id, id)
+      if (!next) return false
+      save(next)
+      return true
+    } catch {
+      return false
+    }
+  }
 
   function handleTransfer(partnerId, amount, request) {
     try {
@@ -219,11 +231,11 @@ export default function App() {
   }
 
   if (currentPage === 'send') {
-    const recipients = userTable.filter(user => user.id !== currentUser.id)
     return (
       <SendPage
         currentUser={currentUser}
-        recipients={recipients}
+        users={userTable}
+        onAddRecipient={handleAddRecipient}
         transactions={history}
         onTransfer={handleTransfer}
         onBack={() => setCurrentPage('home')}

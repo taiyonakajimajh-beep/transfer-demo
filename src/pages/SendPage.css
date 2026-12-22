@@ -1,5 +1,46 @@
 .send h1 { margin: 22px 0; }
 
+.recipient-add {
+  display: block;
+  margin-bottom: 20px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--soft, #fff1f3);
+  color: var(--accent, #ac0025);
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.recipient-search, .recipient-remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.recipient-search input {
+  min-width: 0;
+  flex: 1;
+  padding: 13px;
+  border-radius: 12px;
+  background: var(--field, white);
+  color: inherit;
+  border: 1px solid var(--line, #cdbbc0);
+  font: inherit;
+}
+
+.recipient-remember { font-size: 0.9rem; }
+.recipient-remember input { width: 20px; height: 20px; accent-color: #ac0025; }
+.send .recipient-next { width: 100%; margin-top: 20px; }
+.send .recipient-next, .recipient-search button {
+  background: linear-gradient(115deg, #960022, #d50930);
+  color: white;
+  padding: 14px 16px;
+  font-weight: 600;
+  border-radius: 12px;
+}
+
 .send button {
   cursor: pointer;
   font: inherit;
