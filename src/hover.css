@@ -1,0 +1,76 @@
+/*
+  ボタンにマウスを乗せたとき（ホバー）の見た目をまとめて指定する。
+  すでにホバーがあるボタン（通知・ナイトモード・ログアウトの丸いボタンなど）はそのまま。
+  押せないとき（:disabled）は変化させない。
+*/
+
+/* 変化をなめらかにする */
+.home button,
+.logout-confirm button {
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s,
+    transform 0.15s, filter 0.15s, color 0.15s;
+}
+
+/* 1. 赤いメインボタン：少し明るくして、少し浮かせる */
+:is(
+  .send-button, .request-button, .transfer-submit, .request-copy, .login-submit,
+  .icon-select-submit, .logout-confirm-ok, .pay, .recipient-next,
+  .recipient-search button, .unpaid-pay, .santa-trigger:not([data-waiting="true"])
+):not(:disabled):hover {
+  filter: brightness(1.1);
+  box-shadow: 0 6px 16px #96002240;
+  transform: translateY(-1px);
+}
+
+/* 押している間は元の高さに戻して、押した感じを出す */
+:is(
+  .send-button, .request-button, .transfer-submit, .request-copy, .login-submit,
+  .icon-select-submit, .logout-confirm-ok, .pay, .recipient-next,
+  .recipient-search button, .unpaid-pay, .santa-trigger:not([data-waiting="true"])
+):not(:disabled):active {
+  filter: brightness(0.95);
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+/* 2. 白地に枠線のボタン：背景を薄い赤にする */
+:is(.login-hint-reset, .payment button:not(.pay), .history-actions button:last-child):not(:disabled):hover {
+  background: #fff7f8;
+  border-color: #d50930;
+}
+
+/* 取引履歴の「送金」（赤で塗ったボタン）は少し明るくする */
+.history-actions button:first-child:hover {
+  filter: brightness(1.15);
+}
+
+/* 3. 「← 口座ホーム」などの戻るボタン：下線を出す */
+:is(
+  .send-back, .request-back, .request-choice-back, .icon-select-back,
+  .notifications-back, .history-back
+):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 4. 取引履歴の名前・アイコン（押すと送金・請求が開く）：名前に下線を出す */
+.history-person:enabled:hover .history-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ナイトモード：白地のボタンは、明るい背景の代わりに暗い赤にする */
+html[data-theme="dark"] .home :is(
+  .login-hint-reset, .payment button:not(.pay), .history-actions button:last-child
+):not(:disabled):hover {
+  background: #522c3b;
+  border-color: var(--accent);
+}
+
+html[data-theme="dark"] :is(
+  .send-button, .request-button, .transfer-submit, .request-copy, .login-submit,
+  .icon-select-submit, .logout-confirm-ok, .pay, .recipient-next,
+  .recipient-search button, .unpaid-pay, .santa-trigger:not([data-waiting="true"])
+):not(:disabled):hover {
+  box-shadow: 0 6px 16px #0006;
+}

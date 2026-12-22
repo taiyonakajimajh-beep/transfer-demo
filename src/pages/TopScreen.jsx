@@ -100,6 +100,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
       <p className="notice">練習用の架空の口座です。</p>
       <button
         type="button"
+        className="send-button"
         onClick={onGoToSend}
         style={{
           width: "100%",
