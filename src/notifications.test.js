@@ -22,11 +22,20 @@ test('あとから届いた古い日付のお知らせも、見ていなけれ�
   assert.equal(countUnread(withOld, ['a', 'b']), 1)
 })
 
-test('今はお知らせを出す処理がないので、お知らせは空', () => {
+test('送金を受け取ったらお知らせになる（請求への支払いはその旨も出す）', () => {
   const data = {
     userTable: [{ id: '1', name: '青山 そら' }, { id: '2', name: '桜井 花' }],
-    history: [],
     requests: [],
+    history: [
+      { id: 1, date: '2026-12-22T10:00:00+09:00', type: 'sent', amount: 2000, ownerId: '2', partnerId: '1' },
+      { id: 2, date: '2026-12-22T11:00:00+09:00', type: 'sent', amount: 3000, ownerId: '2', partnerId: '1', requestId: '1:1', message: '飲み会代' },
+    ],
   }
-  assert.deepEqual(notificationsFor(data, '1'), [])
+  const list = notificationsFor(data, '1')
+  assert.deepEqual(list.map(item => [item.title, item.body]), [
+    ['桜井 花さんから3,000円を受け取りました', '請求への支払い：飲み会代'],
+    ['桜井 花さんから2,000円を受け取りました', ''],
+  ])
+  // 送った側（桜井さん）には出ない
+  assert.equal(notificationsFor(data, '2').length, 0)
 })

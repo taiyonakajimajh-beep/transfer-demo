@@ -59,9 +59,9 @@ export function recordRequest(data, request, userId) {
 
   // まだ記録されていない請求なら、リンクの内容から1件作る
   if (!saved) {
-    const { requestId, requesterId, amount, message, createdAt } = request
+    const { requestId, requesterId, amount, message, createdAt, toId = null } = request
     const newRequest = {
-      requestId, requesterId, amount, message, createdAt,
+      requestId, requesterId, amount, message, createdAt, toId,
       receivedBy: isRequester ? [] : [userId],
     }
     return { ...data, requests: [newRequest, ...requests] }
@@ -91,4 +91,17 @@ export function requestStatusFor(data, userId) {
         unpaidIds: item.receivedBy.filter(id => !paidIds.includes(id)),
       }
     })
+}
+
+// 自分に届いた請求（宛先が自分、またはリンクを開いた）を、新しい順に返す
+// それぞれに「自分が支払ったか（paid）」をつける
+export function receivedRequestsFor(data, userId) {
+  return (data.requests ?? [])
+    .filter(item => item.requesterId !== userId)
+    .filter(item => item.toId === userId || item.receivedBy.includes(userId))
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .map(item => ({
+      ...item,
+      paid: data.history.some(h => h.requestId === item.requestId && h.ownerId === userId),
+    }))
 }

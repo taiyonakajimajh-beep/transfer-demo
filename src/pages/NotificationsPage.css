@@ -134,3 +134,75 @@ html[data-theme="dark"] .home .notifications-read-all {
   border-color: var(--accent);
 }
 html[data-theme="dark"] .home .notifications-read-all:hover { background: #522c3b; }
+
+/* お知らせが多いときは、この欄の中だけスクロールする */
+.notifications-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.notifications-subtitle,
+.notifications-requests h2 {
+  margin-top: 24px;
+  font-size: 0.95rem;
+  color: #695b60;
+}
+
+/* 支払いが必要な請求 */
+.notifications-requests ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unpaid-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #f6c6cf;
+  border-radius: 12px;
+  background: #fff7f8;
+}
+
+.unpaid-item .avatar {
+  flex: 0 0 40px;
+  height: 40px;
+  font-size: 1rem;
+}
+
+.unpaid-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.unpaid-name,
+.unpaid-message {
+  display: block;
+}
+
+.unpaid-name { font-weight: 600; }
+
+.unpaid-message {
+  margin-top: 2px;
+  color: #695b60;
+  font-size: 0.8rem;
+}
+
+.unpaid-amount {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.unpaid-pay {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(115deg, #960022, #d50930);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

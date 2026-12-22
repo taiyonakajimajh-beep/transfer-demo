@@ -1,3 +1,4 @@
+import { historyFor } from './payment.js'
 // お知らせ（通知）の一覧と、既読の管理
 
 // ユーザーごとに「既読にしたお知らせの id」を保存するキー
@@ -13,20 +14,19 @@ const seenKey = 'transfer-demo.notificationsRead'
 export function notificationsFor(data, userId) {
   const list = []
 
-  // TODO: 請求が来たらここにお知らせを追加する。
-  // 相手を指定した請求（「請求方法を選ぶ」→「相手を指定して請求する」）は、
-  // 請求の記録（data.requests）に宛先 toId が入っているので、例えば次のように足せる。
-  //
-  // for (const item of data.requests ?? []) {
-  //   if (item.toId !== userId) continue
-  //   list.push({
-  //     id: 'request:' + item.requestId,
-  //     date: item.createdAt,
-  //     title: `${請求者の名前}さんから${item.amount}円の請求が届きました`,
-  //     body: item.message,
-  //   })
-  // }
-
+  // 自分あてに送金された（お金を受け取った）ことをお知らせにする
+  // ※ 届いた請求は「支払いが必要な請求」として別に表示する（receivedRequestsFor）
+  for (const item of historyFor(data, userId)) {
+    if (item.type !== 'received') continue
+    const from = (data.userTable ?? []).find(user => user.id === item.partnerId)
+    list.push({
+      id: 'received:' + item.id,
+      date: item.date,
+      title: `${from?.name ?? '不明なユーザー'}さんから${item.amount.toLocaleString('ja-JP')}円を受け取りました`,
+      // 請求への支払いなら、どの請求かが分かるようにする
+      body: item.requestId ? `請求への支払い${item.message ? '：' + item.message : ''}` : '',
+    })
+  }
   return list.sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
 }
 
