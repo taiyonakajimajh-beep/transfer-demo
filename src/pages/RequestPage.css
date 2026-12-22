@@ -118,3 +118,8 @@
   font-size: 0.9rem;
   text-align: center;
 }
+/* 請求ボタンの非活性時 */
+.request-copy:disabled {
+  background: #cfc6c8;
+  cursor: not-allowed;
+}

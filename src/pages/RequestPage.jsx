@@ -9,6 +9,9 @@ const SEIKYU_JOGEN = 50000
 export default function RequestPage({ requesterId, onBack }) {
   const [seikyuKingaku, setSeikyuKingaku] = useState('')
   const isOver = Number(seikyuKingaku) > SEIKYU_JOGEN
+  const isValid = seikyuKingaku !== '' &&
+  Number(seikyuKingaku) >= 1 &&
+  !isOver
   const [message, setMessage] = useState('')
   // ボタンの下に出すお知らせ（コピー完了・エラー）
   const [requestLink, setRequestLink] = useState('')
@@ -97,7 +100,7 @@ export default function RequestPage({ requesterId, onBack }) {
   type="button"
   className="request-copy"
   onClick={handleCopy}
-  disabled={isOver}
+  disabled={!isValid}
 >
         請求リンクをコピー
       </button>
