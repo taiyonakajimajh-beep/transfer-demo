@@ -1,0 +1,32 @@
+// デモ口座の氏名と頭文字は最新の定義を使い、残高や選択した画像は維持する。
+export function restoreAccounts(saved, defaults) {
+  const users = saved.userTable.map(user => {
+    const initial = defaults.find(item => item.id === user.id)
+    return {
+      ...user,
+      name: initial?.name ?? user.name,
+      icon: initial?.icon ?? user.icon,
+      recipientIds: user.recipientIds ?? initial?.recipientIds ?? [],
+    }
+  })
+  const missing = defaults.filter(item => !users.some(user => user.id === item.id))
+  return { ...saved, userTable: [...users, ...missing] }
+}
+
+export function findRecipient(users, owner, number) {
+  if (!/^[0-9]{7}$/.test(number)) return { error: '口座番号を7桁で入力してください。' }
+  const person = users.find(user => user.kozaBango === number)
+  if (!person) return { error: '該当する口座がありません。' }
+  if (person.id === owner.id) return { error: '自分の口座には送金できません。' }
+  return { person, registered: owner.recipientIds.includes(person.id) }
+}
+
+export function addRecipient(data, ownerId, recipientId) {
+  const owner = data.userTable.find(user => user.id === ownerId)
+  if (!owner || ownerId === recipientId || !data.userTable.some(user => user.id === recipientId)) return null
+  if (owner.recipientIds.includes(recipientId)) return data
+  const userTable = data.userTable.map(user => user === owner
+    ? { ...user, recipientIds: [...user.recipientIds, recipientId] }
+    : user)
+  return { ...data, userTable }
+}

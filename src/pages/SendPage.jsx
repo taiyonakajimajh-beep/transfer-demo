@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import TransferPage from './TransferPage.jsx'
+import AddRecipientPage from './AddRecipientPage.jsx'
 import './SendPage.css'
 import { UserIcon } from '../icons.jsx'
 
-export default function SendPage({ currentUser, recipients, transactions, onTransfer, onBack }) {
+export default function SendPage({ currentUser, users, onAddRecipient, transactions, onTransfer, onBack }) {
   const [hash, setHash] = useState(window.location.hash)
 
   useEffect(() => {
@@ -12,7 +13,13 @@ export default function SendPage({ currentUser, recipients, transactions, onTran
     return () => window.removeEventListener('hashchange', updateHash)
   }, [])
 
-  const selected = recipients.find(person => hash === '#send/' + person.id)
+  if (hash === '#add-recipient') {
+    return <AddRecipientPage users={users} owner={currentUser} onAdd={onAddRecipient} />
+  }
+
+  // 取引履歴からの送金や一度限りの送金では未登録の相手も選べる。
+  const others = users.filter(person => person.id !== currentUser.id)
+  const selected = others.find(person => hash === '#send/' + person.id)
   if (selected) {
     return (
       <TransferPage
@@ -28,6 +35,7 @@ export default function SendPage({ currentUser, recipients, transactions, onTran
     )
   }
 
+  const recipients = others.filter(person => currentUser.recipientIds.includes(person.id))
   const latest = new Map()
   for (const transaction of transactions) {
     const previous = latest.get(transaction.partnerId)
@@ -42,6 +50,8 @@ export default function SendPage({ currentUser, recipients, transactions, onTran
         <button className="send-back" onClick={() => { window.location.hash = ''; onBack() }}>← 口座ホーム</button>
       </header>
       <h1>送金相手を選択</h1>
+      <a className="recipient-add" href="#add-recipient">＋ 新しい送金相手を追加</a>
+      {!recipients.length && <p className="notice">登録済みの送金相手はいません。</p>}
       <ul className="recipients">
         {recipients.map(person => {
           const entry = latest.get(person.id)

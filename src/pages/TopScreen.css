@@ -409,3 +409,47 @@ body {
 .history-message-toggle:hover {
   text-decoration: underline;
 }
+/* 通知ボタン（ベルのマーク）。ログアウトボタンと同じ丸い見た目 */
+.notify-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #ffebee;
+  color: #ac0025;
+  cursor: pointer;
+}
+
+.notify-button:hover { background: #ffd9df; }
+.notify-button:focus-visible { outline: 3px solid #d50930; outline-offset: 2px; }
+
+/* 未読の数 */
+.notify-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid white;
+  border-radius: 10px;
+  background: #d50930;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* ナイトモード：通知ボタンは、ナイトモードのボタンやログアウトボタンと同じ配色にする */
+html[data-theme="dark"] .home .notify-button {
+  color: var(--accent);
+  background: var(--soft);
+}
+html[data-theme="dark"] .home .notify-button:hover { background: #522c3b; }
+/* 未読の数の白い縁取りを、暗い背景の色に合わせる */
+html[data-theme="dark"] .home .notify-badge { border-color: var(--panel); }
