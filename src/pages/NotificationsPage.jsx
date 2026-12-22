@@ -1,6 +1,7 @@
 import './NotificationsPage.css'
 import { requestHash } from '../createRequestLink.js'
 import { UserIcon } from '../icons.jsx'
+import RequestStatusList from './RequestStatusPage.jsx'
 
 // 日時を「12/22 11:40」の形にする
 const formatDate = (date) =>
@@ -14,7 +15,7 @@ const formatDate = (date) =>
 // お知らせ画面
 // まだ見ていないお知らせ（seenIds に入っていないもの）には「未読」の印を付ける
 // 開いただけでは既読にせず、1件ずつ押したら既読にする
-export default function NotificationsPage({ requests = [], users = [], notifications, seenIds, onRead, onReadAll, onBack }) {
+export default function NotificationsPage({ requests = [], myRequests = [], users = [], notifications, seenIds, onRead, onReadAll, onBack }) {
   const isUnread = (item) => !seenIds.includes(item.id)
   const hasUnread = notifications.some(isUnread)
 
@@ -89,6 +90,11 @@ export default function NotificationsPage({ requests = [], users = [], notificat
           ))}
         </ul>
       )}
+      {/* 自分が出した請求（以前の「請求状況を確認」） */}
+    <section className="notifications-my-requests" aria-labelledby="my-requests-title">
+      <h2 id="my-requests-title" className="notifications-subtitle">自分が出した請求</h2>
+      <RequestStatusList requests={myRequests} users={users} />
+    </section>
     </main>
   )
 }
