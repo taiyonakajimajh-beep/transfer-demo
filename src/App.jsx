@@ -4,8 +4,8 @@ import SendPage from './pages/SendPage.jsx'
 import RequestPage from './pages/RequestPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PaymentPage from './pages/PaymentPage.jsx'
-import { historyFor, parseRequest, transfer } from './payment.js'
 import db from './db.json'
+import { historyFor, parseRequest, recordRequest, transfer } from './payment.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -29,6 +29,12 @@ export default function App() {
   const [activeId, setActiveId] = useState(() => sessionStorage.getItem(sessionKey))
 
   const request = accounts && parseRequest(hash, accounts.userTable)
+
+    // 保存データを localStorage と画面の両方に反映する
+  function save(next) {
+    localStorage.setItem(storageKey, JSON.stringify(next))
+    setAccounts(next)
+  }
 
   useEffect(() => {
     const navigate = () => setHash(window.location.hash)
@@ -67,13 +73,21 @@ export default function App() {
   function handleTransfer(partnerId, amount, request) {
     try {
       const next = transfer(readAccounts(), currentUser.id, partnerId, amount, request)
+      
       if (!next) return false
-      localStorage.setItem(storageKey, JSON.stringify(next))
-      setAccounts(next)
+      save(next)
       return true
     } catch {
       return false
     }
+  }
+    // 請求リンクを作成したら、その請求を記録する
+  function handleCreateRequest(link) {
+    const created = parseRequest(new URL(link).hash, userTable)
+    const data = readAccounts()
+    if (!created || !data) return
+    const next = recordRequest(data, created, currentUser.id)
+    if (next !== data) save(next)
   }
 
   if (hash.startsWith('#request')) {
@@ -94,7 +108,13 @@ export default function App() {
   }
 
   if (currentPage === 'request') {
-    return <RequestPage requesterId={currentUser.id} onBack={() => setCurrentPage('home')} />
+    return (
+      <RequestPage
+        requesterId={currentUser.id}
+        onCreateRequest={handleCreateRequest}
+        onBack={() => setCurrentPage('home')}
+      />
+    )
   }
 
   if (currentPage === 'send') {

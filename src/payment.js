@@ -44,5 +44,33 @@ export function transfer(data, senderId, recipientId, amount, request = null) {
     ownerId: senderId,
     partnerId: recipientId,
   }
-  return { userTable, history: [record, ...data.history] }
+  return { ...data, userTable, history: [record, ...data.history] }
+}
+
+// 請求を記録する（請求者が作成したとき／ほかの人がリンクを開いたとき）
+// 変化がなければ同じ data をそのまま返す
+export function recordRequest(data, request, userId) {
+  if (!request) return data
+  const requests = data.requests ?? []
+  const saved = requests.find(item => item.requestId === request.requestId)
+  const isRequester = userId === request.requesterId
+
+  // まだ記録されていない請求なら、リンクの内容から1件作る
+  if (!saved) {
+    const { requestId, requesterId, amount, message, createdAt } = request
+    const newRequest = {
+      requestId, requesterId, amount, message, createdAt,
+      receivedBy: isRequester ? [] : [userId],
+    }
+    return { ...data, requests: [newRequest, ...requests] }
+  }
+
+  // 記録済みの請求：開いた人が請求者以外で、まだ入っていなければ追加する
+  if (isRequester || saved.receivedBy.includes(userId)) return data
+  return {
+    ...data,
+    requests: requests.map(item =>
+      item === saved ? { ...item, receivedBy: [...item.receivedBy, userId] } : item
+    ),
+  }
 }
