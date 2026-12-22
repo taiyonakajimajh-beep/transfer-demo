@@ -102,8 +102,10 @@ export default function App() {
   }
 
   return (
-    <TopScreen
+      <TopScreen
       user={currentUser}
+      users={userTable}
+      history={history}
       onGoToSend={() => setCurrentPage('send')}
       onGoToRequest={() => setCurrentPage('request')}
     />
