@@ -211,10 +211,12 @@ body {
 .history-name { font-weight: 600; }
 .history-date { margin-top: 2px; color: #695b60; font-size: 0.8rem; }
 
-.history-amount {
+ .history-amount {
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  flex: 0 0 6em;
+  text-align: right;
 }
 .history-amount.sent { color: #ac0025; }
 .history-amount.received { color: #09675f; }
