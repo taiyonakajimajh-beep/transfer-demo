@@ -206,3 +206,15 @@ html[data-theme="dark"] .home .notifications-read-all:hover { background: #522c3
   font-weight: 700;
   cursor: pointer;
 }
+
+/* ===== ナイトモード：支払いが必要な請求・見出し ===== */
+html[data-theme="dark"] .home :is(.notifications-subtitle, .notifications-requests h2) {
+  color: var(--muted);
+}
+/* 白いカードのままだと名前と金額が読めないので、暗いカードにする */
+html[data-theme="dark"] .home .unpaid-item {
+  background: var(--field);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+html[data-theme="dark"] .home .unpaid-message { color: var(--muted); }
