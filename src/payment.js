@@ -57,9 +57,9 @@ export function recordRequest(data, request, userId) {
 
   // まだ記録されていない請求なら、リンクの内容から1件作る
   if (!saved) {
-    const { requestId, requesterId, amount, message, createdAt } = request
+    const { requestId, requesterId, amount, message, createdAt, toId = null } = request
     const newRequest = {
-      requestId, requesterId, amount, message, createdAt,
+      requestId, requesterId, amount, message, createdAt, toId,
       receivedBy: isRequester ? [] : [userId],
     }
     return { ...data, requests: [newRequest, ...requests] }

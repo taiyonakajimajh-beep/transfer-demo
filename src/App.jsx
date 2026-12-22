@@ -116,7 +116,8 @@ export default function App() {
     const created = parseRequest(new URL(link).hash, userTable)
     const data = readAccounts()
     if (!created || !data) return
-    const next = recordRequest(data, created, currentUser.id)
+    // 取引履歴から相手を選んで請求した場合は、その人を宛先として記録する
+    const next = recordRequest(data, { ...created, toId: requestPartner?.id ?? null }, currentUser.id)
     if (next !== data) save(next)
   }
 
