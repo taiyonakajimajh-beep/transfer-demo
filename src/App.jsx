@@ -2,6 +2,7 @@ import { useState } from 'react'
 import TopScreen from './pages/TopScreen.jsx'
 import SendPage from './pages/SendPage.jsx'
 import RequestPage from './pages/RequestPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
 import db from './db.json'
 
 // db.json と同じ「+09:00」形式の現在時刻文字列を作る
@@ -15,9 +16,11 @@ export default function App() {
   const [userTable, setUserTable] = useState(db.userTable)
   const [history, setHistory] = useState(db.history)
   const [currentPage, setCurrentPage] = useState('home')
+  // ログイン中のユーザーのID（未ログインなら null）
+  const [loginUserId, setLoginUserId] = useState(null)
 
-  // 最初は一覧の先頭を自分の口座として使います。
-  const currentUser = userTable[0]
+  // ログインしたユーザーを自分の口座として使います。
+  const currentUser = userTable.find(user => user.id === loginUserId)
 
   // 送金処理（成功したら true、入力不正・残高不足なら false を返す）
   const handleTransfer = (partnerId, amount) => {
@@ -54,6 +57,19 @@ export default function App() {
     return true
   }
 
+  // 未ログインのときはログイン画面
+  if (!currentUser) {
+    return (
+      <LoginPage
+        users={userTable}
+        onLogin={(userId) => {
+          setLoginUserId(userId)
+          setCurrentPage('home')
+        }}
+      />
+    )
+  }
+
   // 請求リンク作成画面
   if (currentPage === 'request') {
     return (
@@ -83,6 +99,12 @@ export default function App() {
       user={currentUser}
       onGoToSend={() => setCurrentPage('send')}
       onGoToRequest={() => setCurrentPage('request')}
+      onLogout={() => {
+        // ログアウトしてログイン画面に戻る（送金画面の #send/○ も消す）
+        window.location.hash = ''
+        setLoginUserId(null)
+        setCurrentPage('home')
+      }}
     />
   )
 }

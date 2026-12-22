@@ -40,7 +40,6 @@ export default function RequestPage({ requesterId, onBack }) {
         >
           ← トップ画面に戻る
         </button>
-        <span className="demo">デモ</span>
       </header>
 
       <h1 className="request-title">請求リンクの作成</h1>

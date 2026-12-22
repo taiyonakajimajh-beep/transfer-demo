@@ -5,28 +5,32 @@
       "name": "青山 そら",
       "icon": "青",
       "kozaBango": "0123456",
-      "zandaka": 80000
+      "zandaka": 80000,
+      "password": "1"
     },
     {
       "id": "2",
       "name": "桜井 花",
       "icon": "桜",
       "kozaBango": "0234567",
-      "zandaka": 0
+      "zandaka": 0,
+      "password": "2"
     },
     {
       "id": "3",
       "name": "高橋 陸",
       "icon": "高",
       "kozaBango": "1345678",
-      "zandaka": 0
+      "zandaka": 0,
+      "password": "3"
     },
     {
       "id": "4",
       "name": "森 美月",
       "icon": "森",
       "kozaBango": "2456789",
-      "zandaka": 0
+      "zandaka": 0,
+      "password": "4"
     }
   ],
   "history": [
