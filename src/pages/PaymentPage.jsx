@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SantaConfirm from './SantaConfirm.jsx'
 import './PaymentPage.css'
 import { UserIcon } from '../icons.jsx'
 
@@ -6,10 +7,33 @@ const yen = amount => amount.toLocaleString('ja-JP') + '円'
 
 export default function PaymentPage({ request, payer, requester, paid, onPay, onHome }) {
   const [failed, setFailed] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
+  // App.jsx の key={hash} により、リンクが変わるとこの画面も作り直される。
+  const [linkHash] = useState(() => window.location.hash)
   const bill = paid || request
   const self = requester?.id === payer.id
   const short = bill && payer.zandaka < bill.amount
   const canPay = bill && !paid && !self
+
+  // 5秒の猶予が終わったときだけ、請求情報を付けて支払う。
+  if (reviewing && canPay && !short) {
+    return (
+      <SantaConfirm
+        recipient={requester}
+        amount={bill.amount}
+        balance={payer.zandaka}
+        message={bill.message}
+        requestHash={linkHash}
+        payerName={payer.name}
+        onEdit={() => setReviewing(false)}
+        onConfirm={() => {
+          setReviewing(false)
+          if (window.location.hash !== linkHash) return
+          setFailed(!onPay(requester.id, bill.amount, bill))
+        }}
+      />
+    )
+  }
 
   return (
     <main className="home payment">
@@ -32,14 +56,16 @@ export default function PaymentPage({ request, payer, requester, paid, onPay, on
           {canPay ? (
             <form onSubmit={event => {
               event.preventDefault()
-              if (!short) setFailed(!onPay(requester.id, bill.amount, bill))
+              if (short || window.location.hash !== linkHash) return
+              setFailed(false)
+              setReviewing(true)
             }}>
               <p className="notice" aria-live="polite">
                 {failed ? '支払いに失敗しました。画面を再読み込みしてください。'
                   : short ? '残高が不足しています。'
                   : '支払い後の残高　' + yen(payer.zandaka - bill.amount)}
               </p>
-              <button className="pay" disabled={short}>{yen(bill.amount)}を支払う</button>
+              <button className="pay" disabled={short}>支払い内容を確認する</button>
             </form>
           ) : (
             <p className="notice" role="status">
