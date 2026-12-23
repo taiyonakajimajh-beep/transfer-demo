@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '../lib/theme.js'
 import { setSeasonal, useSeasonal } from '../lib/seasonal.js'
 import { snowSeason } from '../lib/snowSeason.js'
+import { useI18n } from '../i18n/useI18n.js'
+import LanguageSwitch from '../i18n/LanguageSwitch.jsx'
 import './SettingsMenu.css'
 
 // 口座ホーム右上の設定ボタン（歯車）と、押すと開くメニュー
 // メニューには「テーマ」（ナイトモード・冬の演出）、「パスワード変更」、「ログアウト」がある
 // メニューの外を押す・Esc キーで閉じる
 export default function SettingsMenu({ onLogout, onChangePassword }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [dark, toggleTheme] = useTheme()
   const seasonal = useSeasonal()
@@ -42,10 +45,10 @@ export default function SettingsMenu({ onLogout, onChangePassword }) {
         ref={buttonRef}
         className="settings-button"
         onClick={() => setOpen(!open)}
-        aria-label="設定"
+        aria-label={t('settings')}
         aria-haspopup="menu"
         aria-expanded={open}
-        title="設定"
+        title={t('settings')}
       >
         {/* 歯車のマーク */}
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
@@ -57,9 +60,9 @@ export default function SettingsMenu({ onLogout, onChangePassword }) {
       </button>
 
       {open && (
-        <div className="settings-menu" role="menu" aria-label="設定">
+        <div className="settings-menu" role="menu" aria-label={t('settings')}>
           {/* テーマ：見た目の切り替え（ナイトモード・冬の演出） */}
-          <p className="settings-section" aria-hidden="true">テーマ</p>
+          <p className="settings-section" aria-hidden="true">{t('theme')}</p>
 
           {/* ナイトモード：押すたびにオン・オフ（メニューは開いたまま） */}
           <button
@@ -70,7 +73,7 @@ export default function SettingsMenu({ onLogout, onChangePassword }) {
             onClick={toggleTheme}
           >
             <span className="settings-item-icon" aria-hidden="true">☾</span>
-            <span className="settings-item-label">ナイトモード</span>
+            <span className="settings-item-label">{t('nightMode')}</span>
             <span className={'settings-switch' + (dark ? ' on' : '')} aria-hidden="true">
               <span className="settings-switch-knob" />
             </span>
@@ -88,14 +91,29 @@ export default function SettingsMenu({ onLogout, onChangePassword }) {
           >
             <span className="settings-item-icon" aria-hidden="true">❄</span>
             <span className="settings-item-label">
-              冬の演出
-              <small className="settings-item-note">雪・サンタ（12月限定）</small>
+              {t('winterEffects')}
+              <small className="settings-item-note">{t('winterNote')}</small>
             </span>
             <span className={'settings-switch' + (seasonal ? ' on' : '')} aria-hidden="true">
               <span className="settings-switch-knob" />
             </span>
           </button>
           )}
+
+          {/* 言語：日本語と英語の切り替え（メニューは開いたまま） */}
+          <div className="settings-item settings-divider settings-language">
+            <span className="settings-item-icon" aria-hidden="true">
+              {/* 地球のマーク */}
+              <svg viewBox="0 0 24 24" width="18" height="18"
+                fill="none" stroke="currentColor" strokeWidth="2"
+                strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z" />
+              </svg>
+            </span>
+            <span className="settings-item-label">{t('language')}</span>
+            <LanguageSwitch />
+          </div>
 
           {/* パスワード変更：メニューを閉じて、パスワード変更画面へ */}
           {onChangePassword && (
@@ -119,7 +137,7 @@ export default function SettingsMenu({ onLogout, onChangePassword }) {
                   <path d="m15 8 2 2" />
                 </svg>
               </span>
-              <span className="settings-item-label">パスワード変更</span>
+              <span className="settings-item-label">{t('changePassword')}</span>
             </button>
           )}
 
@@ -142,7 +160,7 @@ export default function SettingsMenu({ onLogout, onChangePassword }) {
                 <line x1="21" y1="12" x2="9" y2="12" />
               </svg>
             </span>
-            <span className="settings-item-label">ログアウト</span>
+            <span className="settings-item-label">{t('logout')}</span>
           </button>
         </div>
       )}

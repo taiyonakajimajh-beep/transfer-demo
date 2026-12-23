@@ -7,10 +7,12 @@ import { normalizeDigits, parseAmount } from '../lib/digits.js'
 import { findRecipient } from '../lib/recipients.js'
 import { calculateGroup } from '../lib/groupRequest.js'
 import { MESSAGE_LIMIT } from '../lib/limits.js'
-import { yen } from '../lib/format.js'
+import { formatAmount } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 import './GroupRequestPage.css'
 
 export default function GroupRequestPage({ owner, users, onSend, onBack, onStatus, onHome }) {
+  const { t, tText, money } = useI18n()
   const [mode, setMode] = useState('split')
   const [values, setValues] = useState({ split: '', each: '' })
   const [ids, setIds] = useState([])
@@ -48,8 +50,8 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
 
   function add() {
     const { person, error } = findRecipient(users, owner, number)
-    if (!person) return setLookupError(error.replace('送金', '請求'))
-    if (ids.includes(person.id)) return setLookupError('すでに選択されています。')
+    if (!person) return setLookupError(tText(error.replace('送金', '請求')))
+    if (ids.includes(person.id)) return setLookupError(t('alreadySelected'))
     if (!people.some(u => u.id === person.id)) setExtra([...extra, person.id])
     setIds([...ids, person.id])
     setLookupError('')
@@ -79,102 +81,102 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
 
   const breakdown = drawn ? (
     <section className="group-summary" aria-live="polite">
-      <span>端数スロット・{participants.length}人で割り勘</span>
-      <strong>{yen(drawn.total)}</strong>
-      <p>基本額<b>{yen(plan.base)} × {participants.length}人</b></p>
-      <p>端数の負担<b>{winnerId === owner.id ? '自分' : selected.find(p => p.id === winnerId)?.name} ＋{yen(plan.remainder)}</b></p>
-      <p>自分の負担額<b>{yen(drawn.mine)}</b></p>
-      <p>請求合計（{count}人分）<b>{yen(drawn.target)}</b></p>
+      <span>{t('slotSummary', { count: participants.length })}</span>
+      <strong>{money(drawn.total)}</strong>
+      <p>{t('slotBase')}<b>{t('slotBaseLine', { amount: formatAmount(plan.base), count: participants.length })}</b></p>
+      <p>{t('slotCoveredBy')}<b>{winnerId === owner.id ? t('slotYou') : selected.find(p => p.id === winnerId)?.name} {t('slotPlus', { amount: formatAmount(plan.remainder) })}</b></p>
+      <p>{t('myShare')}<b>{money(drawn.mine)}</b></p>
+      <p>{t('requestedTotal', { count })}<b>{money(drawn.target)}</b></p>
     </section>
   ) : valid && (
     <section className="group-summary" aria-live="polite">
-      <span>{!split ? '1人あたりの請求額'
-        : includeSelf ? '1人あたり（自分を含む' + (count + 1) + '人で割る）'
-        : '1人あたり（相手の' + count + '人で割る）'}</span>
-      <strong>{yen(result.amount)}</strong>
-      {split && <p>合計金額<b>{yen(result.total)}</b></p>}
-      {split && <p>自分の負担額<b>{yen(result.mine)}</b></p>}
-      <p>請求合計（{count}人分）<b>{yen(result.target)}</b></p>
-      {result.remainder > 0 && <small>通常の割り勘では、余った{result.remainder}円を自分が負担します。</small>}
+      <span>{!split ? t('perPersonRequested')
+        : includeSelf ? t('perPersonSelf', { count: count + 1 })
+        : t('perPersonOthers', { count })}</span>
+      <strong>{money(result.amount)}</strong>
+      {split && <p>{t('totalAmount')}<b>{money(result.total)}</b></p>}
+      {split && <p>{t('myShare')}<b>{money(result.mine)}</b></p>}
+      <p>{t('requestedTotal', { count })}<b>{money(result.target)}</b></p>
+      {result.remainder > 0 && <small>{t('remainder', { amount: formatAmount(result.remainder) })}</small>}
     </section>
   )
 
   if (phase === 'sent') return (
     <main className="home group-screen">
-      <h1 role="status">{count}人に請求を送りました</h1>
-      <p className="group-hint">相手の「お知らせ」に届きます。まだお金は移動していません。</p>
+      <h1 role="status">{t('groupSent', { count })}</h1>
+      <p className="group-hint">{t('groupSentHint')}</p>
       {breakdown}
-      <button className="group-primary" onClick={onStatus}>お知らせで回収状況を見る</button>
-      <button className="group-sub" onClick={onHome}>口座ホームへ戻る</button>
+      <button className="group-primary" onClick={onStatus}>{t('seeProgress')}</button>
+      <button className="group-sub" onClick={onHome}>{t('backToAccountHome')}</button>
     </main>
   )
 
   if (phase === 'review') return (
     <main className="home group-screen">
-      <button className="group-back" onClick={() => go('edit')}>← 内容を修正する</button>
-      <h1>{split ? '割り勘の確認' : '一括請求の確認'}</h1>
+      <button className="group-back" onClick={() => go('edit')}>← {t('editRequest')}</button>
+      <h1>{t(split ? 'splitReview' : 'eachReview')}</h1>
       {breakdown}
-      <h2>請求先（{count}人）</h2>
+      <h2>{t('requestedPeople', { count })}</h2>
       <ul className="group-check">
         {selected.map(u => <li key={u.id}>
-          <span>{u.name}<small>口座番号　{u.kozaBango}</small></span>
-          {valid && <b>{yen(drawn ? drawn.amounts[u.id] : result.amount)}</b>}
+          <span>{u.name}<small>{t('accountNumber')}{'　'}{u.kozaBango}</small></span>
+          {valid && <b>{money(drawn ? drawn.amounts[u.id] : result.amount)}</b>}
         </li>)}
       </ul>
       {message.trim() && <p className="group-memo">{message.trim()}</p>}
-      <p className="group-hint">自分には請求しません。相手が支払うと残高に反映されます。</p>
-      {(!valid || error) && <p role="alert">{error || '相手と金額を確認してください。'}</p>}
+      <p className="group-hint">{t('groupReviewHint')}</p>
+      {(!valid || error) && <p role="alert">{tText(error) || t('checkPeopleAndAmount')}</p>}
       <button className="group-primary" disabled={!valid} onClick={submit}>
-        {count}人にまとめて請求する
+        {t('requestFromAll', { count })}
       </button>
     </main>
   )
 
   return (
     <main className="home group-screen">
-      <button className="group-back" onClick={onBack}>← 請求方法を選ぶ</button>
-      <h1>割り勘・一括請求</h1>
-      <div className="group-tabs" role="group" aria-label="計算方法">
-        <button aria-pressed={split} onClick={() => setMode('split')}>割り勘</button>
-        <button aria-pressed={!split} onClick={() => setMode('each')}>一括請求</button>
+      <button className="group-back" onClick={onBack}>← {t('requestChoice')}</button>
+      <h1>{t('choiceGroup')}</h1>
+      <div className="group-tabs" role="group" aria-label={t('calculationMethod')}>
+        <button aria-pressed={split} onClick={() => setMode('split')}>{t('splitBill')}</button>
+        <button aria-pressed={!split} onClick={() => setMode('each')}>{t('groupRequest')}</button>
       </div>
       <p className="group-hint">{split
         ? (includeSelf
-          ? '合計金額を、自分と選んだ相手で分けます。'
-          : '合計金額を、選んだ相手だけで分けます（端数以外は自分の負担なし）。')
-        : '選んだ相手に、それぞれ同じ金額を請求します。'}</p>
+          ? t('splitHintSelf')
+          : t('splitHintOthers'))
+        : t('eachHint')}</p>
       {/* 割り勘のときは、見出しのすぐ右に「自分も割り勘に含める」を置く */}
       <div className="group-value-head">
-        <h2><label htmlFor="group-value">{split ? '合計金額' : '1人あたりの金額'}</label></h2>
+        <h2><label htmlFor="group-value">{t(split ? 'totalAmount' : 'perPersonAmount')}</label></h2>
         {split && (
           <label className="group-include-self">
             <input type="checkbox" checked={includeSelf} onChange={e => setIncludeSelf(e.target.checked)} />
-            自分も割り勘に含める
+            {t('includeSelf')}
           </label>
         )}
       </div>
       <div className="group-input">
-        <AmountInput aria-invalid={!!amountError} id="group-value" key={mode} autoComplete="off" placeholder={split ? '例：18500' : '例：3700'}
+        <AmountInput aria-invalid={!!amountError} id="group-value" key={mode} autoComplete="off" placeholder={t(split ? 'splitExample' : 'eachExample')}
           value={values[mode]} onValueChange={text => setValues({ ...values, [mode]: text })} />
-        <span>円</span>
+        <span>{t('yenUnit')}</span>
       </div>
-      {amountError && <p role="alert">{amountError}</p>}
+      {amountError && <p role="alert">{tText(amountError)}</p>}
       <div className="group-line">
-        <h2>請求する相手（{count}人）</h2>
+        <h2>{t('requestPeople', { count })}</h2>
         {people.length > 0 && <button onClick={() => setIds(all ? [] : people.map(u => u.id))}>
-          {all ? 'すべて解除' : '全員選択'}
+          {t(all ? 'clearAll' : 'selectAll')}
         </button>}
       </div>
       {people.map(u => <label key={u.id} className="group-person">
         <input type="checkbox" checked={ids.includes(u.id)}
           onChange={e => setIds(e.target.checked ? [...ids, u.id] : ids.filter(id => id !== u.id))} />
         <span className="avatar" aria-hidden="true"><UserIcon user={u} /></span>
-        <span>{u.name}<small>口座番号　{u.kozaBango}</small></span>
+        <span>{u.name}<small>{t('accountNumber')}{'　'}{u.kozaBango}</small></span>
       </label>)}
       <details open={people.length === 0} className="group-lookup">
-        <summary>口座番号で相手を追加</summary>
+        <summary>{t('addByNumber')}</summary>
         <form onSubmit={event => { event.preventDefault(); add() }}>
-          <DigitInput aria-label="口座番号（7桁）" autoComplete="off" placeholder="口座番号（7桁）"
+          <DigitInput aria-label={t('accountNumber7')} autoComplete="off" placeholder={t('accountNumber7')}
             value={number} maxLength={7}
             onPaste={event => {
               const field = event.currentTarget
@@ -182,34 +184,34 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
               if (digits.length + number.length - (field.selectionEnd - field.selectionStart) > 7) {
                 event.preventDefault()
                 setNumber('')
-                setLookupError('7桁の番号を入力してください。')
+                setLookupError(t('enter7Digits'))
               }
             }}
             onValueChange={digits => {
               setNumber(digits.length <= 7 ? digits : '')
-              setLookupError(digits.length <= 7 ? '' : '7桁の番号を入力してください。')
+              setLookupError(digits.length <= 7 ? '' : t('enter7Digits'))
             }} />
-          <button>追加</button>
+          <button>{t('add')}</button>
         </form>
-        <small>今回の請求先にだけ追加します。</small>
+        <small>{t('addOnlyNow')}</small>
         {lookupError && <p role="alert">{lookupError}</p>}
       </details>
       {breakdown}
       {plan && (
         <div className="slot-option">
           <button type="button" className="group-sub" onClick={() => go('slot')}>
-            端数スロットで決める
+            {t('slotOpen')}
           </button>
-          <small>基本は1人{yen(plan.base)}。抽選で決まった1人が残りの{yen(plan.remainder)}を負担します。</small>
+          <small>{t('slotOpenNote', { base: formatAmount(plan.base), rest: formatAmount(plan.remainder) })}</small>
         </div>
       )}
-      {input && count > 0 && result.error && <p role="alert">{result.error}</p>}
-      {!count && <p className="group-hint">相手を1人以上選んでください。</p>}
-      <h2><label htmlFor="group-message">メッセージ（任意）</label></h2>
-      <input id="group-message" maxLength={MESSAGE_LIMIT} value={message} placeholder="例：忘年会の会費"
+      {input && count > 0 && result.error && <p role="alert">{tText(result.error)}</p>}
+      {!count && <p className="group-hint">{t('choosePeople')}</p>}
+      <h2><label htmlFor="group-message">{t('messageOptional')}</label></h2>
+      <input id="group-message" maxLength={MESSAGE_LIMIT} value={message} placeholder={t('groupMessageExample')}
         onChange={e => setMessage(e.target.value)} />
       <button disabled={!valid} className="group-primary" onClick={() => go('review')}>
-        {plan ? '通常の割り勘で確認する' : '請求内容を確認する'}
+        {t(plan ? 'reviewNormalSplit' : 'reviewRequest')}
       </button>
     </main>
   )

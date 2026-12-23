@@ -105,3 +105,6 @@ html[data-theme="dark"] .group-screen {
 }
 .group-include-self input { width: 18px; height: 18px; margin: 0; accent-color: #ac0025; }
 html[data-theme="dark"] .group-include-self input { accent-color: var(--accent); }
+
+/* 「yen」が途中で折り返さないようにする */
+.group-input span { flex-shrink: 0; white-space: nowrap; }

@@ -1,6 +1,7 @@
 import { useState,useEffect, useRef } from 'react'
 import { UserIcon } from './icons.jsx'
-import { formatDate, yen } from '../lib/format.js'
+import { formatDate } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 
 // 新しい順に並べ替える
 export function sortByNewest(history) {
@@ -11,6 +12,7 @@ export function sortByNewest(history) {
 
 // 取引履歴のメッセージ表示・開閉機能
 function HistoryMessage({ message }) {
+  const { t } = useI18n()
   const [expanded, setExpanded] = useState(false)
   const [isLong, setIsLong] = useState(false)
   const messageRef = useRef(null)
@@ -68,7 +70,7 @@ function HistoryMessage({ message }) {
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
-            {expanded ? '閉じる ↑' : 'もっと見る ↓'}
+            {t(expanded ? 'showLess' : 'showMore')}
           </button>
         )}
       </div>
@@ -81,6 +83,7 @@ function HistoryMessage({ message }) {
 // 取引履歴の一覧（口座ホームと取引履歴ページで共通）
 // 名前・アイコンを押すと、その相手への「送金」「請求」を選べる
 export default function HistoryList({ items, users, user, onGoToSend, onGoToRequest }) {
+  const { t, money } = useI18n()
   // 送金・請求の選択欄を開いている取引のID
   const [openId, setOpenId] = useState(null)
 
@@ -107,16 +110,16 @@ export default function HistoryList({ items, users, user, onGoToSend, onGoToRequ
             >
               <span className="avatar" aria-hidden="true"><UserIcon user={partner} /></span>
               <span className="history-info">
-                <span className="history-name">{partner?.name ?? '不明なユーザー'}</span>
+                <span className="history-name">{partner?.name ?? t('unknownUser')}</span>
                 <span className="history-date">
                   {formatDate(item.date)}{'　'}
-                  <span className="history-type">{isRequestPayment ? '請求の支払い' : isSent ? '送金' : '受取'}</span>
+                  <span className="history-type">{t(isRequestPayment ? 'requestPayment' : isSent ? 'sent' : 'received')}</span>
                 </span>
               </span>
             </button>
 
             <p className={'history-amount ' + (isSent ? 'sent' : 'received')}>
-              {isSent ? '−' : '+'}{yen(item.amount)}
+              {isSent ? '−' : '+'}{money(item.amount)}
             </p>
 
             {openId === item.id && canAct && (
@@ -128,10 +131,10 @@ export default function HistoryList({ items, users, user, onGoToSend, onGoToRequ
                     onGoToSend()
                   }}
                 >
-                  送金
+                  {t('send')}
                 </button>
                 <button type="button" onClick={() => onGoToRequest(partner)}>
-                  請求
+                  {t('request')}
                 </button>
               </div>
             )}

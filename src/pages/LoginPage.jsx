@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import './LoginPage.css'
 import ThemeButton from '../components/ThemeButton.jsx'
 import AdBanner from '../components/AdBanner.jsx'
+import { useI18n } from '../i18n/useI18n.js'
+import LanguageSwitch from '../i18n/LanguageSwitch.jsx'
 
 // この回数パスワードを間違えると、その口座をロックする
 const LOCK_LIMIT = 5
@@ -13,6 +15,7 @@ const failuresKey = 'transfer-demo.loginFailures'
 const ACCOUNT_LENGTH = 7
 
 function AccountNumberInput({ value, onChange }) {
+  const { t } = useI18n()
   const [hasSelection, setHasSelection] = useState(false)
   // 7桁そろったらIMEの新しい変換を開始させない。選択範囲は上書きできる。
   const full = value.length === ACCOUNT_LENGTH && !hasSelection
@@ -33,7 +36,7 @@ function AccountNumberInput({ value, onChange }) {
       className="login-input"
       type="text"
       autoComplete="username"
-      placeholder="7桁の口座番号"
+      placeholder={t('accountPlaceholder')}
       maxLength={ACCOUNT_LENGTH}
       commitAtMaxLength
       readOnly={full}
@@ -69,9 +72,11 @@ function saveFailures(failures) {
 }
 
 export default function LoginPage({ users, onLogin }) {
+  const { t } = useI18n()
   const [accountNumber, setAccountNumber] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  // 出すエラー { id: 対応表の名前, values: 回数など }（なければ null）
+  const [error, setError] = useState(null)
   // パスワードを表示するかどうか（目のマークで切り替え）
   const [showPassword, setShowPassword] = useState(false)
   // 口座番号ごとの失敗記録 { "0123456": { count: 5, lockedUntil: 1766…(ミリ秒) }, ... }
@@ -114,7 +119,7 @@ export default function LoginPage({ users, onLogin }) {
 
     setPassword('')
     if (!account) {
-      setError('口座番号またはパスワードが違います。')
+      setError({ id: 'loginError' })
       return
     }
 
@@ -127,44 +132,45 @@ export default function LoginPage({ users, onLogin }) {
     })
     setError(
       count >= LOCK_LIMIT
-        ? ''
-        : `口座番号またはパスワードが違います。あと${LOCK_LIMIT - count}回間違えるとロックされます。`
+        ? null
+        : { id: 'loginErrorCount', values: { count: LOCK_LIMIT - count } }
     )
   }
 
   return (
     <main className="home login">
       <header className="heading">
-        <h1>ログイン</h1>
-      <ThemeButton /></header>
+        <h1>{t('login')}</h1>
+        <div className="login-tools"><LanguageSwitch /><ThemeButton /></div>
+      </header>
 
       <form onSubmit={handleSubmit}>
         <section className="login-section">
-          <h2><label htmlFor="login-account">口座番号</label></h2>
+          <h2><label htmlFor="login-account">{t('accountNumber')}</label></h2>
           <AccountNumberInput
             value={accountNumber}
             onChange={digits => {
               setAccountNumber(digits)
-              setError('')
+              setError(null)
             }}
           />
         </section>
 
         <section className="login-section">
-          <h2><label htmlFor="login-password">パスワード</label></h2>
+          <h2><label htmlFor="login-password">{t('password')}</label></h2>
           <div className="login-password">
             <DigitInput
               id="login-password"
               className="login-input"
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
-              placeholder="数字1桁"
+              placeholder={t('passwordPlaceholder')}
               maxLength={1}
               value={password}
               disabled={isLocked}
               onValueChange={digits => {
                 setPassword(digits)
-                setError('')
+                setError(null)
               }}
               aria-describedby="login-error"
             />
@@ -173,9 +179,9 @@ export default function LoginPage({ users, onLogin }) {
               type="button"
               className="login-eye"
               onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? 'パスワードを隠す' : 'パスワードを表示'}
+              aria-label={t(showPassword ? 'hidePassword' : 'showPassword')}
               aria-pressed={showPassword}
-              title={showPassword ? 'パスワードを隠す' : 'パスワードを表示'}
+              title={t(showPassword ? 'hidePassword' : 'showPassword')}
             >
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
                 fill="none" stroke="currentColor" strokeWidth="2"
@@ -191,16 +197,16 @@ export default function LoginPage({ users, onLogin }) {
 
         <p id="login-error" className="login-error" aria-live="polite">
           {isLocked
-            ? `パスワードを${LOCK_LIMIT}回間違えたため、この口座はロックされています。あと約${remainingMinutes}分で再挑戦できます。`
-            : error}
+            ? t('loginLocked', { limit: LOCK_LIMIT, minutes: remainingMinutes })
+            : error && t(error.id, error.values)}
         </p>
 
         <button type="submit" className="login-submit" disabled={!isFilled || isLocked}>
-          ログイン
+          {t('login')}
         </button>
       </form>
 
-      <p className="notice">練習用の架空の口座です。</p>
+      <p className="notice">{t('practiceNotice')}</p>
 
       {/* 広告バナー（ログイン情報一覧はこの下。スクロールで見る） */}
       <AdBanner />
@@ -208,14 +214,14 @@ export default function LoginPage({ users, onLogin }) {
       {/* TODO: 後で消す（動作確認用に、各メンバーのログイン情報を表示） */}
       <section className="login-hint" aria-labelledby="login-hint-title">
         <h2 id="login-hint-title">
-          ログイン情報一覧 <span className="login-hint-tag">後で消す</span>
+          {t('loginList')} <span className="login-hint-tag">{t('removeLater')}</span>
         </h2>
         <table>
           <thead>
             <tr>
-              <th scope="col">名前</th>
-              <th scope="col">口座番号</th>
-              <th scope="col">パスワード</th>
+              <th scope="col">{t('name')}</th>
+              <th scope="col">{t('accountNumber')}</th>
+              <th scope="col">{t('password')}</th>
             </tr>
           </thead>
           <tbody>
@@ -233,10 +239,10 @@ export default function LoginPage({ users, onLogin }) {
           className="login-hint-reset"
           onClick={() => {
             updateFailures({})
-            setError('')
+            setError(null)
           }}
         >
-          すべてのロックを解除
+          {t('unlockAll')}
         </button>
       </section>
     </main>

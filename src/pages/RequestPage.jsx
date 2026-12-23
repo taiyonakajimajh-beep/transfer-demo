@@ -5,9 +5,11 @@ import { useState } from 'react'
 import './RequestPage.css'
 import { createRequestLink } from '../lib/createRequestLink.js'
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../lib/limits.js'
-import { yen } from '../lib/format.js'
+import { formatAmount } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 
 export default function RequestPage({ requesterId, partner, onCreateRequest, onBack, onHome }) {
+  const { t, money, tText } = useI18n()
   const [amountInput, setAmountInput] = useState('')
   const { digits, error: amountError } = parseAmount(amountInput)
   const isOver = Number(digits) > REQUEST_LIMIT
@@ -37,7 +39,7 @@ const handleShare = async (mode) => {
       link = onCreateRequest(draft)
 
       if (!link) {
-        setNotice('請求を記録できませんでした。')
+        setNotice(t('linkSaveFailed'))
         return
       }
 
@@ -60,9 +62,9 @@ const handleShare = async (mode) => {
 
   try {
     await navigator.clipboard.writeText(link)
-    setNotice('請求リンクをコピーしました。')
+    setNotice(t('linkCopied'))
   } catch {
-    setNotice('コピーに失敗しました。')
+    setNotice(t('linkCopyFailed'))
   }
 }
   return (
@@ -73,20 +75,20 @@ const handleShare = async (mode) => {
           className="request-back"
           onClick={onBack}
         >
-          ← 請求方法を選ぶ
+          ← {t('requestChoice')}
         </button>
       </header>
 
-     <h1 className="request-title">リンク・QRコードで請求</h1> 
+     <h1 className="request-title">{t('linkTitle')}</h1> 
       {partner && (
   <p className="notice">
-    {partner.name}さんに共有するリンクです。
+    {t('linkFor', { name: partner.name })}
   </p>
 )}
 
       <section className="request-section">
         <h2>
-          <label htmlFor="request-amount">請求金額</label>
+          <label htmlFor="request-amount">{t('requestAmount')}</label>
         </h2>
 
         <div className={'request-input' + (amountError || isOver ? ' error' : '')}>
@@ -94,7 +96,7 @@ const handleShare = async (mode) => {
             aria-invalid={!!amountError || isOver}
             id="request-amount"
             type="text"
-            placeholder="金額"
+            placeholder={t('amountPlaceholder')}
             value={amountInput}
             onValueChange={text => {
               setAmountInput(text)
@@ -103,24 +105,24 @@ const handleShare = async (mode) => {
               setNotice('')
             }}
           />
-          <span>円</span>
+          <span>{t('yenUnit')}</span>
         </div>
 
         <p className="request-error" aria-live="polite">
-          {amountError}
-          {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
+          {tText(amountError)}
+          {isOver && t('overRequestLimit', { amount: formatAmount(REQUEST_LIMIT) })}
         </p>
 
       </section>
 
       <section className="request-section">
         <h2>
-          <label htmlFor="request-message">メッセージ（任意）</label>
+          <label htmlFor="request-message">{t('messageOptional')}</label>
         </h2>
         <textarea
           id="request-message"
           className="request-message"
-          placeholder="例：飲み会代お願いします！"
+          placeholder={t('requestMessageExample')}
           value={message}
           onChange={(event) => {
             setMessage(event.target.value)
@@ -134,7 +136,7 @@ const handleShare = async (mode) => {
       </section>
 
      <section className="request-section">
-  <h2>共有方法を選択</h2>
+  <h2>{t('shareTitle')}</h2>
 
   <div className="share-buttons">
     <button
@@ -143,7 +145,7 @@ const handleShare = async (mode) => {
       disabled={!isValid}
       onClick={() => handleShare('copy')}
     >
-      リンクをコピー
+      {t('linkCopy')}
     </button>
 
     <button
@@ -153,7 +155,7 @@ const handleShare = async (mode) => {
       aria-expanded={showQR}
       onClick={() => handleShare('qr')}
     >
-      {showQR ? 'QRコードを閉じる' : 'QRコードを表示'}
+      {t(showQR ? 'qrHide' : 'qrShow')}
     </button>
   </div>
 </section>
@@ -161,7 +163,7 @@ const handleShare = async (mode) => {
 {showQR && requestLink && (
   <div className="qr-area">
     <p className="qr-amount">
-      {yen(Number(digits))}
+      {money(Number(digits))}
     </p>
 
     <QRCodeSVG
@@ -170,22 +172,22 @@ const handleShare = async (mode) => {
       marginSize={4}
       bgColor="#ffffff"
       fgColor="#000000"
-      title="請求用QRコード"
+      title={t('qrName')}
     />
 
-    <p>QRコードを読み取ってください</p>
-    <small>この請求で支払えるのは1人だけです。</small>
+    <p>{t('qrScan')}</p>
+    <small>{t('qrOnePerson')}</small>
   </div>
 )}
 
 <p className="request-copied" aria-live="polite">
-  {notice}
+  {tText(notice)}
 </p>
 
       {/* リンクを作ってコピーしたあとは、口座ホームへ戻れるようにする */}
       {requestLink && onHome && (
         <button type="button" className="request-home" onClick={onHome}>
-          口座ホームへ戻る
+          {t('backToAccountHome')}
         </button>
       )}
     </main>

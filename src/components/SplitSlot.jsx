@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { slotPlan, drawIndex } from '../lib/splitSlot.js'
-import { yen } from '../lib/format.js'
+import { formatAmount } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 import { startSlotSound } from '../lib/slotSound.js'
 import './SplitSlot.css'
 
@@ -26,9 +27,9 @@ function finishPlan(kind, count) {
   return { delta: 0, pause: 0, move: 0 }
 }
 
-const label = p => p.self ? '自分' : p.name
-
 export default function SplitSlot({ people, total, onBack, onNext }) {
+  const { t, money } = useI18n()
+  const label = p => p.self ? t('slotYou') : p.name
   const plan = slotPlan(total, people.length)
   const [sound, setSound] = useState(true)
   const [picked, setPicked] = useState(null)
@@ -45,7 +46,7 @@ export default function SplitSlot({ people, total, onBack, onNext }) {
     timers.current.forEach(clearTimeout)
     audio.current?.close()
   }, [])
-  if (!plan) return <button type="button" onClick={onBack}>条件が変わりました。入力に戻る</button>
+  if (!plan) return <button type="button" onClick={onBack}>{t('slotChanged')}</button>
   const { base, remainder } = plan
   const spinning = picked !== null && !done
   const [reduced, setReduced] = useState(false)
@@ -133,19 +134,19 @@ export default function SplitSlot({ people, total, onBack, onNext }) {
   return (
     <section className="split-slot">
       <div className="slot-nav">
-        <button type="button" onClick={onBack}>← 入力に戻る</button>
+        <button type="button" onClick={onBack}>← {t('slotBack')}</button>
         <button type="button" className="slot-sound" onClick={toggleAudio} aria-pressed={sound}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 9h4l5-4v14l-5-4H3Z" />
             <path d={sound ? 'M16 8q4 4 0 8M19 5q7 7 0 14' : 'M16 9l6 6m0-6-6 6'} />
-          </svg>効果音 {sound ? 'ON' : 'OFF'}
+          </svg>{t('slotSound')} {sound ? 'ON' : 'OFF'}
         </button>
       </div>
-      <h1>端数スロット</h1>
-      <p className="slot-guide">{yen(total)}を{people.length}人で割り勘します。<br/>
-        基本は1人{yen(base)}。選ばれた1人だけ{yen(base + remainder)}です。</p>
+      <h1>{t('slotTitle')}</h1>
+      <p className="slot-guide">{t('slotGuide', { amount: formatAmount(total), count: people.length })}<br/>
+        {t('slotGuideAmount', { base: formatAmount(base), high: formatAmount(base + remainder) })}</p>
       <div className="slot-machine" aria-hidden="true">
-        <div className="slot-lights"><i />端数 ＋{yen(remainder)}<i /></div>
+        <div className="slot-lights"><i />{t('slotRemainder', { amount: formatAmount(remainder) })}<i /></div>
         <div className="slot-drum">
           <div className="slot-window">
             <div key={rolling ? 'moving' : 'still'} ref={strip} style={{willChange: rolling ? 'transform' : 'auto'}}>
@@ -154,29 +155,29 @@ export default function SplitSlot({ people, total, onBack, onNext }) {
             </div>
           </div>
         </div>
-        <div className="slot-caption">{done ? '決定！' : spinning ? '抽選中…' : '「決定！」が出たら確定です'}</div>
+        <div className="slot-caption">{t(done ? 'slotDecided' : spinning ? 'slotSpinning' : 'slotCaption')}</div>
       </div>
       <div role="status" className="slot-status">
-        {done ? label(winner) + ' が端数 ' + yen(remainder) + ' を負担します' : spinning ? '抽選中…' : '参加メンバー'}
+        {done ? t(winner.self ? 'slotResultYou' : 'slotResult', { name: winner.name, amount: formatAmount(remainder) }) : t(spinning ? 'slotSpinning' : 'slotMembers')}
       </div>
       <ul className="slot-members">
         {people.map(person => {
           const hit = done && person.id === winner.id
           return <li key={person.id} className={hit ? 'slot-hit' : ''}>
             <span>{label(person)}</span>
-            {hit && <em>＋{yen(remainder)}</em>}
-            <b>{done ? yen(base + (hit ? remainder : 0)) : '—'}</b>
+            {hit && <em>{t('slotPlus', { amount: formatAmount(remainder) })}</em>}
+            <b>{done ? money(base + (hit ? remainder : 0)) : '—'}</b>
           </li>
         })}
       </ul>
       {picked === null && <label className="slot-agree">
         <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
-        全員がこの分け方に同意しました
+        {t('slotAgree')}
       </label>}
-      {done ? <button type="button" className="group-primary" onClick={() => onNext(winner.id)}>請求内容を確認する</button>
+      {done ? <button type="button" className="group-primary" onClick={() => onNext(winner.id)}>{t('reviewRequest')}</button>
         : <button type="button" className="group-primary" disabled={!agreed || spinning} onClick={start}>
-          {spinning ? '抽選中…' : 'スロットを回す'}</button>}
-      <small>この画面ではまだ請求は送信されません。</small>
+          {t(spinning ? 'slotSpinning' : 'slotSpin')}</button>}
+      <small>{t('slotNotSent')}</small>
     </section>
   )
 }

@@ -16,6 +16,7 @@ import { updateCollection } from './lib/collection.js'
 import { createGroup, groupPayment, cancelBatchRequest, batchCancelled, manuallyClosed } from './lib/groupRequest.js'
 import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidRequests, hiddenBatchRequests, dismissRequest, inboxKey, readDeletedIds, saveDeletedIds, withoutDeleted } from './lib/notifications.js'
 import db from './db.json'
+import { useI18n } from './i18n/useI18n.js'
 import { addRecipient, restoreAccounts } from './lib/recipients.js'
 import { changePassword, usersWithPasswords } from './lib/password.js'
 import PasswordChangePage from './pages/PasswordChangePage.jsx'
@@ -53,6 +54,7 @@ async function withRequestLock(action) {
 }
 
 export default function App() {
+  const { t } = useI18n()
   const [accounts, setAccounts] = useState(readAccounts)
   const [currentPage, setCurrentPage] = useState('home')
   const [requestPartner, setRequestPartner] = useState(null)
@@ -105,7 +107,7 @@ export default function App() {
   }, [])
 
   if (!accounts) {
-    return <main className="home" role="alert">保存したデモ口座を読み込めません。ブラウザの保存設定を確認してください。</main>
+    return <main className="home" role="alert">{t('loadFailed')}</main>
   }
   const { userTable } = accounts
   const currentUser = userTable.find(user => user.id === activeId)
