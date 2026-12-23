@@ -44,7 +44,7 @@
 
 .direct-request-person-info { min-width: 0; }
 .direct-request-person-name { display: block; font-weight: 600; }
-.direct-request-person-koza { display: block; margin-top: 2px; color: #695b60; font-size: 0.8rem; }
+.direct-request-person-account { display: block; margin-top: 2px; color: #695b60; font-size: 0.8rem; }
 
 .direct-request-error { text-align: center; }
 
@@ -67,7 +67,7 @@
 /* ナイトモード */
 html[data-theme="dark"] .home .direct-request-done h1 { color: var(--accent); }
 html[data-theme="dark"] .home :is(
-  .direct-request-empty, .direct-request-person-koza, .direct-request-done p
+  .direct-request-empty, .direct-request-person-account, .direct-request-done p
 ) { color: var(--muted); }
 html[data-theme="dark"] .home .direct-request-person {
   background: var(--field);
