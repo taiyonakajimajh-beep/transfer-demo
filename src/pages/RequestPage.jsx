@@ -2,13 +2,11 @@ import DigitInput from '../DigitInput.jsx'
 import { useState } from 'react'
 import './RequestPage.css'
 import { createRequestLink } from '../createRequestLink.js'
-
-// 1回あたりの請求上限額（円）
-const SEIKYU_JOGEN = 50000
+import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
 
 export default function RequestPage({ requesterId, partner, onCreateRequest, onBack }) {
   const [seikyuKingaku, setSeikyuKingaku] = useState('')
-  const isOver = Number(seikyuKingaku) > SEIKYU_JOGEN
+  const isOver = Number(seikyuKingaku) > REQUEST_LIMIT
   const isValid = seikyuKingaku !== '' &&
   Number(seikyuKingaku) >= 1 &&
   !isOver
@@ -78,7 +76,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
         </div>
 
         <p className="request-error" aria-live="polite">
-           {isOver && `請求上限額（${SEIKYU_JOGEN.toLocaleString('ja-JP')}円）を超えています。`}
+           {isOver && `請求上限額（${REQUEST_LIMIT.toLocaleString('ja-JP')}円）を超えています。`}
         </p>
 
       </section>
@@ -98,7 +96,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
             setNotice('')
           }}
           rows={3}
-          maxLength={100}
+          maxLength={MESSAGE_LIMIT}
         />
       </section>
 
