@@ -1,3 +1,4 @@
+import { QRCodeSVG } from 'qrcode.react'
 import DigitInput from '../components/DigitInput.jsx'
 import { useState } from 'react'
 import './RequestPage.css'
@@ -17,33 +18,52 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
   const [notice, setNotice] = useState('')
 
   // 請求リンクを作ってクリップボードにコピーする
-  const handleCopy = async () => {
-    let link = requestLink
-    // 新しく作るときだけ、請求として記録する。
-    // 相手に送るリンクは、記録した請求の合言葉だけが入ったもの（金額やメッセージは載せない）
-    if (!link) {
-      let draft
-      try {
-        draft = createRequestLink({ amount: amountInput, message, requesterId })
-      } catch (error) {
-        setNotice(error.message)
-        return
-      }
-      link = onCreateRequest(draft)
-      if (!link) {
-        setNotice('請求を記録できませんでした。もう一度お試しください。')
-        return
-      }
-    }
+  // リンクコピーとQRコード表示の共通処理
+const handleShare = async (mode) => {
+  if (!isValid) return
+
+  let link = requestLink
+
+  // まだ請求を作成していない場合だけ新規作成
+  if (!link) {
     try {
+      const draft = createRequestLink({
+        amount: amountInput,
+        message,
+        requesterId,
+      })
+
+      link = onCreateRequest(draft)
+
+      if (!link) {
+        setNotice('請求を記録できませんでした。')
+        return
+      }
+
       setRequestLink(link)
-      await navigator.clipboard.writeText(link)
-      setNotice('請求リンクをコピーしました。このリンクで支払えるのは1人だけです。')
-    } catch {
-      setNotice('コピーできませんでした。ブラウザのクリップボードの権限を確認して、もう一度お試しください。')
+    } catch (error) {
+      setNotice(error.message)
+      return
     }
   }
 
+  // QRコードを表示・非表示
+  if (mode === 'qr') {
+    setShowQR(!showQR)
+    setNotice('')
+    return
+  }
+
+  // リンクをコピー
+  setShowQR(false)
+
+  try {
+    await navigator.clipboard.writeText(link)
+    setNotice('請求リンクをコピーしました。')
+  } catch {
+    setNotice('コピーに失敗しました。')
+  }
+}
   return (
     <main className="home request">
       <header className="heading">
@@ -77,6 +97,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
             onValueChange={digits => {
               setAmountInput(digits)
               setRequestLink('')
+              setShowQR(false)
               setNotice('')
             }}
           />
@@ -101,6 +122,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
           onChange={(event) => {
             setMessage(event.target.value)
             setRequestLink('')
+            setShowQR(false)
             setNotice('')
           }}
           rows={3}
@@ -108,18 +130,54 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
         />
       </section>
 
-      {/* 請求リンクをコピーするボタン */}
-      <button
-  type="button"
-  className="request-copy"
-  onClick={handleCopy}
-  disabled={!isValid}
->
-        請求リンクをコピー
-      </button>
-      <p className="request-copied" aria-live="polite">
-        {notice}
-      </p>
+     <section className="request-section">
+  <h2>共有方法を選択</h2>
+
+  <div className="share-buttons">
+    <button
+      type="button"
+      className="request-copy"
+      disabled={!isValid}
+      onClick={() => handleShare('copy')}
+    >
+      リンクをコピー
+    </button>
+
+    <button
+      type="button"
+      className="request-copy"
+      disabled={!isValid}
+      aria-expanded={showQR}
+      onClick={() => handleShare('qr')}
+    >
+      {showQR ? 'QRコードを閉じる' : 'QRコードを表示'}
+    </button>
+  </div>
+</section>
+
+{showQR && requestLink && (
+  <div className="qr-area">
+    <p className="qr-amount">
+      {yen(Number(amountInput))}
+    </p>
+
+    <QRCodeSVG
+      value={requestLink}
+      size={200}
+      marginSize={4}
+      bgColor="#ffffff"
+      fgColor="#000000"
+      title="請求用QRコード"
+    />
+
+    <p>QRコードを読み取ってください</p>
+    <small>この請求で支払えるのは1人だけです。</small>
+  </div>
+)}
+
+<p className="request-copied" aria-live="polite">
+  {notice}
+</p>
 
       {/* リンクを作ってコピーしたあとは、口座ホームへ戻れるようにする */}
       {requestLink && onHome && (
