@@ -18,7 +18,7 @@ import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidR
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
 import { historyFor, parseRequest, paymentFor, recordRequest, requestStatusFor, transfer } from './payment.js'
-import { cancelRequest, hideRequest, isCancelled, isSplitCompleted } from './requestStatus.js'
+import { cancelRequest, hideRequest, isCancelled, requestCompletion } from './requestStatus.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -289,7 +289,7 @@ export default function App() {
         hiddenBatches={hiddenBatchRequests(accounts, currentUser.id)}
         onDismiss={handleDismiss}
         onCollection={handleCollection}
-        myRequests={myRequests.filter(item => !item.hidden && !isSplitCompleted(item))}
+        myRequests={myRequests.filter(item => !item.hidden && !requestCompletion(item))}
         onHideRequest={(requestId) => {
           const data = readAccounts()
           const next = data && hideRequest(data, requestId, currentUser.id)

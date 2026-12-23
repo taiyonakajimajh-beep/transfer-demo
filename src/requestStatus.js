@@ -20,9 +20,15 @@ export function requestStatus(item) {
   return { key: 'waiting', label: '支払い待ち' }
 }
 
-// 手動終了でも未払い人数は0になるため、実際に支払い済みの割り勘だけを対象にする。
-export function isSplitCompleted(item) {
-  return item.group?.mode === 'split' && !item.cancelled && requestStatus(item).key === 'paid'
+// 「自分が出した請求」からお知らせに移す理由。一括請求は一覧に残す。
+export function requestCompletion(item) {
+  if (item.cancelled) return null
+  const status = requestStatus(item).key
+  if (!item.group && status === 'paid') return 'individual-paid'
+  if (item.group?.mode !== 'split') return null
+  if (status === 'closed' && item.endedAt) return 'split-ended'
+  if (status === 'paid') return 'split-paid'
+  return null
 }
 
 // 自分が出した請求を「一覧に出さない」ようにする（お知らせ画面の「一覧から削除」）
