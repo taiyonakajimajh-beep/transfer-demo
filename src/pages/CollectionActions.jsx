@@ -34,7 +34,7 @@ export default function CollectionActions({ item, users, onCollection }) {
       const failure = await onCollection(item.requestId, action, ids)
       if (failure) return setError(failure)
       setNotice(closing ? '' : ids.length + '人のお知らせに再請求を表示しました。')
-      dialog.current.close()
+      dialog.current?.close()
     } finally {
       setBusy(false)
     }
