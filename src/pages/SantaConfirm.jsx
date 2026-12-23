@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useSeasonal } from '../seasonal.js'
 import { UserIcon } from '../icons.jsx'
 import './SantaConfirm.css'
 
@@ -18,6 +19,7 @@ export default function SantaConfirm({
   const [phase, setPhase] = useState('ready')
   const [elapsed, setElapsed] = useState(0)
   const [isDecember, setIsDecember] = useState(false)
+  const seasonal = useSeasonal()
   const slow = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const pending = useRef(null)
   const heading = useRef(null)
@@ -124,7 +126,8 @@ export default function SantaConfirm({
       {message && <div className="santa-row">{isPayment ? '請求メッセージ' : 'メッセージ（確認用）'}<b>{message}</b></div>}
 
       <div className="santa-stage">
-        {waiting && isDecember && <Santa elapsed={elapsed} />}
+        {/* 12月で、設定メニューの「冬の演出」がオンのときだけサンタを出す */}
+        {waiting && isDecember && seasonal && <Santa elapsed={elapsed} />}
         <button className="santa-trigger" type="button"
           data-waiting={waiting} aria-describedby="santa-note"
           disabled={short && !waiting && !stopped}

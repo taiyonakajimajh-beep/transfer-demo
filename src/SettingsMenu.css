@@ -29,7 +29,7 @@
   top: calc(100% + 8px);
   right: 0;
   z-index: 50;
-  width: 200px;
+  width: 240px;
   padding: 6px;
   border: 1px solid #f0e4e6;
   border-radius: 14px;
@@ -121,3 +121,33 @@ html[data-theme="dark"] .home .settings-logout { border-top-color: var(--line); 
 html[data-theme="dark"] .home .settings-switch { background: #5a5a66; }
 html[data-theme="dark"] .home .settings-switch.on { background: var(--accent); }
 html[data-theme="dark"] .home .settings-switch.on .settings-switch-knob { background: var(--panel); }
+
+/* 「テーマ」の見出し */
+.settings-section {
+  margin: 4px 10px 2px;
+  color: #a99ca0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* 項目名の下の小さな補足（「12月のみ」など） */
+.settings-item-note {
+  display: block;
+  margin-top: 1px;
+  color: #a99ca0;
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+/* テーマのまとまり（ナイトモード・冬の演出）と、その下の項目を線で区切る */
+.settings-menu .settings-item:nth-of-type(2) {
+  margin-bottom: 4px;
+}
+.settings-menu .settings-item:nth-of-type(3) {
+  border-top: 1px solid #f0e4e6;
+  border-radius: 0 0 10px 10px;
+}
+
+html[data-theme="dark"] .home :is(.settings-section, .settings-item-note) { color: var(--muted); }
+html[data-theme="dark"] .home .settings-menu .settings-item:nth-of-type(3) { border-top-color: var(--line); }

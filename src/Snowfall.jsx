@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { snowSeason } from './snowSeason.js'
+import { useSeasonal } from './seasonal.js'
 import './Snowfall.css'
 
 function createFlake(index) {
@@ -57,6 +58,8 @@ function drawCrystal(ctx, x, y, flake) {
 
 export default function Snowfall() {
   const [active, setActive] = useState(() => snowSeason().active)
+  // 設定メニューの「冬の演出」がオフなら、12月でも雪を降らせない
+  const seasonal = useSeasonal()
 
   useEffect(() => {
     let timer
@@ -74,7 +77,7 @@ export default function Snowfall() {
     }
   }, [])
 
-  return active ? <SnowCanvas /> : null
+  return active && seasonal ? <SnowCanvas /> : null
 }
 
 function SnowCanvas() {
