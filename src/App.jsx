@@ -135,18 +135,19 @@ export default function App() {
   }
 
   // ログイン中のユーザーのアイコン画像を変更して保存する（iconId が null なら文字のアイコンに戻す）
-  // 自分で追加した写真（photo）は iconPhoto に保存する。ほかのアイコンに切り替えても写真は残し、あとで選び直せるようにする
+  // 自分で追加した写真の一覧（photos）は iconPhotos に保存する。ほかのアイコンに切り替えても写真は残り、あとで選び直せる
   // 保存できたら true、できなかったら false を返す
-  function handleChangeIcon(iconId, photo = null) {
+  function handleChangeIcon(iconId, photos = null) {
     try {
       const saved = readAccounts()
       const next = {
         ...saved,
         userTable: saved.userTable.map(user => {
           if (user.id !== currentUser.id) return user
-          const { iconImage: _, ...rest } = user
-          const withPhoto = photo ? { ...rest, iconPhoto: photo } : rest
-          return iconId ? { ...withPhoto, iconImage: iconId } : withPhoto
+          // 以前の「写真1枚だけ」の保存（iconPhoto）は使わなくなったので消す
+          const { iconImage: _, iconPhoto: __, ...rest } = user
+          const withPhotos = photos ? { ...rest, iconPhotos: photos } : rest
+          return iconId ? { ...withPhotos, iconImage: iconId } : withPhotos
         }),
       }
       localStorage.setItem(storageKey, JSON.stringify(next))

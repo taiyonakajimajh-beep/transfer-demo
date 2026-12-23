@@ -16,16 +16,24 @@ export const ICONS = [
   { id: 'icon-6', src: icon6 },
 ]
 
-// 自分で追加した写真を選んでいるときの iconImage の値
-// （写真そのものは user.iconPhoto に、data URL の文字列で保存する）
-export const UPLOAD_ID = 'upload'
+// 自分で追加した写真は user.iconPhotos に [{ id, src }] の形で保存する（新しい順）
+//   id  … 'photo-' で始まる文字列。選んでいるときは iconImage にこの id が入る
+//   src … 写真そのもの（data URL の JPEG）
+// 追加できる写真の枚数の上限
+export const MAX_PHOTOS = 6
+
+// 新しく追加する写真の id を作る
+export function newPhotoId() {
+  return 'photo-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+}
 
 export function hasProfilePhoto(user) {
   return user?.id === '7'
 }
 
 export function UserIcon({ user }) {
-  if (user?.iconImage === UPLOAD_ID && user.iconPhoto) return <img src={user.iconPhoto} alt="" />
+  const photo = user?.iconPhotos?.find(item => item.id === user.iconImage)
+  if (photo) return <img src={photo.src} alt="" />
   const image = ICONS.find(icon => icon.id === user?.iconImage)
   if (image) return <img src={image.src} alt="" />
   if (hasProfilePhoto(user)) return <img className="alex-photo" src={alexPhoto} alt="" />

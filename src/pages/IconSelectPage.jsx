@@ -1,27 +1,32 @@
 import { useRef, useState } from 'react'
-import { ICONS, UPLOAD_ID, UserIcon, hasProfilePhoto } from '../icons.jsx'
+import { ICONS, MAX_PHOTOS, UserIcon, hasProfilePhoto, newPhotoId } from '../icons.jsx'
 import { toSquarePhoto } from '../photo.js'
 import './IconSelectPage.css'
 
 export default function IconSelectPage({ user, onSelect, onBack }) {
-  // 自分で追加した写真（まだ確定していないものも含む）。前に追加した写真があれば最初から並べる
-  const [photo, setPhoto] = useState(user.iconPhoto ?? null)
+  // 自分で追加した写真の一覧（新しい順）。追加・削除は「このアイコンに変更する」で確定する
+  const [photos, setPhotos] = useState(user.iconPhotos ?? [])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const fileRef = useRef(null)
 
-  const choices = [
-    { id: null, label: hasProfilePhoto(user) ? '顔写真' : '文字のアイコン' },
-    ...(photo ? [{ id: UPLOAD_ID, label: '追加した写真' }] : []),
-    ...ICONS,
-  ]
   const currentId = user.iconImage ?? null
   // 選んでいるだけで、まだ確定していないアイコン
   const [selectedId, setSelectedId] = useState(currentId)
-  // 写真を選び直した場合も「変更あり」にする
-  const isChanged = selectedId !== currentId || (selectedId === UPLOAD_ID && photo !== user.iconPhoto)
+  // 選んだアイコンが変わったか、写真を追加・削除したら「変更あり」
+  const photosChanged = photos.map(item => item.id).join() !== (user.iconPhotos ?? []).map(item => item.id).join()
+  const isChanged = selectedId !== currentId || photosChanged
+  const isFull = photos.length >= MAX_PHOTOS
 
-  // 画像ファイルを選んだら、正方形に切り抜いて「追加した写真」として選ぶ
+  const choices = [
+    { id: null, label: hasProfilePhoto(user) ? '顔写真' : '文字のアイコン' },
+    ...photos.map((item, index) => ({ id: item.id, label: `追加した写真${index + 1}`, isPhoto: true })),
+    ...ICONS,
+  ]
+  // 一覧やプレビューで使う、写真の一覧を入れたユーザー
+  const preview = (iconImage) => ({ ...user, iconImage, iconPhotos: photos })
+
+  // 画像ファイルを選んだら、正方形に切り抜いて写真の一覧の先頭に追加し、そのまま選ぶ
   const handleFile = async (event) => {
     const file = event.target.files?.[0]
     // 同じファイルをもう一度選んでも反応するように、選んだ内容を空に戻す
@@ -30,13 +35,21 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
     setError('')
     setLoading(true)
     try {
-      setPhoto(await toSquarePhoto(file))
-      setSelectedId(UPLOAD_ID)
+      const photo = { id: newPhotoId(), src: await toSquarePhoto(file) }
+      setPhotos(list => [photo, ...list])
+      setSelectedId(photo.id)
     } catch (failure) {
       setError(failure.message)
     } finally {
       setLoading(false)
     }
+  }
+
+  // 追加した写真を一覧から消す。選んでいた写真なら、今のアイコンに選び直す
+  const removePhoto = (id) => {
+    setPhotos(list => list.filter(item => item.id !== id))
+    setError('')
+    if (selectedId === id) setSelectedId(currentId === id ? null : currentId)
   }
 
   return (
@@ -51,7 +64,7 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
 
       <div className="profile icon-select-current">
         <span className="avatar" aria-hidden="true">
-          <UserIcon user={{ ...user, iconImage: selectedId, iconPhoto: photo }} />
+          <UserIcon user={preview(selectedId)} />
         </span>
         <div>
           <h2>{user.name}</h2>
@@ -63,7 +76,7 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
         {choices.map((choice, index) => {
           const isSelected = choice.id === selectedId
           return (
-            <li key={choice.id ?? 'text'}>
+            <li key={choice.id ?? 'text'} className={choice.isPhoto ? 'icon-select-photo' : undefined}>
               <button
                 type="button"
                 className={'icon-select-item' + (isSelected ? ' selected' : '')}
@@ -72,24 +85,36 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
                 aria-label={choice.label ?? `アイコン${index}`}
               >
                 <span className="avatar" aria-hidden="true">
-                  <UserIcon user={{ ...user, iconImage: choice.id, iconPhoto: photo }} />
+                  <UserIcon user={preview(choice.id)} />
                 </span>
               </button>
+              {/* 追加した写真だけ、右上の × で消せる */}
+              {choice.isPhoto && (
+                <button
+                  type="button"
+                  className="icon-select-remove"
+                  onClick={() => removePhoto(choice.id)}
+                  aria-label={`${choice.label}を削除`}
+                  title="この写真を削除"
+                >
+                  ×
+                </button>
+              )}
             </li>
           )
         })}
 
-        {/* 写真を追加する（押すとファイルを選ぶ画面が開く） */}
+        {/* 写真を追加する（押すとファイルを選ぶ画面が開く）。上限に達したら押せない */}
         <li>
           <button
             type="button"
             className="icon-select-item icon-select-add"
             onClick={() => fileRef.current?.click()}
-            disabled={loading}
+            disabled={loading || isFull}
           >
             <span className="icon-select-add-plus" aria-hidden="true">＋</span>
             <span className="icon-select-add-text">
-              {loading ? '読み込み中…' : photo ? '写真を変える' : '写真を追加'}
+              {loading ? '読み込み中…' : isFull ? `${MAX_PHOTOS}枚まで` : '写真を追加'}
             </span>
           </button>
           <input
@@ -102,16 +127,18 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
         </li>
       </ul>
 
-      <p className="icon-select-error" aria-live="polite">{error}</p>
+      <p className="icon-select-error" aria-live="polite">
+        {error || (isFull ? `写真は${MAX_PHOTOS}枚まで追加できます。追加するときは × で消してください。` : '')}
+      </p>
 
-      {/* 選んだアイコンを確定して口座ホームに戻る */}
+      {/* 選んだアイコン（と写真の追加・削除）を確定して口座ホームに戻る */}
       <button
         type="button"
         className="icon-select-submit"
         disabled={!isChanged || loading}
         onClick={() => {
           // 保存できなかったとき（ブラウザの保存領域がいっぱいなど）は、この画面に残る
-          if (onSelect(selectedId, photo) === false) {
+          if (onSelect(selectedId, photos) === false) {
             setError('アイコンを保存できませんでした。もう一度お試しください。')
             return
           }

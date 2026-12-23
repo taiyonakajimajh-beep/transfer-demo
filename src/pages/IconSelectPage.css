@@ -125,3 +125,40 @@ html[data-theme="dark"] .home .icon-select-add {
 }
 html[data-theme="dark"] .home .icon-select-add:hover:not(:disabled) { background: var(--soft); }
 html[data-theme="dark"] .home .icon-select-error { color: var(--accent); }
+
+/* 追加した写真のマス（右上に × の削除ボタンを重ねる） */
+.icon-select-photo {
+  position: relative;
+}
+
+.icon-select-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #695b60;
+  color: white;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-select-remove:hover { background: #d50930; }
+.icon-select-remove:focus-visible { outline: 3px solid #d50930; outline-offset: 1px; }
+
+/* 上限に達して押せないとき */
+.icon-select-add:disabled:not([aria-busy]) { cursor: not-allowed; }
+
+html[data-theme="dark"] .home .icon-select-remove {
+  border-color: var(--panel);
+  background: #5a5a66;
+}
+html[data-theme="dark"] .home .icon-select-remove:hover { background: var(--accent); color: var(--panel); }
