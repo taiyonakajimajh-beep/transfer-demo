@@ -131,9 +131,12 @@ export default function RequestStatusList({ requests, users, onHide, onCancel })
             {confirming?.id === item.requestId ? (
               <div className="status-hide-confirm" role="group" aria-label={confirming.kind === 'cancel' ? '取り消しの確認' : '一覧から削除の確認'}>
                 <p>
-                  {confirming.kind === 'cancel'
-                    ? 'この請求を取り消しますか？取り消すと、リンクからは支払えなくなります。'
-                    : 'この請求を一覧から削除しますか？'}
+                  {confirming.kind !== 'cancel'
+                    ? 'この請求を一覧から削除しますか？'
+                    // リンクで送った請求と、アプリの中で送った請求で説明を変える
+                    : isLinkRequest(item)
+                      ? 'この請求を取り消しますか？取り消すと、リンクからは支払えなくなります。'
+                      : 'この請求を取り消しますか？取り消すと、相手はこの請求に支払えなくなります。'}
                 </p>
                 <div>
                   <button type="button" className="status-hide-cancel" onClick={() => setConfirming(null)}>
