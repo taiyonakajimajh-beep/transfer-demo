@@ -1,3 +1,5 @@
+import { groupPayment } from './groupRequest.js'
+
 export function parseRequest(hash, users) {
   if (!hash.startsWith('#request?')) return null
   const params = new URLSearchParams(hash.slice(9))
@@ -30,6 +32,11 @@ export function transfer(data, senderId, recipientId, amount, request = null, me
   if (typeof message !== 'string' || message.length > 100) return null
   if (request && (request.amount !== amount || request.requesterId !== recipientId
     || data.history.some(item => item.requestId === request.requestId && item.ownerId === senderId))) return null
+  if (request?.requestId?.startsWith('group:')) {
+    const saved = groupPayment(data, senderId, request.requestId)
+    if (!saved || saved.requesterId !== recipientId || saved.amount !== amount) return null
+    request = saved
+  }
   if (from.zandaka < amount || !Number.isSafeInteger(to.zandaka + amount)) return null
   const userTable = data.userTable.map(user => {
     if (user === from) return { ...user, zandaka: user.zandaka - amount }
@@ -52,7 +59,8 @@ export function transfer(data, senderId, recipientId, amount, request = null, me
 // 請求を記録する（請求者が作成したとき／ほかの人がリンクを開いたとき）
 // 変化がなければ同じ data をそのまま返す
 export function recordRequest(data, request, userId) {
-  if (!request) return data
+  // グループの宛先は作成時に確定済み。リンクを開いても変更しない。
+  if (!request || request.requestId?.startsWith('group:')) return data
   const requests = data.requests ?? []
   const saved = requests.find(item => item.requestId === request.requestId)
   const isRequester = userId === request.requesterId

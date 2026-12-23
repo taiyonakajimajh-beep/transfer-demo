@@ -1,6 +1,29 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { countUnread, notificationsFor } from './notifications.js'
+import { countUnread, notificationsFor, visibleUnpaidRequests, dismissRequest } from './notifications.js'
+
+test('一覧からの削除は対象の口座と請求だけに反映し、元の請求も履歴も変更しない', () => {
+  const saved = new Map()
+  const storage = { getItem: key => saved.get(key), setItem: (key, value) => saved.set(key, value) }
+  const data = {
+    history: [{ requestId: 'paid', ownerId: 'b' }],
+    requests: ['group:1', 'other', 'paid'].map(requestId => ({
+      requestId, requesterId: 'a', receivedBy: ['b', 'c'], createdAt: '2026-12-23',
+    })),
+  }
+  const before = JSON.stringify(data)
+  const ids = user => visibleUnpaidRequests(data, user, storage).map(item => item.requestId)
+  assert.deepEqual(ids('b'), ['group:1', 'other'])
+  assert.equal(dismissRequest('b', 'group:1', storage), true)
+  assert.deepEqual(ids('b'), ['other'])
+  assert.deepEqual(ids('c'), ['group:1', 'other', 'paid'])
+  assert.equal(JSON.stringify(data), before)
+})
+
+test('削除の保存に失敗したときは成功扱いにしない', () => {
+  const storage = { getItem: () => null, setItem: () => { throw new Error('容量不足') } }
+  assert.equal(dismissRequest('b', 'x', storage), false)
+})
 
 const list = [
   { id: 'a', date: '2026-12-22T10:00:00+09:00', title: 'A' },

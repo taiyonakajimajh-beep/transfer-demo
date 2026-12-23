@@ -1,7 +1,7 @@
 import './RequestChoicePage.css'
 
 // 「請求する」を押したあとに、請求のしかたを選ぶ画面
-export default function RequestChoicePage({ onDirect, onLink, onBack }) {
+export default function RequestChoicePage({ onDirect, onLink, onGroup, onBack }) {
   return (
     <main className="home request-choice">
       <header className="heading">
@@ -26,6 +26,14 @@ export default function RequestChoicePage({ onDirect, onLink, onBack }) {
             <span className="request-choice-name">請求リンクを作成する</span>
             <span className="request-choice-note">
               リンクをコピーして、メールやチャットで相手に送ります。
+            </span>
+          </button>
+        </li>
+        <li>
+          <button type="button" className="request-choice-item" onClick={onGroup}>
+            <span className="request-choice-name">割り勘・一括請求</span>
+            <span className="request-choice-note">
+              自分を含めて総額を割るか、1人分の金額を決めてまとめて請求します。
             </span>
           </button>
         </li>
