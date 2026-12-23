@@ -13,3 +13,34 @@ export function requestStatus(item) {
   if (unpaidCount > 0) return { key: 'unpaid', label: '未払い' }
   return { key: 'waiting', label: '支払い待ち' }
 }
+
+// 自分が出した請求を「一覧に出さない」ようにする（お知らせ画面の「一覧から削除」）
+// 支払いの記録や取引履歴とのつながりを残すため、請求の記録そのものは消さずに hidden を付ける。
+// 請求した本人の請求でなければ、何も変えずにそのまま返す
+export function hideRequest(data, requestId, userId) {
+  const target = (data.requests ?? []).find(item => item.requestId === requestId)
+  if (!target || target.requesterId !== userId) return data
+  return {
+    ...data,
+    requests: data.requests.map(item => (item === target ? { ...item, hidden: true } : item)),
+  }
+}
+
+// 自分が出した請求を取り消す（お知らせ画面の「取り消す」）
+// cancelled を付けて、これ以降は支払えないようにする。一覧からも消す（hidden）。
+// すでに支払った人の記録や取引履歴はそのまま残る。請求した本人でなければ何も変えない
+export function cancelRequest(data, requestId, userId, now = Date.now()) {
+  const target = (data.requests ?? []).find(item => item.requestId === requestId)
+  if (!target || target.requesterId !== userId) return data
+  return {
+    ...data,
+    requests: data.requests.map(item => (item === target
+      ? { ...item, cancelled: true, cancelledAt: new Date(now).toISOString(), hidden: true }
+      : item)),
+  }
+}
+
+// その請求が取り消されているか
+export function isCancelled(data, requestId) {
+  return Boolean(requestId && (data?.requests ?? []).some(item => item.requestId === requestId && item.cancelled))
+}

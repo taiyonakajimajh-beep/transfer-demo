@@ -54,7 +54,7 @@ function DismissButton({ name, item, onDismiss }) {
 // お知らせ画面
 // まだ見ていないお知らせ（seenIds に入っていないもの）には「未読」の印を付ける
 // 開いただけでは既読にせず、1件ずつ押したら既読にする
-export default function NotificationsPage({ requests = [], myRequests = [], users = [], notifications, seenIds, onRead, onReadAll, onDismiss, onBack }) {
+export default function NotificationsPage({ requests = [], myRequests = [], users = [], notifications, seenIds, onRead, onReadAll, onDismiss, onHideRequest, onCancelRequest, onBack }) {
   const isUnread = (item) => !seenIds.includes(item.id)
   const hasUnread = notifications.some(isUnread)
 
@@ -136,7 +136,7 @@ export default function NotificationsPage({ requests = [], myRequests = [], user
       {/* 自分が出した請求（以前の「請求状況を確認」） */}
     <section className="notifications-my-requests" aria-labelledby="my-requests-title">
       <h2 id="my-requests-title" className="notifications-subtitle">自分が出した請求</h2>
-      <RequestStatusList requests={myRequests} users={users} />
+      <RequestStatusList requests={myRequests} users={users} onHide={onHideRequest} onCancel={onCancelRequest} />
     </section>
     </main>
   )
