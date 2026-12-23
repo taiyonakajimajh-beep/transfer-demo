@@ -163,3 +163,16 @@ test('既読を足すとき、今お知らせに出ていない古い既読の�
   // currentIds を渡さないときは、これまでどおり足すだけ
   assert.deepEqual(mergeSeenIds(before, ['b']), ['old-1', 'a', 'old-2', 'b'])
 })
+
+test('既読を削除すると、消したお知らせだけが一覧から除かれる', async () => {
+  const { withoutDeleted, countUnread, mergeSeenIds } = await import('./notifications.js')
+  const list = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+  const seen = ['a', 'b']
+  // 既読（a・b）だけを消す。未読の c は残る
+  const deleted = mergeSeenIds([], list.filter(item => seen.includes(item.id)).map(item => item.id), list.map(item => item.id))
+  const shown = withoutDeleted(list, deleted)
+  assert.deepEqual(shown.map(item => item.id), ['c'])
+  assert.equal(countUnread(shown, seen), 1)
+  // もう作られないお知らせの削除記録は片付く
+  assert.deepEqual(mergeSeenIds(['old', 'a'], [], ['a', 'c']), ['a'])
+})

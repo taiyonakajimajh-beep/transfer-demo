@@ -152,3 +152,37 @@ export function saveSeenIds(userId, idsToAdd, currentIds) {
 export function countUnread(notifications, seenIds) {
   return notifications.filter(item => !seenIds.includes(item.id)).length
 }
+
+// ===== 既読のお知らせの削除（お知らせ画面の「既読を削除」） =====
+// お知らせは取引履歴などから毎回作り直すので、消すのは「表示だけ」。
+// 消したお知らせの id をユーザーごとに覚えておき、一覧から除く（取引履歴や請求の記録は消さない）
+const deletedKey = 'transfer-demo.notificationsDeleted'
+
+// 消したお知らせを除いた一覧
+export function withoutDeleted(notifications, deletedIds) {
+  return notifications.filter(item => !deletedIds.includes(item.id))
+}
+
+// 消したお知らせの id の一覧
+export function readDeletedIds(userId) {
+  try {
+    const ids = JSON.parse(localStorage.getItem(deletedKey))?.[userId]
+    return Array.isArray(ids) ? ids : []
+  } catch {
+    return []
+  }
+}
+
+// お知らせ（id の配列）を消したことにする。
+// currentIds（今作られるお知らせ全部の id）にないものは片付けて、記録が増え続けないようにする
+export function saveDeletedIds(userId, idsToAdd, currentIds) {
+  try {
+    const all = JSON.parse(localStorage.getItem(deletedKey)) ?? {}
+    const before = Array.isArray(all[userId]) ? all[userId] : []
+    const ids = mergeSeenIds(before, idsToAdd, currentIds)
+    localStorage.setItem(deletedKey, JSON.stringify({ ...all, [userId]: ids }))
+    return true
+  } catch {
+    return false
+  }
+}
