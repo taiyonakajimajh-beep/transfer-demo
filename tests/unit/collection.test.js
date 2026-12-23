@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createGroup, groupPayment, cancelBatchRequest } from './groupRequest.js'
-import { requestStatusFor, transfer, receivedRequestsFor } from './payment.js'
-import { requestStatus } from './requestStatus.js'
-import { visibleUnpaidRequests, dismissRequest, inboxKey } from './notifications.js'
-import { updateCollection } from './collection.js'
+import { createGroup, groupPayment, cancelBatchRequest } from '../../src/lib/groupRequest.js'
+import { requestStatusFor, transfer, receivedRequestsFor } from '../../src/lib/payment.js'
+import { requestStatus } from '../../src/lib/requestStatus.js'
+import { visibleUnpaidRequests, dismissRequest, inboxKey } from '../../src/lib/notifications.js'
+import { updateCollection } from '../../src/lib/collection.js'
 
 const db = { userTable: ['a','b','c','d','e'].map(id => ({ id, zandaka: 20000 })), history: [] }
 const draft = { mode: 'split', input: '4003', ids: ['b','c','d'], message: '会費' }

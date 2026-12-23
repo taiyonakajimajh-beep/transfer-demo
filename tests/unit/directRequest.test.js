@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sendRequest } from './directRequest.js'
-import { requestStatusFor } from './payment.js'
+import { sendRequest } from '../../src/lib/directRequest.js'
+import { requestStatusFor } from '../../src/lib/payment.js'
 
 const base = 'http://localhost:5173/'
 const data = () => ({

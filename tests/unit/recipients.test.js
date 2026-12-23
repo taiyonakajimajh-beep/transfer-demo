@@ -1,7 +1,7 @@
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
-import db from '../db.json' with { type: 'json' }
-import { restoreAccounts, addRecipient, findRecipient } from './recipients.js'
+import db from '../../src/db.json' with { type: 'json' }
+import { restoreAccounts, addRecipient, findRecipient } from '../../src/lib/recipients.js'
 
 test('既存データの残高、請求、履歴を維持して3口座を追加する', () => {
   const old = {

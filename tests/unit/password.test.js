@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { changePassword, usersWithPasswords } from './password.js'
+import { changePassword, usersWithPasswords } from '../../src/lib/password.js'
 
 const defaults = [{ id: '1', password: '1' }, { id: '2', password: '2' }]
 const data = () => ({ userTable: [{ id: '1', zandaka: 100 }, { id: '2', zandaka: 100 }], history: [] })

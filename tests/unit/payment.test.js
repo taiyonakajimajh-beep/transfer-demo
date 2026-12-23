@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createRequestLink, requestHash } from './createRequestLink.js'
-import { historyFor, parseRequest, receivedRequestsFor, recordRequest, transfer } from './payment.js'
+import { createRequestLink, requestHash } from '../../src/lib/createRequestLink.js'
+import { historyFor, parseRequest, receivedRequestsFor, recordRequest, transfer } from '../../src/lib/payment.js'
 
 const data = {
   userTable: [{ id: '1', zandaka: 80000 }, { id: '2', zandaka: 3000 }],
