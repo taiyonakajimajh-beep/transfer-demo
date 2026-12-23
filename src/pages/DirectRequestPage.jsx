@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import DigitInput from '../components/DigitInput.jsx'
-import { normalizeDigits } from '../lib/digits.js'
+import DigitInput, { AmountInput } from '../components/DigitInput.jsx'
+import { normalizeDigits, parseAmount } from '../lib/digits.js'
 import { UserIcon } from '../components/icons.jsx'
 import './RequestPage.css'
 import './DirectRequestPage.css'
@@ -15,6 +15,7 @@ import { yen } from '../lib/format.js'
 export default function DirectRequestPage({ candidates, users, owner, onAddRecipient, initialPartner, onSend, onBack, onHome }) {
   const [partnerId, setPartnerId] = useState(initialPartner?.id ?? null)
   const [amountInput, setAmountInput] = useState('')
+  const { digits, error: amountError } = parseAmount(amountInput)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [sent, setSent] = useState(null)
@@ -67,14 +68,14 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
 
   const partner = people.find(person => person.id === partnerId)
 
-  const amount = Number(amountInput)
+  const amount = Number(digits)
   const isOver = amount > REQUEST_LIMIT
-  const isValid = partner && amountInput !== '' && amount >= 1 && !isOver
+  const isValid = partner && digits !== '' && amount >= 1 && !isOver
 
   const handleSubmit = (event) => {
     event.preventDefault()
     if (!isValid) return
-    const failure = onSend(partner.id, amountInput, message)
+    const failure = onSend(partner.id, digits, message)
     if (failure) setError(failure)
     else setSent({ name: partner.name, amount })
   }
@@ -213,20 +214,22 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
 
         <section className="request-section">
           <h2><label htmlFor="direct-request-amount">請求金額</label></h2>
-          <div className={'request-input' + (isOver ? ' error' : '')}>
-            <DigitInput
+          <div className={'request-input' + (amountError || isOver ? ' error' : '')}>
+            <AmountInput
+              aria-invalid={!!amountError || isOver}
               id="direct-request-amount"
               type="text"
               placeholder="金額"
               value={amountInput}
-              onValueChange={digits => {
-                setAmountInput(digits)
+              onValueChange={text => {
+                setAmountInput(text)
                 setError('')
               }}
             />
             <span>円</span>
           </div>
           <p className="request-error" aria-live="polite">
+            {amountError}
             {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
           </p>
         </section>

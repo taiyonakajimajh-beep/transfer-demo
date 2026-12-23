@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { UserIcon } from '../components/icons.jsx'
-import DigitInput from '../components/DigitInput.jsx'
-import { normalizeDigits } from '../lib/digits.js'
+import DigitInput, { AmountInput } from '../components/DigitInput.jsx'
+import { normalizeDigits, parseAmount } from '../lib/digits.js'
 import { findRecipient } from '../lib/recipients.js'
 import { calculateGroup } from '../lib/groupRequest.js'
 import { MESSAGE_LIMIT } from '../lib/limits.js'
@@ -22,7 +22,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
   const [includeSelf, setIncludeSelf] = useState(true)
   const locked = useRef(false)
   const split = mode === 'split'
-  const input = values[mode]
+  const { digits: input, error: amountError } = parseAmount(values[mode])
   const people = users.filter(u => u.id !== owner.id &&
     (owner.recipientIds?.includes(u.id) || extra.includes(u.id)))
   const selected = people.filter(u => ids.includes(u.id))
@@ -127,10 +127,11 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
         )}
       </div>
       <div className="group-input">
-        <DigitInput id="group-value" key={mode} autoComplete="off" placeholder={split ? '例：18500' : '例：3700'}
-          value={input} onValueChange={v => setValues({ ...values, [mode]: v })} />
+        <AmountInput aria-invalid={!!amountError} id="group-value" key={mode} autoComplete="off" placeholder={split ? '例：18500' : '例：3700'}
+          value={values[mode]} onValueChange={text => setValues({ ...values, [mode]: text })} />
         <span>円</span>
       </div>
+      {amountError && <p role="alert">{amountError}</p>}
       <div className="group-line">
         <h2>請求する相手（{count}人）</h2>
         {people.length > 0 && <button onClick={() => setIds(all ? [] : people.map(u => u.id))}>

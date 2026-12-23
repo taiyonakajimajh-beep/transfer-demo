@@ -1,4 +1,5 @@
-import DigitInput from '../components/DigitInput.jsx'
+import { AmountInput } from '../components/DigitInput.jsx'
+import { parseAmount } from '../lib/digits.js'
 import { useState } from 'react'
 import './RequestPage.css'
 import { createRequestLink } from '../lib/createRequestLink.js'
@@ -7,10 +8,9 @@ import { yen } from '../lib/format.js'
 
 export default function RequestPage({ requesterId, partner, onCreateRequest, onBack, onHome }) {
   const [amountInput, setAmountInput] = useState('')
-  const isOver = Number(amountInput) > REQUEST_LIMIT
-  const isValid = amountInput !== '' &&
-  Number(amountInput) >= 1 &&
-  !isOver
+  const { digits, error: amountError } = parseAmount(amountInput)
+  const isOver = Number(digits) > REQUEST_LIMIT
+  const isValid = digits !== '' && !isOver
   const [message, setMessage] = useState('')
   // ボタンの下に出すお知らせ（コピー完了・エラー）
   const [requestLink, setRequestLink] = useState('')
@@ -18,13 +18,14 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
 
   // 請求リンクを作ってクリップボードにコピーする
   const handleCopy = async () => {
+    if (!isValid) return
     let link = requestLink
     // 新しく作るときだけ、請求として記録する。
     // 相手に送るリンクは、記録した請求の合言葉だけが入ったもの（金額やメッセージは載せない）
     if (!link) {
       let draft
       try {
-        draft = createRequestLink({ amount: amountInput, message, requesterId })
+        draft = createRequestLink({ amount: digits, message, requesterId })
       } catch (error) {
         setNotice(error.message)
         return
@@ -68,14 +69,15 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
           <label htmlFor="request-amount">請求金額</label>
         </h2>
 
-        <div className={'request-input' + (isOver ? ' error' : '')}>
-          <DigitInput
+        <div className={'request-input' + (amountError || isOver ? ' error' : '')}>
+          <AmountInput
+            aria-invalid={!!amountError || isOver}
             id="request-amount"
             type="text"
             placeholder="金額"
             value={amountInput}
-            onValueChange={digits => {
-              setAmountInput(digits)
+            onValueChange={text => {
+              setAmountInput(text)
               setRequestLink('')
               setNotice('')
             }}
@@ -84,7 +86,8 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
         </div>
 
         <p className="request-error" aria-live="polite">
-           {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
+          {amountError}
+          {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
         </p>
 
       </section>
