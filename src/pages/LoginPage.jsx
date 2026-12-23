@@ -2,6 +2,7 @@ import DigitInput from '../DigitInput.jsx'
 import { useEffect, useState } from 'react'
 import './LoginPage.css'
 import ThemeButton from '../ThemeButton.jsx'
+import AdBanner from '../AdBanner.jsx'
 
 // この回数パスワードを間違えると、その口座をロックする
 const LOCK_LIMIT = 5
@@ -169,6 +170,9 @@ export default function LoginPage({ users, onLogin }) {
       </form>
 
       <p className="notice">練習用の架空の口座です。</p>
+
+      {/* 広告バナー（ログイン情報一覧はこの下。スクロールで見る） */}
+      <AdBanner />
 
       {/* TODO: 後で消す（動作確認用に、各メンバーのログイン情報を表示） */}
       <section className="login-hint" aria-labelledby="login-hint-title">
