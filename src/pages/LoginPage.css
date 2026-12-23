@@ -108,46 +108,6 @@
   cursor: not-allowed;
 }
 
-/* 広告バナー（内容は未定。ログイン情報一覧はこの下に続き、スクロールで見る） */
-.login-ad {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 250px;
-  margin-top: 24px;
-  padding: 20px 16px;
-  border: 1px solid #f0e4e6;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #fff1f3, #ffe1e7);
-  text-align: center;
-}
-
-.login-ad-tag {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: #ffffffcc;
-  color: #695b60;
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.login-ad-title {
-  color: #ac0025;
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-.login-ad-text {
-  color: #695b60;
-  font-size: 0.85rem;
-}
-
 /* TODO: 後で消す（ログイン情報一覧） */
 .login-hint {
   margin-top: 24px;
@@ -205,18 +165,6 @@
   font-size: 0.8rem;
   cursor: pointer;
 }
-
-/* ナイトモード：広告バナー */
-html[data-theme="dark"] .home .login-ad {
-  background: var(--soft);
-  border-color: var(--line);
-}
-html[data-theme="dark"] .home .login-ad-tag {
-  background: var(--field);
-  color: var(--muted);
-}
-html[data-theme="dark"] .home .login-ad-title { color: var(--accent); }
-html[data-theme="dark"] .home .login-ad-text { color: var(--muted); }
 
 /* ナイトモード：ロック中で入力できないパスワード欄は、少し暗くして押せないことを分かるようにする */
 html[data-theme="dark"] .home .login-input:disabled {
