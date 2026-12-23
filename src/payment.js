@@ -25,13 +25,22 @@ export function historyFor(data, userId) {
   })
 }
 
+// 通常のリンクは全員で1回。割り勘・一括請求は参加者ごとに1回。
+export function paymentFor(data, requestId, userId) {
+  if (!requestId) return undefined
+  const group = requestId.startsWith('group:')
+  return data.history.find(item =>
+    item.requestId === requestId && (!group || item.ownerId === userId)
+  )
+}
+
 export function transfer(data, senderId, recipientId, amount, request = null, message = '') {
   const from = data.userTable.find(user => user.id === senderId)
   const to = data.userTable.find(user => user.id === recipientId)
   if (!from || !to || from === to || !Number.isSafeInteger(amount) || amount < 1) return null
   if (typeof message !== 'string' || message.length > 100) return null
   if (request && (request.amount !== amount || request.requesterId !== recipientId
-    || data.history.some(item => item.requestId === request.requestId && item.ownerId === senderId))) return null
+    || !request.requestId || paymentFor(data, request.requestId, senderId))) return null
   if (request?.requestId?.startsWith('group:')) {
     const saved = groupPayment(data, senderId, request.requestId)
     if (!saved || saved.requesterId !== recipientId || saved.amount !== amount) return null
@@ -60,7 +69,9 @@ export function transfer(data, senderId, recipientId, amount, request = null, me
 // 変化がなければ同じ data をそのまま返す
 export function recordRequest(data, request, userId) {
   // グループの宛先は作成時に確定済み。リンクを開いても変更しない。
-  if (!request || request.requestId?.startsWith('group:')) return data
+  if (!request?.requestId || request.requestId.startsWith('group:')) return data
+  // 支払い後にリンクを開いた人には未払いのお知らせを追加しない。
+  if (paymentFor(data, request.requestId, userId)) return data
   const requests = data.requests ?? []
   const saved = requests.find(item => item.requestId === request.requestId)
   const isRequester = userId === request.requesterId
@@ -96,13 +107,15 @@ export function requestStatusFor(data, userId) {
       return {
         ...item,
         payments,
-        unpaidIds: item.receivedBy.filter(id => !paidIds.includes(id)),
+        unpaidIds: !item.group && payments.length > 0
+          ? []
+          : item.receivedBy.filter(id => !paidIds.includes(id)),
       }
     })
 }
 
 // 自分に届いた請求（宛先が自分、またはリンクを開いた）を、新しい順に返す
-// それぞれに「自分が支払ったか（paid）」をつける
+// paid は「この請求が決済済みで、自分がもう支払う必要がないか」を示す。
 export function receivedRequestsFor(data, userId) {
   return (data.requests ?? [])
     .filter(item => item.requesterId !== userId)
@@ -110,6 +123,6 @@ export function receivedRequestsFor(data, userId) {
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     .map(item => ({
       ...item,
-      paid: data.history.some(h => h.requestId === item.requestId && h.ownerId === userId),
+      paid: Boolean(paymentFor(data, item.requestId, userId)),
     }))
 }

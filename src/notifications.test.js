@@ -16,7 +16,8 @@ test('一覧からの削除は対象の口座と請求だけに反映し、元�
   assert.deepEqual(ids('b'), ['group:1', 'other'])
   assert.equal(dismissRequest('b', 'group:1', storage), true)
   assert.deepEqual(ids('b'), ['other'])
-  assert.deepEqual(ids('c'), ['group:1', 'other', 'paid'])
+  // 別の人が支払い済みの通常リンクは、削除操作に関係なく表示しない。
+  assert.deepEqual(ids('c'), ['group:1', 'other'])
   assert.equal(JSON.stringify(data), before)
 })
 

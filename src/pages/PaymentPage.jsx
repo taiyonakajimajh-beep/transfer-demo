@@ -8,12 +8,30 @@ const yen = amount => amount.toLocaleString('ja-JP') + '円'
 export default function PaymentPage({ request, payer, requester, paid, onPay, onHome }) {
   const [failed, setFailed] = useState(false)
   const [reviewing, setReviewing] = useState(false)
+  const [processing, setProcessing] = useState(false)
   // App.jsx の key={hash} により、リンクが変わるとこの画面も作り直される。
   const [linkHash] = useState(() => window.location.hash)
   const bill = paid || request
   const self = requester?.id === payer.id
   const short = bill && payer.zandaka < bill.amount
   const canPay = bill && !paid && !self
+
+  // 別の人の氏名・金額・メッセージや、本人向けの完了表示は出さない。
+  if (paid && paid.ownerId !== payer.id) {
+    return (
+      <main className="home payment">
+        <header className="heading"><h1>支払い済みの請求</h1></header>
+        <p className="notice" role="status">
+          この請求はすでに支払い済みです。このリンクからは支払えません。
+        </p>
+        <button type="button" onClick={onHome}>ホームに戻る</button>
+      </main>
+    )
+  }
+
+  if (processing && !paid) {
+    return <main className="home payment" role="status">支払い状況を確認しています…</main>
+  }
 
   // 5秒の猶予が終わったときだけ、請求情報を付けて支払う。
   if (reviewing && canPay && !short) {
@@ -26,10 +44,15 @@ export default function PaymentPage({ request, payer, requester, paid, onPay, on
         requestHash={linkHash}
         payerName={payer.name}
         onEdit={() => setReviewing(false)}
-        onConfirm={() => {
+        onConfirm={async () => {
           setReviewing(false)
           if (window.location.hash !== linkHash) return
-          setFailed(!onPay(requester.id, bill.amount, bill))
+          setProcessing(true)
+          try {
+            setFailed(!(await onPay(requester.id, bill.amount, bill)))
+          } finally {
+            setProcessing(false)
+          }
         }}
       />
     )

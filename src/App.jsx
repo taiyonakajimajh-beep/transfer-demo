@@ -16,7 +16,7 @@ import { createGroup, groupPayment } from './groupRequest.js'
 import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidRequests, dismissRequest } from './notifications.js'
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
-import { historyFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
+import { historyFor, parseRequest, paymentFor, recordRequest, requestStatusFor, transfer } from './payment.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -30,6 +30,13 @@ function readAccounts() {
   } catch {
     return null
   }
+}
+
+// 同じブラウザの複数タブで請求を開いたり確定したりする処理を順番に行う。
+// ロックを取得してから最新データを読み直す。保存形式は従来と共通。
+async function withRequestLock(action) {
+  if (!navigator.locks) return action()
+  return navigator.locks.request(storageKey, action)
 }
 
 export default function App() {
@@ -48,29 +55,38 @@ export default function App() {
     ? groupPayment(accounts, activeId, groupId)
     : parseRequest(hash, accounts.userTable))
 
-    // 保存データを localStorage と画面の両方に反映する
+  // 保存データを localStorage と画面の両方に反映する
   function save(next) {
     localStorage.setItem(storageKey, JSON.stringify(next))
     setAccounts(next)
   }
 
-  useEffect(() => {                                                     
-    if (!request || !activeId) return                                   
-    const data = readAccounts()                                         
-    if (!data || !data.userTable.some(user => user.id === activeId)) return 
-    const next = recordRequest(data, request, activeId)                 
-    if (next !== data) save(next)                                       
-    // eslint-disable-next-line react-hooks/exhaustive-deps             
-  }, [request?.requestId, activeId]) 
+  useEffect(() => {
+    if (!request || !activeId || groupId !== null) return
+    let active = true
+    withRequestLock(() => {
+      if (!active || window.location.hash !== hash) return
+      const data = readAccounts()
+      if (!data?.userTable.some(user => user.id === activeId)) return
+      const next = recordRequest(data, request, activeId)
+      if (next !== data) save(next)
+      else setAccounts(data)
+    }).catch(() => {
+      if (active) setAccounts(null)
+    })
+    return () => { active = false }
+  }, [hash, request?.requestId, activeId, groupId])
 
   useEffect(() => {
     const navigate = () => setHash(window.location.hash)
     const refresh = () => setAccounts(readAccounts())
     window.addEventListener('hashchange', navigate)
     window.addEventListener('storage', refresh)
+    window.addEventListener('pageshow', refresh)
     return () => {
       window.removeEventListener('hashchange', navigate)
       window.removeEventListener('storage', refresh)
+      window.removeEventListener('pageshow', refresh)
     }
   }, [])
 
@@ -118,7 +134,22 @@ export default function App() {
       return false
     }
   }
-    // 請求リンクを作成したら、その請求を記録する
+
+  async function handlePayment(partnerId, amount, bill) {
+    try {
+      return await withRequestLock(() => {
+        if (document.hidden || window.location.hash !== hash) return false
+        // 5秒間の確認中に別の人が支払っていた場合も、transfer で拒否する。
+        const success = handleTransfer(partnerId, amount, bill)
+        if (!success) setAccounts(readAccounts())
+        return success
+      })
+    } catch {
+      return false
+    }
+  }
+
+  // 請求リンクを作成したら、その請求を記録する
   function handleCreateRequest(link) {
     const created = parseRequest(new URL(link).hash, userTable)
     const data = readAccounts()
@@ -172,8 +203,8 @@ export default function App() {
         request={request}
         payer={currentUser}
         requester={userTable.find(user => user.id === request?.requesterId)}
-        paid={request && accounts.history.find(item => item.requestId === request.requestId && item.ownerId === currentUser.id)}
-        onPay={handleTransfer}
+        paid={request && paymentFor(accounts, request.requestId, currentUser.id)}
+        onPay={handlePayment}
         onHome={() => {
           window.location.hash = ''
           setCurrentPage('home')
