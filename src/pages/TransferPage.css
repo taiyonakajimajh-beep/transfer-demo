@@ -146,3 +146,49 @@
   text-align: right;
   color: #ac0025;
 }
+
+/* 送金金額の見出しと、その右の上限額 */
+.transfer-amount-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.transfer-amount-heading span {
+  color: #695b60;
+  font-size: 0.8rem;
+}
+
+/* 今の残高と送金後の残高 */
+.transfer-balance {
+  margin: 10px 0 0;
+  color: #695b60;
+  font-size: 0.875rem;
+}
+
+.transfer-balance div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+
+.transfer-balance dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.transfer-balance .transfer-balance-after {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #f0e4e6;
+  color: #2d2024;
+  font-weight: 700;
+}
+
+/* ナイトモード */
+html[data-theme="dark"] .home :is(.transfer-amount-heading span, .transfer-balance) { color: var(--muted); }
+html[data-theme="dark"] .home .transfer-balance-after {
+  color: var(--ink);
+  border-color: var(--line);
+}
