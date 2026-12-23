@@ -2,8 +2,8 @@
   "userTable": [
     {
       "id": "1",
-      "name": "青山 そら",
-      "icon": "青",
+      "name": "小笹 大輔",
+      "icon": "小",
       "kozaBango": "0123456",
       "zandaka": 80000,
       "password": "1",
@@ -15,8 +15,8 @@
     },
     {
       "id": "2",
-      "name": "桜井 花",
-      "icon": "桜",
+      "name": "鈴木 朝陽",
+      "icon": "鈴",
       "kozaBango": "0234567",
       "zandaka": 30000,
       "password": "2",
@@ -28,8 +28,8 @@
     },
     {
       "id": "3",
-      "name": "高橋 陸",
-      "icon": "高",
+      "name": "鈴木 竜汰",
+      "icon": "鈴",
       "kozaBango": "1345678",
       "zandaka": 10000,
       "password": "3",
@@ -41,8 +41,8 @@
     },
     {
       "id": "4",
-      "name": "森 美月",
-      "icon": "森",
+      "name": "中島 大耀",
+      "icon": "中",
       "kozaBango": "2456789",
       "zandaka": 1000,
       "password": "4",
@@ -54,8 +54,8 @@
     },
     {
       "id": "5",
-      "name": "山田 太郎",
-      "icon": "山",
+      "name": "堀田 龍太郎",
+      "icon": "堀",
       "kozaBango": "1234567",
       "zandaka": 10000,
       "password": "5",
@@ -63,8 +63,8 @@
     },
     {
       "id": "6",
-      "name": "佐藤 美咲",
-      "icon": "佐",
+      "name": "高橋 直生",
+      "icon": "高",
       "kozaBango": "3456789",
       "zandaka": 10000,
       "password": "6",
