@@ -13,3 +13,15 @@ export function requestStatus(item) {
   if (unpaidCount > 0) return { key: 'unpaid', label: '未払い' }
   return { key: 'waiting', label: '支払い待ち' }
 }
+
+// 自分が出した請求を「一覧に出さない」ようにする（お知らせ画面の「一覧から削除」）
+// 支払いの記録や取引履歴とのつながりを残すため、請求の記録そのものは消さずに hidden を付ける。
+// 請求した本人の請求でなければ、何も変えずにそのまま返す
+export function hideRequest(data, requestId, userId) {
+  const target = (data.requests ?? []).find(item => item.requestId === requestId)
+  if (!target || target.requesterId !== userId) return data
+  return {
+    ...data,
+    requests: data.requests.map(item => (item === target ? { ...item, hidden: true } : item)),
+  }
+}

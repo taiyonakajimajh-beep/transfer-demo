@@ -168,3 +168,86 @@ html[data-theme="dark"] .home .status-card h3.status-heading.paid { color: #77e3
 html[data-theme="dark"] .home .status-card h3.status-heading.unpaid { color: var(--accent); }
 html[data-theme="dark"] .home .status-mark { border-color: var(--field); }
 html[data-theme="dark"] .home .status-people.paid .status-mark { background: #2f9e7d; }
+
+/* ===== 一覧から削除（支払い済みの請求だけ） ===== */
+.status-hide {
+  display: block;
+  margin: 14px 0 0 auto;
+  padding: 6px 12px;
+  border: 1px solid #dccdd1;
+  border-radius: 999px;
+  background: white;
+  color: #695b60;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.status-hide:hover { border-color: #d50930; color: #ac0025; background: #fff7f8; }
+
+/* 削除の確認 */
+.status-hide-confirm {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff7f8;
+  text-align: center;
+}
+
+.status-hide-confirm p {
+  color: #2d2024;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-hide-confirm div {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.status-hide-confirm button {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.status-hide-cancel { border: 1px solid #d50930; background: white; color: #ac0025; }
+.status-hide-ok { border: none; background: linear-gradient(115deg, #960022, #d50930); color: white; }
+.status-hide-cancel:hover { background: #fff7f8; }
+.status-hide-ok:hover { filter: brightness(1.1); }
+
+/* ===== もっと見る・閉じる ===== */
+.status-more {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: 1px dashed #d50930;
+  border-radius: 12px;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.status-more:hover { background: #fff7f8; }
+
+/* ナイトモード */
+html[data-theme="dark"] .home .status-hide {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+}
+html[data-theme="dark"] .home .status-hide:hover { border-color: var(--accent); color: var(--accent); background: var(--soft); }
+html[data-theme="dark"] .home .status-hide-confirm { background: var(--soft); }
+html[data-theme="dark"] .home .status-hide-confirm p { color: var(--ink); }
+html[data-theme="dark"] .home .status-hide-cancel { background: transparent; border-color: var(--accent); color: var(--accent); }
+html[data-theme="dark"] .home .status-more { border-color: var(--accent); color: var(--accent); }
+html[data-theme="dark"] .home .status-more:hover { background: var(--soft); }

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import './RequestStatusPage.css'
 import { UserIcon } from '../icons.jsx'
 import { requestStatus } from '../requestStatus.js'
@@ -13,9 +14,18 @@ const formatDate = date =>
     minute: '2-digit',
   })
 
+// 最初に表示する件数。これより多いときは「もっと見る」で開く
+const FIRST_COUNT = 3
+
 // 自分が出した請求の一覧（お知らせ画面の中で使う）
 // 請求ごとに、支払った人と、まだ払っていない人を表示する
-export default function RequestStatusList({ requests, users }) {
+// onHide(requestId) … 支払い済みの請求を一覧から削除する（渡されたときだけボタンを出す）
+export default function RequestStatusList({ requests, users, onHide }) {
+  // 「もっと見る」で全部を開いているか
+  const [expanded, setExpanded] = useState(false)
+  // 「一覧から削除」を押して、確認を出している請求の ID
+  const [confirmingId, setConfirmingId] = useState(null)
+
   // ユーザーIDから名前・アイコンを探す
   const findUser = id => users.find(user => user.id === id)
 
@@ -42,9 +52,14 @@ export default function RequestStatusList({ requests, users }) {
     return <p className="status-empty">まだ請求を送っていません。</p>
   }
 
+  // 閉じているときは新しい順に FIRST_COUNT 件だけ出す
+  const shown = expanded ? requests : requests.slice(0, FIRST_COUNT)
+  const hiddenCount = requests.length - FIRST_COUNT
+
   return (
+    <>
     <ul className="status-list">
-      {requests.map(item => {
+      {shown.map(item => {
         const paidIds = item.payments.map(payment => payment.ownerId)
         const total = item.payments.reduce((sum, payment) => sum + payment.amount, 0)
         // 支払いの状況（支払い済み・一部支払い済み・未払い・支払い待ち）で色分けする
@@ -90,9 +105,45 @@ export default function RequestStatusList({ requests, users }) {
                 <PersonList ids={item.unpaidIds} kind="unpaid" />
               </>
             )}
+
+            {/* ③ 支払い済みの請求だけ、一覧から削除できる（押すと確認を出す） */}
+            {onHide && status.key === 'paid' && (
+              confirmingId === item.requestId ? (
+                <div className="status-hide-confirm" role="group" aria-label="一覧から削除の確認">
+                  <p>この請求を一覧から削除しますか？</p>
+                  <div>
+                    <button type="button" className="status-hide-cancel" onClick={() => setConfirmingId(null)}>
+                      やめる
+                    </button>
+                    <button
+                      type="button"
+                      className="status-hide-ok"
+                      onClick={() => {
+                        setConfirmingId(null)
+                        onHide(item.requestId)
+                      }}
+                    >
+                      削除する
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" className="status-hide" onClick={() => setConfirmingId(item.requestId)}>
+                  一覧から削除
+                </button>
+              )
+            )}
           </li>
         )
       })}
     </ul>
+
+    {/* 件数が多いときの開く・閉じるボタン */}
+    {hiddenCount > 0 && (
+      <button type="button" className="status-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {expanded ? '閉じる ↑' : `もっと見る（あと${hiddenCount}件） ↓`}
+      </button>
+    )}
+    </>
   )
 }

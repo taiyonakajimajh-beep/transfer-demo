@@ -17,6 +17,7 @@ import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidR
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
 import { historyFor, parseRequest, paymentFor, recordRequest, requestStatusFor, transfer } from './payment.js'
+import { hideRequest } from './requestStatus.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -243,7 +244,13 @@ export default function App() {
           setInboxVersion(v => v + 1)
           return true
         }}
-        myRequests={requestStatusFor(accounts, currentUser.id)}
+        // 「一覧から削除」したもの（hidden）は出さない
+        myRequests={requestStatusFor(accounts, currentUser.id).filter(item => !item.hidden)}
+        onHideRequest={(requestId) => {
+          const data = readAccounts()
+          const next = data && hideRequest(data, requestId, currentUser.id)
+          if (next && next !== data) save(next)
+        }}
         users={userTable}
         notifications={notifications}
         seenIds={seenIds}
