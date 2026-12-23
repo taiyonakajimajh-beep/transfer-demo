@@ -140,14 +140,13 @@ html[data-theme="dark"] .home .settings-switch.on .settings-switch-knob { backgr
   font-weight: 400;
 }
 
-/* テーマのまとまり（ナイトモード・冬の演出）と、その下の項目を線で区切る */
-.settings-menu .settings-item:nth-of-type(2) {
-  margin-bottom: 4px;
-}
-.settings-menu .settings-item:nth-of-type(3) {
+/* テーマのまとまり（ナイトモード・冬の演出）と、その下の項目（パスワード変更）を線で区切る
+   （12月以外は冬の演出が出ないので、何番目かではなく settings-divider で決める） */
+.settings-menu .settings-divider {
+  margin-top: 4px;
   border-top: 1px solid #f0e4e6;
   border-radius: 0 0 10px 10px;
 }
 
 html[data-theme="dark"] .home :is(.settings-section, .settings-item-note) { color: var(--muted); }
-html[data-theme="dark"] .home .settings-menu .settings-item:nth-of-type(3) { border-top-color: var(--line); }
+html[data-theme="dark"] .home .settings-menu .settings-divider { border-top-color: var(--line); }

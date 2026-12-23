@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from './ThemeButton.jsx'
 import { setSeasonal, useSeasonal } from './seasonal.js'
+import { snowSeason } from './snowSeason.js'
 import './SettingsMenu.css'
 
 // 口座ホーム右上の設定ボタン（歯車）と、押すと開くメニュー
@@ -10,6 +11,8 @@ export default function SettingsMenu({ onLogout, onChangePassword }) {
   const [open, setOpen] = useState(false)
   const [dark, toggleTheme] = useTheme()
   const seasonal = useSeasonal()
+  // メニューを開いたときに12月か（日本時間）
+  const isDecember = open && snowSeason().active
   const wrapRef = useRef(null)
   const buttonRef = useRef(null)
 
@@ -73,7 +76,9 @@ export default function SettingsMenu({ onLogout, onChangePassword }) {
             </span>
           </button>
 
-          {/* 冬の演出：12月の雪とサンタを出すか（メニューは開いたまま） */}
+          {/* 冬の演出：12月の雪とサンタを出すか（メニューは開いたまま）。
+              12月以外は演出がないので、スイッチも出さない（雪と同じ日本時間で判定） */}
+          {isDecember && (
           <button
             type="button"
             className="settings-item"
@@ -84,18 +89,19 @@ export default function SettingsMenu({ onLogout, onChangePassword }) {
             <span className="settings-item-icon" aria-hidden="true">❄</span>
             <span className="settings-item-label">
               冬の演出
-              <small className="settings-item-note">雪・サンタ（12月のみ）</small>
+              <small className="settings-item-note">雪・サンタ（12月限定）</small>
             </span>
             <span className={'settings-switch' + (seasonal ? ' on' : '')} aria-hidden="true">
               <span className="settings-switch-knob" />
             </span>
           </button>
+          )}
 
           {/* パスワード変更：メニューを閉じて、パスワード変更画面へ */}
           {onChangePassword && (
             <button
               type="button"
-              className="settings-item"
+              className="settings-item settings-divider"
               role="menuitem"
               onClick={() => {
                 setOpen(false)
