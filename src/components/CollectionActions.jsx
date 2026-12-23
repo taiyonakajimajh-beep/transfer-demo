@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import './CollectionActions.css'
+import { shareOf, shareSum } from '../lib/splitSlot.js'
 import { formatDate, yen } from '../lib/format.js'
 
 export default function CollectionActions({ item, users, onCollection }) {
@@ -50,11 +51,11 @@ export default function CollectionActions({ item, users, onCollection }) {
         aria-label={closing ? '割り勘の終了' : '再請求の確認'}
         onCancel={event => { if (busy) event.preventDefault() }}>
         <h3>{closing ? '割り勘を終了しますか？' : '再請求する人を選択'}</h3>
-        <p>{item.message || (split ? '割り勘' : '一括請求')}　1人 {yen(item.amount)}</p>
+        <p>{item.message || (split ? '割り勘' : '一括請求')}{!item.group.amounts && '　1人 ' + yen(item.amount)}</p>
         {closing ? (
           <>
-            <p><strong>未回収 {ids.length}人分　{yen(item.amount * ids.length)}</strong></p>
-            <p>{ids.map(name).join('、')}</p>
+            <p><strong>未回収 {ids.length}人分　{yen(shareSum(item, ids))}</strong></p>
+            <p>{ids.map(id => item.group.amounts ? name(id) + ' ' + yen(shareOf(item, id)) : name(id)).join('、')}</p>
             <p>未回収のまま全体を終了します。残高や取引履歴は変わりません。終了後は支払いも再請求もできません。</p>
           </>
         ) : (
@@ -70,7 +71,7 @@ export default function CollectionActions({ item, users, onCollection }) {
                 <label key={id}>
                   <input type="checkbox" checked={ids.includes(id)} disabled={busy}
                     onChange={e => setIds(e.target.checked ? [...ids, id] : ids.filter(other => other !== id))} />
-                  <span>{name(id)}
+                  <span>{name(id)}{item.group.amounts && '　' + yen(shareOf(item, id))}
                     {item.reminders?.[id] && <small>前回の再請求　{formatDate(item.reminders[id])}</small>}
                   </span>
                 </label>

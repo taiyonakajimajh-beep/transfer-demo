@@ -1,3 +1,4 @@
+import { shareOf } from './splitSlot.js'
 import { groupPayment, batchCancelled, manuallyClosed } from './groupRequest.js'
 import { MESSAGE_LIMIT, REQUEST_LIMIT, TRANSFER_LIMIT } from './limits.js'
 import { newRequestToken } from './createRequestLink.js'
@@ -161,6 +162,7 @@ export function receivedRequestsFor(data, userId) {
     .filter(item => !item.cancelled)
     .map(item => ({
       ...item,
+      amount: shareOf(item, userId),
       remindedAt: item.reminders?.[userId],
       paid: Boolean(paymentFor(data, item.requestId, userId)),
     }))

@@ -1,3 +1,4 @@
+import { shareSum } from './splitSlot.js'
 import { historyFor, receivedRequestsFor, requestStatusFor } from './payment.js'
 import { requestCompletion } from './requestStatus.js'
 import { yen } from './format.js'
@@ -76,7 +77,7 @@ export function notificationsFor(data, userId, myRequests = requestStatusFor(dat
     }
     const total = item.payments.reduce((sum, payment) => sum + payment.amount, 0)
     if (completion === 'split-ended') {
-      const remaining = item.amount * item.completedIds.length
+      const remaining = shareSum(item, item.completedIds)
       list.push({
         id: 'split-ended:' + item.requestId,
         date: item.endedAt,
