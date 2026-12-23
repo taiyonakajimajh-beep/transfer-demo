@@ -254,3 +254,9 @@ html[data-theme="dark"] .home .status-hide-confirm p { color: var(--ink); }
 html[data-theme="dark"] .home .status-hide-cancel { background: transparent; border-color: var(--accent); color: var(--accent); }
 html[data-theme="dark"] .home .status-more { border-color: var(--accent); color: var(--accent); }
 html[data-theme="dark"] .home .status-more:hover { background: var(--soft); }
+
+/* 自分が出した請求のメッセージも、改行をそのまま表示する */
+.status-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
