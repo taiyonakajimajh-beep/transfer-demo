@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useTheme } from './ThemeButton.jsx'
+import { useTheme } from './theme.js'
 import { setSeasonal, useSeasonal } from './seasonal.js'
 import { snowSeason } from './snowSeason.js'
 import './SettingsMenu.css'

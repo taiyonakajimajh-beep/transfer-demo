@@ -29,7 +29,7 @@ function AccountNumberInput({ value, onChange }) {
 
   return (
     <DigitInput
-      id="login-koza"
+      id="login-account"
       className="login-input"
       type="text"
       autoComplete="username"
@@ -69,7 +69,7 @@ function saveFailures(failures) {
 }
 
 export default function LoginPage({ users, onLogin }) {
-  const [kozaBango, setKozaBango] = useState('')
+  const [accountNumber, setAccountNumber] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   // パスワードを表示するかどうか（目のマークで切り替え）
@@ -85,14 +85,14 @@ export default function LoginPage({ users, onLogin }) {
   }, [])
 
   // 入力中の口座のロック状態と、いまの失敗回数
-  const entry = failures[kozaBango]
+  const entry = failures[accountNumber]
   const lockedUntil = entry?.lockedUntil ?? 0
   const isLocked = lockedUntil > now
   // ロックの時間が過ぎていれば、失敗回数は0から数え直す
   const failCount = entry && !(lockedUntil && lockedUntil <= now) ? entry.count : 0
   const remainingMinutes = Math.ceil((lockedUntil - now) / 60000)
 
-  const isFilled = kozaBango !== '' && password !== ''
+  const isFilled = accountNumber !== '' && password !== ''
 
   const updateFailures = (next) => {
     setFailures(next)
@@ -103,10 +103,10 @@ export default function LoginPage({ users, onLogin }) {
     event.preventDefault()
     if (isLocked) return
 
-    const account = users.find(person => person.kozaBango === kozaBango)
+    const account = users.find(person => person.kozaBango === accountNumber)
     if (account && account.password === password) {
       // 成功したら、その口座の失敗回数をリセットする
-      const { [kozaBango]: _, ...rest } = failures
+      const { [accountNumber]: _, ...rest } = failures
       updateFailures(rest)
       onLogin(account.id)
       return
@@ -121,7 +121,7 @@ export default function LoginPage({ users, onLogin }) {
     const count = failCount + 1
     updateFailures({
       ...failures,
-      [kozaBango]: count >= LOCK_LIMIT
+      [accountNumber]: count >= LOCK_LIMIT
         ? { count, lockedUntil: Date.now() + LOCK_MS }
         : { count },
     })
@@ -140,11 +140,11 @@ export default function LoginPage({ users, onLogin }) {
 
       <form onSubmit={handleSubmit}>
         <section className="login-section">
-          <h2><label htmlFor="login-koza">口座番号</label></h2>
+          <h2><label htmlFor="login-account">口座番号</label></h2>
           <AccountNumberInput
-            value={kozaBango}
+            value={accountNumber}
             onChange={digits => {
-              setKozaBango(digits)
+              setAccountNumber(digits)
               setError('')
             }}
           />
