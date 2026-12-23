@@ -50,7 +50,7 @@
 }
 
 /* 独自の表示切り替えボタンと重なる Edge 標準のボタンを隠す */
-.login-password input[type="password"]::-ms-reveal {
+input.login-input[type="password"]::-ms-reveal {
   display: none;
 }
 
