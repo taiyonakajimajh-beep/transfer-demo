@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useSeasonal } from '../lib/seasonal.js'
+import { snowSeason } from '../lib/snowSeason.js'
 import { UserIcon } from './icons.jsx'
 import { yen } from '../lib/format.js'
 import './SantaConfirm.css'
@@ -71,8 +72,8 @@ export default function SantaConfirm({
     if (isPayment && !requestHash.startsWith('#request?')) return
     if (window.location.hash !== expectedHash) return
     const job = { start: performance.now(), frame: 0, hash: window.location.hash }
-    // ボタンを押したときの端末の月で判定。getMonth() は1月が0、12月が11。
-    setIsDecember(new Date().getMonth() === 11)
+    // ボタンを押したときに12月か。雪と同じく日本時間で判定する（端末の時間帯の設定に左右されない）
+    setIsDecember(snowSeason().active)
     pending.current = job
     setElapsed(0)
     setPhase('waiting')
