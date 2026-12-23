@@ -108,11 +108,12 @@ function WreathMark({ label }) {
   )
 }
 
-// リースのうしろを、トナカイが引くサンタのそりが飛ぶ。端まで来たら向きを変えて折り返す（飾りなので読み上げない）
+// リースのうしろを、トナカイが引くサンタのそりが飛ぶ。DVD の画面のように斜めに飛び、四方の端で跳ね返る（左右の端では向きも変える）（飾りなので読み上げない）
 function SantaSky() {
   return (
     <svg className="santa-sky" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       {/* そりとトナカイ（左から右へ） */}
+      <g className="santa-sleigh-y">
       <g className="santa-sleigh">
         <g className="santa-sleigh-bob">
           {/* 手綱 */}
@@ -130,6 +131,7 @@ function SantaSky() {
           <Reindeer x={46} />
           <Reindeer x={68} />
         </g>
+      </g>
       </g>
     </svg>
   )
