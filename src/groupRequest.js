@@ -1,5 +1,6 @@
+import { REQUEST_LIMIT, MESSAGE_LIMIT } from './limits.js'
+
 // アプリ内で共有する請求。残高の移動は受け手が「支払う」を確定した時だけ。
-export const LIMIT = 50000
 
 // 割り勘（split）は合計金額を人数で割る。includeSelf が true なら自分も人数に入れる（自分も負担する）。
 // false なら相手の人数だけで割る（割り切れない端数だけ自分の負担）
@@ -14,7 +15,7 @@ export function calculateGroup(mode, input, count, includeSelf = true) {
   const people = count + (includeSelf ? 1 : 0)
   const amount = split ? Math.floor(value / people) : value
   if (!amount) return { error: '1人あたり1円以上になるようにしてください。' }
-  if (amount > LIMIT) return { error: '1人あたりの請求上限は50,000円です。' }
+  if (amount > REQUEST_LIMIT) return { error: `1人あたりの請求上限は${REQUEST_LIMIT.toLocaleString('ja-JP')}円です。` }
   const target = amount * count
   const total = split ? value : target
   if (!Number.isSafeInteger(target)) return { error: '金額を確認してください。' }
@@ -27,7 +28,7 @@ export function createGroup(data, requesterId, { mode, input, ids, message, incl
       ids.includes(requesterId) || ![requesterId, ...ids].every(id => data.userTable.some(u => u.id === id))) {
     throw new Error('請求相手を選び直してください。')
   }
-  if (typeof message !== 'string' || message.length > 100) throw new Error('メッセージは100文字までです。')
+  if (typeof message !== 'string' || message.length > MESSAGE_LIMIT) throw new Error(`メッセージは${MESSAGE_LIMIT}文字までです。`)
   const result = calculateGroup(mode, input, ids.length, includeSelf)
   if (result.error) throw new Error(result.error)
   const requests = data.requests ?? []

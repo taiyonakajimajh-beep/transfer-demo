@@ -1,4 +1,5 @@
 import { groupPayment, batchCancelled, manuallyClosed } from './groupRequest.js'
+import { MESSAGE_LIMIT } from './limits.js'
 
 export function parseRequest(hash, users) {
   if (!hash.startsWith('#request?')) return null
@@ -10,7 +11,7 @@ export function parseRequest(hash, users) {
   if (['amount', 'requesterId', 'createdAt', 'message'].some(k => params.getAll(k).length > 1)
     || !/^[0-9]+$/.test(params.get('amount')) || !Number.isSafeInteger(amount) || amount < 1
     || !users.some(user => user.id === requesterId) || !Number.isFinite(Date.parse(createdAt))
-    || message.length > 100) return null
+    || message.length > MESSAGE_LIMIT) return null
 
   return { amount, requesterId, createdAt, message, requestId: requesterId + ':' + Date.parse(createdAt) }
 }
@@ -38,7 +39,7 @@ export function transfer(data, senderId, recipientId, amount, request = null, me
   const from = data.userTable.find(user => user.id === senderId)
   const to = data.userTable.find(user => user.id === recipientId)
   if (!from || !to || from === to || !Number.isSafeInteger(amount) || amount < 1) return null
-  if (typeof message !== 'string' || message.length > 100) return null
+  if (typeof message !== 'string' || message.length > MESSAGE_LIMIT) return null
   if (request && (request.amount !== amount || request.requesterId !== recipientId
     || !request.requestId || paymentFor(data, request.requestId, senderId))) return null
   // 請求した人が取り消した請求には支払えない

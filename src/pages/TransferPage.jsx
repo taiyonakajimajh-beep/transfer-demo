@@ -3,11 +3,7 @@ import { useState } from 'react'
 import './TransferPage.css'
 import { UserIcon } from '../icons.jsx'
 import SantaConfirm from './SantaConfirm.jsx'
-
-// 1回あたりの送金上限額（円）
-const SOKIN_JOGEN = 50000
-// メッセージの文字数上限
-const MESSAGE_LIMIT = 100
+import { TRANSFER_LIMIT, MESSAGE_LIMIT } from '../limits.js'
 
 export default function TransferPage({ recipient, balance, onTransfer, onBack, onGoHome }) {
   const [kingaku, setKingaku] = useState('')
@@ -20,7 +16,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
   const messageCount = OPTIONAL_MESSAGE.length
 
   const amount = Number(kingaku)
-  const isOver = amount > SOKIN_JOGEN
+  const isOver = amount > TRANSFER_LIMIT
   const isShort = amount > balance
   const isValid = kingaku !== '' && amount >= 1 && !isOver && !isShort
 
@@ -103,7 +99,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
           <section className="transfer-section" aria-labelledby="transfer-limit">
             <h2 id="transfer-limit">送金上限額</h2>
             <p className="transfer-limit">
-              {SOKIN_JOGEN.toLocaleString('ja-JP')}<span>円</span>
+              {TRANSFER_LIMIT.toLocaleString('ja-JP')}<span>円</span>
             </p>
           </section>
 
@@ -121,7 +117,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
               <span>円</span>
             </div>
             <p id="transfer-error" className="transfer-error" aria-live="polite">
-              {isOver && `送金上限額（${SOKIN_JOGEN.toLocaleString('ja-JP')}円）を超えています。`}
+              {isOver && `送金上限額（${TRANSFER_LIMIT.toLocaleString('ja-JP')}円）を超えています。`}
               {!isOver && isShort && '残高が不足しています。'}
               {failed && '送金できませんでした。'}
             </p>

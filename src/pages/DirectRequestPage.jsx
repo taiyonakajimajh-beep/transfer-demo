@@ -5,9 +5,7 @@ import { UserIcon } from '../icons.jsx'
 import './RequestPage.css'
 import './DirectRequestPage.css'
 import { findRecipient } from '../recipients.js'
-
-// 1回あたりの請求上限額（円）。請求リンクの作成画面と同じ
-const SEIKYU_JOGEN = 50000
+import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
 
 // 相手を指定して請求を送る画面
 // candidates … 選べる相手（登録している送金先）
@@ -69,7 +67,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
   const partner = people.find(person => person.id === partnerId)
 
   const amount = Number(kingaku)
-  const isOver = amount > SEIKYU_JOGEN
+  const isOver = amount > REQUEST_LIMIT
   const isValid = partner && kingaku !== '' && amount >= 1 && !isOver
 
   const handleSubmit = (event) => {
@@ -228,7 +226,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
             <span>円</span>
           </div>
           <p className="request-error" aria-live="polite">
-            {isOver && `請求上限額（${SEIKYU_JOGEN.toLocaleString('ja-JP')}円）を超えています。`}
+            {isOver && `請求上限額（${REQUEST_LIMIT.toLocaleString('ja-JP')}円）を超えています。`}
           </p>
         </section>
 
@@ -244,7 +242,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
               setError('')
             }}
             rows={3}
-            maxLength={100}
+            maxLength={MESSAGE_LIMIT}
           />
         </section>
 

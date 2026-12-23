@@ -4,6 +4,7 @@ import DigitInput from '../DigitInput.jsx'
 import { normalizeDigits } from '../digits.js'
 import { findRecipient } from '../recipients.js'
 import { calculateGroup } from '../groupRequest.js'
+import { MESSAGE_LIMIT } from '../limits.js'
 import './GroupRequestPage.css'
 
 const yen = value => value.toLocaleString('ja-JP') + '円'
@@ -170,7 +171,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
       {input && count > 0 && result.error && <p role="alert">{result.error}</p>}
       {!count && <p className="group-hint">相手を1人以上選んでください。</p>}
       <h2><label htmlFor="group-message">メッセージ（任意）</label></h2>
-      <input id="group-message" maxLength={100} value={message} placeholder="例：忘年会の会費"
+      <input id="group-message" maxLength={MESSAGE_LIMIT} value={message} placeholder="例：忘年会の会費"
         onChange={e => setMessage(e.target.value)} />
       <button disabled={!valid} className="group-primary" onClick={() => go('review')}>
         請求内容を確認する
