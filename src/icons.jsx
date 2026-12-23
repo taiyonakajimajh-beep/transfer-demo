@@ -6,7 +6,7 @@ import icon5 from './assets/icons/icon-5.png'
 import icon6 from './assets/icons/icon-6.png'
 import alexPhoto from './assets/icons/alex-smith.jpg'
 
-// アイコン選択画面で選べる画像の一覧
+// 最初から用意されている画像の一覧（表示に使う）
 export const ICONS = [
   { id: 'icon-1', src: icon1 },
   { id: 'icon-2', src: icon2 },
@@ -16,11 +16,15 @@ export const ICONS = [
   { id: 'icon-6', src: icon6 },
 ]
 
+// アイコン選択画面で選べる、最初から用意されている画像（5枚。消すことはできない）
+// icon-6 は選択肢から外したが、すでに選んでいる人の表示が崩れないよう、ICONS には残している
+export const SELECTABLE_ICONS = ICONS.filter(icon => icon.id !== 'icon-6')
+
 // 自分で追加した写真は user.iconPhotos に [{ id, src }] の形で保存する（新しい順）
 //   id  … 'photo-' で始まる文字列。選んでいるときは iconImage にこの id が入る
 //   src … 写真そのもの（data URL の JPEG）
 // 追加できる写真の枚数の上限
-export const MAX_PHOTOS = 6
+export const MAX_PHOTOS = 3
 
 // 新しく追加する写真の id を作る
 export function newPhotoId() {

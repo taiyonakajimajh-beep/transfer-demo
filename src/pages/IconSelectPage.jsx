@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ICONS, MAX_PHOTOS, UserIcon, hasProfilePhoto, newPhotoId } from '../icons.jsx'
+import { MAX_PHOTOS, SELECTABLE_ICONS, UserIcon, hasProfilePhoto, newPhotoId } from '../icons.jsx'
 import { toSquarePhoto } from '../photo.js'
 import './IconSelectPage.css'
 
@@ -18,11 +18,13 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
   const isChanged = selectedId !== currentId || photosChanged
   const isFull = photos.length >= MAX_PHOTOS
 
-  const choices = [
+  // 最初からあるアイコン（文字のアイコン＋用意された画像5枚）。消せない
+  const fixedChoices = [
     { id: null, label: hasProfilePhoto(user) ? '顔写真' : '文字のアイコン' },
-    ...photos.map((item, index) => ({ id: item.id, label: `追加した写真${index + 1}`, isPhoto: true })),
-    ...ICONS,
+    ...SELECTABLE_ICONS,
   ]
+  // 自分で追加した写真（「＋」の右に並べる）。× で消せる
+  const photoChoices = photos.map((item, index) => ({ id: item.id, label: `追加した写真${index + 1}`, isPhoto: true }))
   // 一覧やプレビューで使う、写真の一覧を入れたユーザー
   const preview = (iconImage) => ({ ...user, iconImage, iconPhotos: photos })
 
@@ -52,6 +54,37 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
     if (selectedId === id) setSelectedId(currentId === id ? null : currentId)
   }
 
+  // アイコン1つ分のマス。追加した写真だけ、右上に × の削除ボタンを付ける
+  const renderChoice = (choice, index) => {
+    const isSelected = choice.id === selectedId
+    return (
+      <li key={choice.id ?? 'text'} className={choice.isPhoto ? 'icon-select-photo' : undefined}>
+        <button
+          type="button"
+          className={'icon-select-item' + (isSelected ? ' selected' : '')}
+          onClick={() => setSelectedId(choice.id)}
+          aria-pressed={isSelected}
+          aria-label={choice.label ?? `アイコン${index}`}
+        >
+          <span className="avatar" aria-hidden="true">
+            <UserIcon user={preview(choice.id)} />
+          </span>
+        </button>
+        {choice.isPhoto && (
+          <button
+            type="button"
+            className="icon-select-remove"
+            onClick={() => removePhoto(choice.id)}
+            aria-label={`${choice.label}を削除`}
+            title="この写真を削除"
+          >
+            ×
+          </button>
+        )}
+      </li>
+    )
+  }
+
   return (
     <main className="home icon-select">
       <header className="heading">
@@ -73,38 +106,10 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
       </div>
 
       <ul className="icon-select-list">
-        {choices.map((choice, index) => {
-          const isSelected = choice.id === selectedId
-          return (
-            <li key={choice.id ?? 'text'} className={choice.isPhoto ? 'icon-select-photo' : undefined}>
-              <button
-                type="button"
-                className={'icon-select-item' + (isSelected ? ' selected' : '')}
-                onClick={() => setSelectedId(choice.id)}
-                aria-pressed={isSelected}
-                aria-label={choice.label ?? `アイコン${index}`}
-              >
-                <span className="avatar" aria-hidden="true">
-                  <UserIcon user={preview(choice.id)} />
-                </span>
-              </button>
-              {/* 追加した写真だけ、右上の × で消せる */}
-              {choice.isPhoto && (
-                <button
-                  type="button"
-                  className="icon-select-remove"
-                  onClick={() => removePhoto(choice.id)}
-                  aria-label={`${choice.label}を削除`}
-                  title="この写真を削除"
-                >
-                  ×
-                </button>
-              )}
-            </li>
-          )
-        })}
+        {/* 最初からあるアイコン（消せない） */}
+        {fixedChoices.map(renderChoice)}
 
-        {/* 写真を追加する（押すとファイルを選ぶ画面が開く）。上限に達したら押せない */}
+        {/* 写真を追加する（イラストの下の行の左端）。上限に達したら押せない */}
         <li>
           <button
             type="button"
@@ -125,6 +130,9 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
             onChange={handleFile}
           />
         </li>
+
+        {/* 自分で追加した写真（× で消せる） */}
+        {photoChoices.map(renderChoice)}
       </ul>
 
       <p className="icon-select-error" aria-live="polite">
