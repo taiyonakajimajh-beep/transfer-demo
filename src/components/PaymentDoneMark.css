@@ -175,7 +175,7 @@ html[data-theme="dark"] .home .wreath-check { stroke: #ff6b81; }
 
 html[data-theme="dark"] .home .wreath-bell-body { fill: #f0c445; }
 
-/* ===== リースのうしろの空（トナカイとサンタが飛ぶ） ===== */
+/* ===== リースのうしろを、トナカイとサンタが飛ぶ ===== */
 .wreath-scene {
   position: relative;
   width: 100%;
@@ -202,19 +202,6 @@ html[data-theme="dark"] .home .wreath-bell-body { fill: #f0c445; }
 
 @keyframes santa-sky-in { to { opacity: 1; } }
 
-.santa-sky-bg { fill: #e9f1fb; }
-.santa-sky-bg-cut { fill: #e9f1fb; }   /* 月を三日月に見せるための切り抜き（空と同じ色） */
-.santa-sky-moon { fill: #f6d77a; }
-
-.santa-sky-star {
-  fill: #e3b12c;
-  animation: santa-twinkle 2s ease-in-out infinite;
-}
-
-@keyframes santa-twinkle {
-  50% { opacity: 0.25; }
-}
-
 /* そり全体：左の外から右の外へ、少し上りながら飛ぶ（くり返し） */
 .santa-sleigh {
   transform-box: view-box;
@@ -236,11 +223,18 @@ html[data-theme="dark"] .home .wreath-bell-body { fill: #f0c445; }
   to { transform: translateY(-3px); }
 }
 
-.santa-silhouette { fill: #3b4a66; }
-.santa-runner,
-.santa-leg {
+/* トナカイは茶色、そりはこげ茶 */
+.santa-reindeer .santa-silhouette { fill: #9a6535; }
+.santa-reindeer .santa-leg {
   fill: none;
-  stroke: #3b4a66;
+  stroke: #9a6535;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.santa-sleigh-body { fill: #6b3d1f; }
+.santa-runner {
+  fill: none;
+  stroke: #6b3d1f;
   stroke-width: 1.4;
   stroke-linecap: round;
 }
@@ -253,15 +247,15 @@ html[data-theme="dark"] .home .wreath-bell-body { fill: #f0c445; }
 .santa-face { fill: #f3c9a8; }
 .santa-pom { fill: #ffffff; }
 
-/* ナイトモード：夜空の色にする */
-html[data-theme="dark"] .home :is(.santa-sky-bg, .santa-sky-bg-cut) { fill: #1c2640; }
-html[data-theme="dark"] .home .santa-silhouette { fill: #c9d3e6; }
-html[data-theme="dark"] .home :is(.santa-runner, .santa-leg) { stroke: #c9d3e6; }
+/* ナイトモード：暗い背景でも見えるように明るめの茶色 */
+html[data-theme="dark"] .home .santa-reindeer .santa-silhouette { fill: #c8935f; }
+html[data-theme="dark"] .home .santa-reindeer .santa-leg { stroke: #c8935f; }
+html[data-theme="dark"] .home .santa-sleigh-body { fill: #a8703f; }
+html[data-theme="dark"] .home .santa-runner { stroke: #a8703f; }
 
-/* 動きを減らす設定の人には、空にとまった形で出す */
+/* 動きを減らす設定の人には、とまった形で出す */
 @media (prefers-reduced-motion: reduce) {
   .santa-sky { animation: none; opacity: 1; }
-  .santa-sky-star,
   .santa-sleigh-bob { animation: none; }
   .santa-sleigh { animation: none; transform: translate(20px, 40px) scale(1.3); }
 }
