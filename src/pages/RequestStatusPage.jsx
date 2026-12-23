@@ -18,6 +18,9 @@ const formatDate = date =>
 // 最初に表示する件数。これより多いときは「もっと見る」で開く
 const FIRST_COUNT = 3
 
+// リンクで送る請求か（宛先 toId がなく、割り勘・一括請求でもないもの）
+const isLinkRequest = item => !item.toId && !item.group
+
 // 自分が出した請求の一覧（お知らせ画面の中で使う）
 // 請求ごとに、支払った人と、まだ払っていない人を表示する
 // onHide(requestId)   … 支払い済みの請求を一覧から削除する（渡されたときだけボタンを出す）
@@ -159,10 +162,16 @@ export default function RequestStatusList({ requests, users, onHide, onCancel })
                   )
                 ) : (
                   <>
-                    {copiedId === item.requestId && <span className="status-copied" role="status">コピーしました</span>}
-                    <button type="button" className="status-hide" onClick={() => copyLink(item)}>
-                      リンクをもう一度コピー
-                    </button>
+                    {/* リンクで送る請求（「請求リンクを作成する」で作ったもの）だけ、リンクをコピーし直せる。
+                        アプリの中で送った請求（相手を指定・割り勘・一括請求）はリンクを使わないので出さない */}
+                    {isLinkRequest(item) && (
+                      <>
+                        {copiedId === item.requestId && <span className="status-copied" role="status">コピーしました</span>}
+                        <button type="button" className="status-hide" onClick={() => copyLink(item)}>
+                          リンクをもう一度コピー
+                        </button>
+                      </>
+                    )}
                     {onCancel && (
                       <button type="button" className="status-hide" onClick={() => setConfirming({ id: item.requestId, kind: 'cancel' })}>
                         取り消す
