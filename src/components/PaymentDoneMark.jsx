@@ -42,7 +42,23 @@ const berries = [-60, -20, 20, 60, 150, 210].map((deg, i) => ({
   delay: 0.95 + i * 0.05,
 }))
 
-// 12月の見た目：輪が描かれ、葉と実が出て、リボンが付き、最後にチェックが書かれる
+// 金色のベル1つ分。リボンの結び目（60, 110）からひもで下げ、ひもの付け根を軸に揺らす
+// x … ベルの中心の横位置、delay … 揺れ始めを少しずらす秒数（2つが同じに揺れないように）
+function Bell({ x, delay }) {
+  const top = 119
+  return (
+    <g className="wreath-bell" style={{ transformOrigin: `${x}px ${top - 6}px`, animationDelay: `1.35s, ${1.9 + delay}s` }}>
+      <path className="wreath-bell-string" d={`M60 112 L${x} ${top - 6}`} />
+      <path
+        className="wreath-bell-body"
+        d={`M${x - 5} ${top + 6} Q${x - 5} ${top - 5} ${x} ${top - 6} Q${x + 5} ${top - 5} ${x + 5} ${top + 6} L${x + 6.5} ${top + 8} L${x - 6.5} ${top + 8} Z`}
+      />
+      <circle className="wreath-bell-clapper" cx={x} cy={top + 9.5} r="1.8" />
+    </g>
+  )
+}
+
+// 12月の見た目：輪が描かれ、葉と実が出て、リボンとベルが付き、最後にチェックが書かれてベルが揺れる
 function WreathMark({ label }) {
   return (
     <svg className="payment-done-mark wreath" viewBox="0 0 120 120" role="img" aria-label={label}>
@@ -80,6 +96,9 @@ function WreathMark({ label }) {
         <path d="M63 112 L70 126 L65 125 L60 115 Z" />
         <circle cx="60" cy="110" r="4" />
       </g>
+      {/* リボンの結び目からぶら下がる金色のベル（2つ） */}
+      <Bell x={51} delay={0} />
+      <Bell x={69} delay={0.12} />
       {/* 中央のチェック */}
       <path className="wreath-check" d="M40 61 L54 75 L81 43" pathLength="1" />
     </svg>

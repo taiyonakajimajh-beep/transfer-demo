@@ -134,3 +134,43 @@ html[data-theme="dark"] .home .wreath-ring { stroke: #3d8a4b; }
 html[data-theme="dark"] .home .wreath-leaf { fill: #5cbf6d; }
 html[data-theme="dark"] .home .wreath-leaf.dark { fill: #3a9a52; }
 html[data-theme="dark"] .home .wreath-check { stroke: #ff6b81; }
+
+/* ===== リースのベル（金色・2つ） ===== */
+/* リボンと同じころに出て、チェックを書き終わったら左右に揺れる（チリンと鳴るイメージ） */
+.wreath-bell {
+  opacity: 0;
+  transform-box: view-box;
+  animation:
+    wreath-bell-appear 0.3s ease-out forwards,
+    wreath-bell-swing 1.2s ease-in-out;
+}
+
+.wreath-bell-string {
+  fill: none;
+  stroke: #c8102e;
+  stroke-width: 1.5;
+}
+
+.wreath-bell-body { fill: #e3b12c; stroke: #b8860b; stroke-width: 0.8; }
+.wreath-bell-clapper { fill: #b8860b; }
+
+@keyframes wreath-bell-appear {
+  to { opacity: 1; }
+}
+
+@keyframes wreath-bell-swing {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(16deg); }
+  35% { transform: rotate(-13deg); }
+  55% { transform: rotate(8deg); }
+  75% { transform: rotate(-4deg); }
+}
+
+/* ベルの分だけ、リースの下に少し余白を足す */
+.payment-done-mark.wreath { margin-bottom: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wreath-bell { animation: none; opacity: 1; }
+}
+
+html[data-theme="dark"] .home .wreath-bell-body { fill: #f0c445; }
