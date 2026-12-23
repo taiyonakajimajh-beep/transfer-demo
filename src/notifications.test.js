@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { countUnread, notificationsFor, visibleUnpaidRequests, dismissRequest } from './notifications.js'
 import { createGroup, groupPayment } from './groupRequest.js'
-import { transfer } from './payment.js'
+import { recordRequest, requestStatusFor, transfer } from './payment.js'
+import { requestCompletion } from './requestStatus.js'
+import { sendRequest } from './directRequest.js'
 import { updateCollection } from './collection.js'
 
 const accounts = {
@@ -35,12 +37,55 @@ test('最後の入金で請求者だけに割り勘完了を1件通知し、既�
   assert.equal(countUnread(notificationsFor(paid, 'a'), [...seen, completion.id]), 0)
 })
 
-test('割り勘の手動終了と一括請求の全員入金では個別の入金通知だけを残す', () => {
+test('一部回収した割り勘は手動終了の時刻で未回収額を請求者だけに通知する', () => {
   const first = pay(createGroup(accounts, 'a', split), 'b')
-  const ended = updateCollection(first, 'a', first.requests[0].requestId, 'complete', ['c'])
-  assert.deepEqual(notificationsFor(ended, 'a'), notificationsFor(first, 'a'))
+  assert.equal(requestCompletion(requestStatusFor(first, 'a')[0]), null)
+  const id = first.requests[0].requestId
+  const now = Date.parse(first.history[0].date) + 1000
+  const ended = updateCollection(first, 'a', id, 'complete', ['c'], now)
+  assert.equal(requestCompletion(requestStatusFor(ended, 'a')[0]), 'split-ended')
+  const [notice, ...receipts] = notificationsFor(ended, 'a')
+  assert.equal(notice.date, new Date(now).toISOString())
+  assert.match(notice.title, /手動で終了/)
+  assert.match(notice.body, /会費.*回収済み 1,000円.*未回収 1人分 1,000円/)
+  assert.deepEqual(receipts, notificationsFor(first, 'a'))
+  assert.equal(countUnread(notificationsFor(ended, 'a'), [notice.id]), 1)
+  assert.deepEqual(notificationsFor(ended, 'c'), [])
+})
+
+test('誰も支払っていなくても割り勘の手動終了を通知する', () => {
+  const group = createGroup(accounts, 'a', split)
+  const ended = updateCollection(group, 'a', group.requests[0].requestId, 'complete', split.ids)
+  const notices = notificationsFor(ended, 'a')
+  assert.equal(notices.length, 1)
+  assert.match(notices[0].body, /回収済み 0円.*未回収 2人分 2,000円/)
+  assert.equal(ended.history.length, 0)
+})
+
+for (const kind of ['宛先指定', 'リンク']) {
+  test(kind + 'の個別請求は入金時に完了し、入金通知と重複せず既読を引き継ぐ', () => {
+    const draft = { requesterId: 'a', amount: 1500, message: '昼食' }
+    const sent = kind === '宛先指定'
+      ? sendRequest(accounts, { ...draft, toId: 'b' }, 'https://example.com/')
+      : recordRequest(accounts, { ...draft, requestId: 'a:100', createdAt: new Date(100).toISOString() }, 'b')
+    assert.equal(requestCompletion(requestStatusFor(sent, 'a')[0]), null)
+    assert.deepEqual(notificationsFor(sent, 'a'), [])
+    const paid = transfer(sent, 'b', 'a', 1500, sent.requests[0])
+    assert.equal(requestCompletion(requestStatusFor(paid, 'a')[0]), 'individual-paid')
+    const notices = notificationsFor(paid, 'a')
+    assert.equal(notices.length, 1)
+    assert.equal(notices[0].date, paid.history[0].date)
+    assert.match(notices[0].title, /個別請求の支払いが完了/)
+    assert.match(notices[0].body, /bさんから1,500円.*昼食/)
+    assert.equal(countUnread(notices, ['received:' + paid.history[0].id]), 0)
+    assert.deepEqual(notificationsFor(paid, 'b'), [])
+  })
+}
+
+test('一括請求は全員入金後も一覧に残し、個別の入金通知だけを出す', () => {
   const batch = createGroup(accounts, 'a', { ...split, mode: 'each' })
   const paid = pay(pay(batch, 'b'), 'c')
+  assert.equal(requestCompletion(requestStatusFor(paid, 'a')[0]), null)
   assert.equal(notificationsFor(paid, 'a').length, 2)
 })
 

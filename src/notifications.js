@@ -1,5 +1,5 @@
 import { historyFor, receivedRequestsFor, requestStatusFor } from './payment.js'
-import { isSplitCompleted } from './requestStatus.js'
+import { requestCompletion } from './requestStatus.js'
 // お知らせ（通知）の一覧と、既読の管理
 
 // ユーザーごとに「既読にしたお知らせの id」を保存するキー
@@ -63,11 +63,28 @@ export function dismissRequest(userId, requestId, storage) {
 //   body  … 2行目に出す説明（省略可）
 export function notificationsFor(data, userId, myRequests = requestStatusFor(data, userId)) {
   const list = []
+  const paidIndividuals = new Set()
 
-  // 最後の入金と同じ日時で、個別の入金通知より先に表示する。
   for (const item of myRequests) {
-    if (!isSplitCompleted(item)) continue
+    const completion = requestCompletion(item)
+    if (!completion) continue
+    // 個別請求は入金通知を完了通知として使い、既読IDを引き継ぐ。
+    if (completion === 'individual-paid') {
+      paidIndividuals.add(item.requestId)
+      continue
+    }
     const total = item.payments.reduce((sum, payment) => sum + payment.amount, 0)
+    if (completion === 'split-ended') {
+      const remaining = item.amount * item.completedIds.length
+      list.push({
+        id: 'split-ended:' + item.requestId,
+        date: item.endedAt,
+        title: '割り勘を手動で終了しました',
+        body: `${item.message || '割り勘'}　回収済み ${total.toLocaleString('ja-JP')}円 ／ 未回収 ${item.completedIds.length}人分 ${remaining.toLocaleString('ja-JP')}円`,
+      })
+      continue
+    }
+    // 全員分の完了通知は、同時刻の最後の入金通知より先に表示する。
     const lastPayment = item.payments.reduce((latest, payment) =>
       Date.parse(payment.date) > Date.parse(latest.date) ? payment : latest
     )
@@ -84,12 +101,13 @@ export function notificationsFor(data, userId, myRequests = requestStatusFor(dat
   for (const item of historyFor(data, userId)) {
     if (item.type !== 'received') continue
     const from = (data.userTable ?? []).find(user => user.id === item.partnerId)
+    const receipt = `${from?.name ?? '不明なユーザー'}さんから${item.amount.toLocaleString('ja-JP')}円を受け取りました`
+    const individual = paidIndividuals.has(item.requestId)
     list.push({
       id: 'received:' + item.id,
       date: item.date,
-      title: `${from?.name ?? '不明なユーザー'}さんから${item.amount.toLocaleString('ja-JP')}円を受け取りました`,
-      // 請求への支払いなら、どの請求かが分かるようにする
-      body: item.requestId ? `請求への支払い${item.message ? '：' + item.message : ''}` : '',
+      title: individual ? '個別請求の支払いが完了しました' : receipt,
+      body: item.requestId ? `${individual ? receipt : '請求への支払い'}${item.message ? '：' + item.message : ''}` : '',
     })
   }
   return list.sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
