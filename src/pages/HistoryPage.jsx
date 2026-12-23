@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import HistoryList, { sortByNewest } from '../HistoryList.jsx'
 import './HistoryPage.css'
 
@@ -16,6 +16,12 @@ const formatMonth = (date) =>
 export default function HistoryPage({ user, users, history, onGoToSend, onGoToRequest, onBack }) {
   // 選んでいる絞り込み（最初は「すべて」）
   const [filter, setFilter] = useState('all')
+
+  // 開いたときは、一番上から表示する（前の画面のスクロール位置を引き継がない）
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
+
   const sorted = sortByNewest(history)
     .filter(item => filter === 'all' || item.type === filter)
   const total = sorted.reduce((sum, item) => sum + item.amount, 0)
