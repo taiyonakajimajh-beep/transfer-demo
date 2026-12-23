@@ -20,7 +20,8 @@ function initialTheme() {
 // 画面を移動しても、ページ全体の配色を維持する
 root.dataset.theme = initialTheme()
 
-export default function ThemeButton() {
+// ナイトモードかどうかと、切り替える関数を返す（設定メニューなどからも使う）
+export function useTheme() {
   const [dark, setDark] = useState(root.dataset.theme === 'dark')
 
   function toggleTheme() {
@@ -33,6 +34,12 @@ export default function ThemeButton() {
       // このタブを開いている間だけ設定を維持する
     }
   }
+
+  return [dark, toggleTheme]
+}
+
+export default function ThemeButton() {
+  const [dark, toggleTheme] = useTheme()
 
   return (
     <button

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import './TopScreen.css'
 import { UserIcon } from '../icons.jsx'
 import HistoryList, { sortByNewest } from '../HistoryList.jsx'
-import ThemeButton from '../ThemeButton.jsx'
+import SettingsMenu from '../SettingsMenu.jsx'
 import LogoutConfirm from '../LogoutConfirm.jsx'
 
 // 口座ホームに出す取引履歴の件数
@@ -46,25 +46,9 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
             )}
           </button>
         </div>
-        {/* 右側：ナイトモードとログアウト */}
+        {/* 右側：設定ボタン（ナイトモードとログアウトをまとめたメニュー） */}
         <div className="heading-right">
-          <ThemeButton />
-          {/* ログアウトボタン（ドアから出る矢印のマーク） */}
-          <button
-            type="button"
-            className="logout-button"
-            onClick={() => setConfirmingLogout(true)}
-            aria-label="ログアウト"
-            title="ログアウト"
-          >
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
-              fill="none" stroke="currentColor" strokeWidth="2"
-              strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-          </button>
+          <SettingsMenu onLogout={() => setConfirmingLogout(true)} />
         </div>
       </header>
 
