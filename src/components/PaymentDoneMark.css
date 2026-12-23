@@ -174,3 +174,94 @@ html[data-theme="dark"] .home .wreath-check { stroke: #ff6b81; }
 }
 
 html[data-theme="dark"] .home .wreath-bell-body { fill: #f0c445; }
+
+/* ===== リースのうしろの空（トナカイとサンタが飛ぶ） ===== */
+.wreath-scene {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  height: 182px;
+  margin: 16px auto 4px;
+}
+
+.wreath-scene .payment-done-mark.wreath {
+  position: relative;
+  z-index: 1;
+  margin: 14px auto 0;
+}
+
+.santa-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  opacity: 0;
+  animation: santa-sky-in 0.5s ease-out forwards;
+}
+
+@keyframes santa-sky-in { to { opacity: 1; } }
+
+.santa-sky-bg { fill: #e9f1fb; }
+.santa-sky-bg-cut { fill: #e9f1fb; }   /* 月を三日月に見せるための切り抜き（空と同じ色） */
+.santa-sky-moon { fill: #f6d77a; }
+
+.santa-sky-star {
+  fill: #e3b12c;
+  animation: santa-twinkle 2s ease-in-out infinite;
+}
+
+@keyframes santa-twinkle {
+  50% { opacity: 0.25; }
+}
+
+/* そり全体：左の外から右の外へ、少し上りながら飛ぶ（くり返し） */
+.santa-sleigh {
+  transform-box: view-box;
+  animation: santa-fly 7s linear 0.6s infinite;
+  transform: translate(-110px, 125px) scale(1.3);
+}
+
+@keyframes santa-fly {
+  from { transform: translate(-110px, 125px) scale(1.3); }
+  to   { transform: translate(330px, 35px) scale(1.3); }
+}
+
+/* 上下にふわふわ揺れる */
+.santa-sleigh-bob {
+  animation: santa-bob 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes santa-bob {
+  to { transform: translateY(-3px); }
+}
+
+.santa-silhouette { fill: #3b4a66; }
+.santa-runner,
+.santa-leg {
+  fill: none;
+  stroke: #3b4a66;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.santa-rein {
+  fill: none;
+  stroke: #8a6d3b;
+  stroke-width: 0.8;
+}
+.santa-suit { fill: #d50930; }
+.santa-face { fill: #f3c9a8; }
+.santa-pom { fill: #ffffff; }
+
+/* ナイトモード：夜空の色にする */
+html[data-theme="dark"] .home :is(.santa-sky-bg, .santa-sky-bg-cut) { fill: #1c2640; }
+html[data-theme="dark"] .home .santa-silhouette { fill: #c9d3e6; }
+html[data-theme="dark"] .home :is(.santa-runner, .santa-leg) { stroke: #c9d3e6; }
+
+/* 動きを減らす設定の人には、空にとまった形で出す */
+@media (prefers-reduced-motion: reduce) {
+  .santa-sky { animation: none; opacity: 1; }
+  .santa-sky-star,
+  .santa-sleigh-bob { animation: none; }
+  .santa-sleigh { animation: none; transform: translate(20px, 40px) scale(1.3); }
+}
