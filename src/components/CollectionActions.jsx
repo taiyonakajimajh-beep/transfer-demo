@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import './CollectionActions.css'
+import { shareOf, shareSum } from '../lib/splitSlot.js'
 import { formatAmount, formatDate } from '../lib/format.js'
 import { useI18n } from '../i18n/useI18n.js'
 
 export default function CollectionActions({ item, users, onCollection }) {
-  const { t, tText } = useI18n()
+  const { t, tText, money } = useI18n()
   const dialog = useRef(null)
   const [action, setAction] = useState('')
   const [ids, setIds] = useState([])
@@ -53,11 +54,11 @@ export default function CollectionActions({ item, users, onCollection }) {
         aria-label={t(closing ? 'endSplitLabel' : 'remindLabel')}
         onCancel={event => { if (busy) event.preventDefault() }}>
         <h3>{t(closing ? 'endSplitQuestion' : 'chooseRemind')}</h3>
-        <p>{item.message || t(split ? 'splitBill' : 'groupRequest')}{'　'}{t('perPerson', { amount: formatAmount(item.amount) })}</p>
+        <p>{item.message || t(split ? 'splitBill' : 'groupRequest')}{!item.group.amounts && '　' + t('perPerson', { amount: formatAmount(item.amount) })}</p>
         {closing ? (
           <>
-            <p><strong>{t('uncollected', { count: ids.length, amount: formatAmount(item.amount * ids.length) })}</strong></p>
-            <p>{ids.map(name).join(t('listSeparator'))}</p>
+            <p><strong>{t('uncollected', { count: ids.length, amount: formatAmount(shareSum(item, ids)) })}</strong></p>
+            <p>{ids.map(id => item.group.amounts ? name(id) + ' ' + money(shareOf(item, id)) : name(id)).join(t('listSeparator'))}</p>
             <p>{t('endSplitNote')}</p>
           </>
         ) : (
@@ -73,7 +74,7 @@ export default function CollectionActions({ item, users, onCollection }) {
                 <label key={id}>
                   <input type="checkbox" checked={ids.includes(id)} disabled={busy}
                     onChange={e => setIds(e.target.checked ? [...ids, id] : ids.filter(other => other !== id))} />
-                  <span>{name(id)}
+                  <span>{name(id)}{item.group.amounts && '　' + money(shareOf(item, id))}
                     {item.reminders?.[id] && <small>{t('lastReminder', { date: formatDate(item.reminders[id]) })}</small>}
                   </span>
                 </label>

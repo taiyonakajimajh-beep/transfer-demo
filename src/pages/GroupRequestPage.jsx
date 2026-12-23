@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import SplitSlot from '../components/SplitSlot.jsx'
+import { slotPlan, slotShares } from '../lib/splitSlot.js'
 import { UserIcon } from '../components/icons.jsx'
 import DigitInput, { AmountInput } from '../components/DigitInput.jsx'
 import { normalizeDigits, parseAmount } from '../lib/digits.js'
@@ -22,6 +24,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
   const [error, setError] = useState('')
   // 割り勘で、自分も人数に含めて負担するか（外すと相手の人数だけで割る）
   const [includeSelf, setIncludeSelf] = useState(true)
+  const [winnerId, setWinnerId] = useState(null)
   const locked = useRef(false)
   const split = mode === 'split'
   const { digits: input, error: amountError } = parseAmount(values[mode])
@@ -33,7 +36,13 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
   const valid = !result.error && count === ids.length
   const all = count > 0 && count === people.length
 
+  const participants = includeSelf ? [{ ...owner, self: true }, ...selected] : selected
+  const plan = split && valid && slotPlan(result.total, participants.length)
+  const drawn = winnerId !== null && plan && participants.some(p => p.id === winnerId)
+    ? slotShares(result.total, owner.id, ids, includeSelf, winnerId) : null
+
   function go(next) {
+    if (next === 'edit') setWinnerId(null)
     setError('')
     setPhase(next)
     window.scrollTo(0, 0)
@@ -52,7 +61,8 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
   function submit() {
     if (!valid || locked.current || phase !== 'review') return
     locked.current = true
-    const failure = onSend({ mode, input, ids, message, includeSelf })
+    const failure = onSend({ mode, input, ids, message, includeSelf,
+      ...(drawn ? { winnerId } : {}) })
     if (failure) {
       locked.current = false
       setError(failure)
@@ -61,7 +71,24 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
     go('sent')
   }
 
-  const breakdown = valid && (
+  if (phase === 'slot') return (
+    <main className="home group-screen">
+      <SplitSlot total={result.total} people={participants}
+        onBack={() => go('edit')}
+        onNext={id => { setWinnerId(id); go('review') }} />
+    </main>
+  )
+
+  const breakdown = drawn ? (
+    <section className="group-summary" aria-live="polite">
+      <span>{t('slotSummary', { count: participants.length })}</span>
+      <strong>{money(drawn.total)}</strong>
+      <p>{t('slotBase')}<b>{t('slotBaseLine', { amount: formatAmount(plan.base), count: participants.length })}</b></p>
+      <p>{t('slotCoveredBy')}<b>{winnerId === owner.id ? t('slotYou') : selected.find(p => p.id === winnerId)?.name} {t('slotPlus', { amount: formatAmount(plan.remainder) })}</b></p>
+      <p>{t('myShare')}<b>{money(drawn.mine)}</b></p>
+      <p>{t('requestedTotal', { count })}<b>{money(drawn.target)}</b></p>
+    </section>
+  ) : valid && (
     <section className="group-summary" aria-live="polite">
       <span>{!split ? t('perPersonRequested')
         : includeSelf ? t('perPersonSelf', { count: count + 1 })
@@ -93,7 +120,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
       <ul className="group-check">
         {selected.map(u => <li key={u.id}>
           <span>{u.name}<small>{t('accountNumber')}{'　'}{u.kozaBango}</small></span>
-          {valid && <b>{money(result.amount)}</b>}
+          {valid && <b>{money(drawn ? drawn.amounts[u.id] : result.amount)}</b>}
         </li>)}
       </ul>
       {message.trim() && <p className="group-memo">{message.trim()}</p>}
@@ -170,13 +197,21 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
         {lookupError && <p role="alert">{lookupError}</p>}
       </details>
       {breakdown}
+      {plan && (
+        <div className="slot-option">
+          <button type="button" className="group-sub" onClick={() => go('slot')}>
+            {t('slotOpen')}
+          </button>
+          <small>{t('slotOpenNote', { base: formatAmount(plan.base), rest: formatAmount(plan.remainder) })}</small>
+        </div>
+      )}
       {input && count > 0 && result.error && <p role="alert">{tText(result.error)}</p>}
       {!count && <p className="group-hint">{t('choosePeople')}</p>}
       <h2><label htmlFor="group-message">{t('messageOptional')}</label></h2>
       <input id="group-message" maxLength={MESSAGE_LIMIT} value={message} placeholder={t('groupMessageExample')}
         onChange={e => setMessage(e.target.value)} />
       <button disabled={!valid} className="group-primary" onClick={() => go('review')}>
-        {t('reviewRequest')}
+        {t(plan ? 'reviewNormalSplit' : 'reviewRequest')}
       </button>
     </main>
   )

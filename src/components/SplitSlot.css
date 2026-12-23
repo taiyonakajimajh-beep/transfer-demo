@@ -1,0 +1,35 @@
+.split-slot { font-variant-numeric: tabular-nums; }
+.slot-nav, .slot-lights, .slot-members li, .slot-agree, .group-screen .slot-sound {
+  display:flex; align-items:center; gap:8px;
+}
+.slot-nav { justify-content:space-between; }
+.group-screen .slot-sound { border-radius:32px; background:var(--g-soft); padding:0 12px; font-size:.8rem; font-weight:bold; }
+.slot-guide, .slot-agree { color:var(--g-note); font-size:.9rem; line-height:1.7; }
+.slot-machine {
+  margin:18px 0; border-radius:22px; padding:14px 14px 13px; text-align:center;
+  color:white; background:linear-gradient(140deg,#8b0028,#ce123d 60%,#920025);
+  box-shadow:inset 0 -4px 0 #75001f,0 6px 18px #81072521;
+}
+.slot-lights { color:#ffedc5; font-weight:700; justify-content:center; margin:0 0 10px; }
+.slot-lights i { flex:1; background:radial-gradient(circle,#ffe2a5 2px,transparent 2.5px) center/13px 8px; height:8px; }
+.slot-drum { position:relative; background:#670625; padding:5px 21px; border-radius:14px; }
+.slot-window { position:relative; height:7.5rem; overflow:hidden; border-radius:8px; color:#6e0927;
+  background:linear-gradient(#f9e7df 30%,#ffda83 30%,#ffda83 32%,#fff9e6 32%,#fff9e6 68%,#ffda83 68%,#ffda83 70%,#f9e7df 70%); }
+.slot-drum::before,.slot-drum::after { position:absolute; top:50%; transform:translateY(-50%); color:#ffdf95; font-size:14px; }
+.slot-drum::before { content:'▶'; left:4px; }
+.slot-drum::after { content:'◀'; right:4px; }
+.slot-window::after { content:''; position:absolute; inset:0; background:linear-gradient(#5b182c88,#f6ede2cc 26%,transparent 31%,transparent 69%,#f6ede2cc 74%,#5b182c88); }
+.slot-window > div > div { height:3rem; display:flex; align-items:center; justify-content:center; font-size:1.24rem; font-weight:750; line-height:1.1; }
+.slot-window > div { margin-top:-.75rem; }
+.slot-roll { animation: slot-roll cubic-bezier(.33333,.66667,.66667,1) both; }
+@keyframes slot-roll { from { transform:translateY(0) } to { transform:translateY(calc(-100% + 9rem)) } }
+.slot-caption { font-size:.78rem; margin:9px 0 2px; }
+.slot-status { font-weight:bold; font-size:.93rem; }
+.slot-members { padding:0; margin:8px 0 15px; list-style:none; }
+.slot-members li { padding:10px 8px; border-bottom:1px solid var(--g-edge); font-size:.94rem; }
+.slot-members li span { flex:1; }
+.slot-members .slot-hit { color:var(--g-red); background:var(--g-soft); }
+.slot-hit em { font-size:.76rem; font-style:normal; }
+.slot-agree input { width:18px; height:18px; margin:0; accent-color:#ac0025; }
+.split-slot small { text-align:center; }
+@media (prefers-reduced-motion: reduce) { .slot-roll { animation:none } }
