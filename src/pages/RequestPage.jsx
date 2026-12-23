@@ -16,6 +16,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
   // ボタンの下に出すお知らせ（コピー完了・エラー）
   const [requestLink, setRequestLink] = useState('')
   const [notice, setNotice] = useState('')
+  const [showQR, setShowQR] = useState(false)
 
   // 請求リンクを作ってクリップボードにコピーする
   // リンクコピーとQRコード表示の共通処理
