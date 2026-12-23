@@ -6,10 +6,10 @@ import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
 import { yen } from '../format.js'
 
 export default function RequestPage({ requesterId, partner, onCreateRequest, onBack }) {
-  const [seikyuKingaku, setSeikyuKingaku] = useState('')
-  const isOver = Number(seikyuKingaku) > REQUEST_LIMIT
-  const isValid = seikyuKingaku !== '' &&
-  Number(seikyuKingaku) >= 1 &&
+  const [amountInput, setAmountInput] = useState('')
+  const isOver = Number(amountInput) > REQUEST_LIMIT
+  const isValid = amountInput !== '' &&
+  Number(amountInput) >= 1 &&
   !isOver
   const [message, setMessage] = useState('')
   // ボタンの下に出すお知らせ（コピー完了・エラー）
@@ -20,7 +20,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
   const handleCopy = async () => {
     let link
     try {
-      link = requestLink || createRequestLink({ amount: seikyuKingaku, message, requesterId })
+      link = requestLink || createRequestLink({ amount: amountInput, message, requesterId })
     } catch (error) {
       setNotice(error.message)
       return
@@ -66,9 +66,9 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
             id="request-amount"
             type="text"
             placeholder="金額"
-            value={seikyuKingaku}
+            value={amountInput}
             onValueChange={digits => {
-              setSeikyuKingaku(digits)
+              setAmountInput(digits)
               setRequestLink('')
               setNotice('')
             }}

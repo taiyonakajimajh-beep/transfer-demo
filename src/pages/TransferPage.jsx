@@ -7,22 +7,22 @@ import { TRANSFER_LIMIT, MESSAGE_LIMIT } from '../limits.js'
 import { formatAmount, yen } from '../format.js'
 
 export default function TransferPage({ recipient, balance, onTransfer, onBack, onGoHome }) {
-  const [kingaku, setKingaku] = useState('')
+  const [amountInput, setAmountInput] = useState('')
   const [sent, setSent] = useState(false)
   const [reviewing, setReviewing] = useState(false)
   const [failed, setFailed] = useState(false)
   //送金時に入力できる任意のメッセージに関する変数↓
-  const [OPTIONAL_MESSAGE, setOptionalMessage] = useState('')
+  const [message, setMessage] = useState('')
   // 現在のメッセージの文字数
-  const messageCount = OPTIONAL_MESSAGE.length
+  const messageCount = message.length
 
-  const amount = Number(kingaku)
+  const amount = Number(amountInput)
   const isOver = amount > TRANSFER_LIMIT
   const isShort = amount > balance
-  const isValid = kingaku !== '' && amount >= 1 && !isOver && !isShort
+  const isValid = amountInput !== '' && amount >= 1 && !isOver && !isShort
 
   const handleChange = (digits) => {
-    setKingaku(digits)
+    setAmountInput(digits)
     setFailed(false)
   }
 
@@ -36,7 +36,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
 
   // 取り消さずに5秒経ったときだけ呼ばれる
   const finishTransfer = () => {
-    const success = isValid && onTransfer(recipient.id, amount, undefined, OPTIONAL_MESSAGE)
+    const success = isValid && onTransfer(recipient.id, amount, undefined, message)
     setReviewing(false)
     if (success) {
       setSent(true)
@@ -52,7 +52,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
         recipient={recipient}
         amount={amount}
         balance={balance}
-        message={OPTIONAL_MESSAGE}
+        message={message}
         onEdit={() => setReviewing(false)}
         onConfirm={finishTransfer}
       />
@@ -111,7 +111,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
                 id="transfer-amount"
                 type="text"
                 placeholder="金額"
-                value={kingaku}
+                value={amountInput}
                 onValueChange={handleChange}
                 aria-describedby="transfer-error"
               />
@@ -135,8 +135,8 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
               id="transfer-message"
               className="transfer-message"
               placeholder="メッセージを入力してください"
-              value={OPTIONAL_MESSAGE}
-              onChange={(event) => setOptionalMessage(event.target.value)}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
               rows={3}
               maxLength={MESSAGE_LIMIT}
             />
