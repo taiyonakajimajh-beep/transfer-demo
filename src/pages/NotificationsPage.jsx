@@ -77,21 +77,12 @@ export default function NotificationsPage({ requests = [], hiddenBatches = [], m
   const hasUnread = notifications.some(isUnread)
 
   return (
-    <main className="home notifications">
+    <main className="home notifications" aria-label="お知らせ">
       <header className="heading">
         <button type="button" className="notifications-back" onClick={onBack}>
           ← 口座ホーム
         </button>
       </header>
-
-      <div className="notifications-heading">
-        <h1 className="notifications-title">お知らせ</h1>
-        {hasUnread && (
-          <button type="button" className="notifications-read-all" onClick={onReadAll}>
-            すべて既読にする
-          </button>
-        )}
-      </div>
 
       {/* 支払い済み・自分が一覧から削除した請求は除く */}
       {requests.length > 0 && (
@@ -151,7 +142,14 @@ export default function NotificationsPage({ requests = [], hiddenBatches = [], m
         </details>
       )}
 
-      <h2 className="notifications-subtitle">お知らせ</h2>
+      <div className="notifications-heading">
+        <h2 className="notifications-subtitle">お知らせ</h2>
+        {hasUnread && (
+          <button type="button" className="notifications-read-all" onClick={onReadAll}>
+            すべて既読にする
+          </button>
+        )}
+      </div>
       {notifications.length === 0 ? (
         <p className="notifications-empty">お知らせはまだありません。</p>
       ) : (
@@ -175,11 +173,11 @@ export default function NotificationsPage({ requests = [], hiddenBatches = [], m
           ))}
         </ul>
       )}
-      {/* 自分が出した請求（以前の「請求状況を確認」） */}
-    <section className="notifications-my-requests" aria-labelledby="my-requests-title">
-      <h2 id="my-requests-title" className="notifications-subtitle">自分が出した請求</h2>
-      <RequestStatusList requests={myRequests} users={users} onCollection={onCollection} onHide={onHideRequest} onCancel={onCancelRequest} />
-    </section>
+
+      <section className="notifications-my-requests" aria-labelledby="my-requests-title">
+        <h2 id="my-requests-title" className="notifications-subtitle">自分が出した請求</h2>
+        <RequestStatusList requests={myRequests} users={users} onCollection={onCollection} onHide={onHideRequest} onCancel={onCancelRequest} />
+      </section>
     </main>
   )
 }
