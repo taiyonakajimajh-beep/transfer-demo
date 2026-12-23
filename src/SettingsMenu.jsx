@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from './ThemeButton.jsx'
+import { setSeasonal, useSeasonal } from './seasonal.js'
 import './SettingsMenu.css'
 
 // 口座ホーム右上の設定ボタン（歯車）と、押すと開くメニュー
-// メニューには「ナイトモード」の切り替えと「ログアウト」がある
+// メニューには「テーマ」（ナイトモード・冬の演出）、「パスワード変更」、「ログアウト」がある
 // メニューの外を押す・Esc キーで閉じる
-export default function SettingsMenu({ onLogout }) {
+export default function SettingsMenu({ onLogout, onChangePassword }) {
   const [open, setOpen] = useState(false)
   const [dark, toggleTheme] = useTheme()
+  const seasonal = useSeasonal()
   const wrapRef = useRef(null)
   const buttonRef = useRef(null)
 
@@ -53,6 +55,9 @@ export default function SettingsMenu({ onLogout }) {
 
       {open && (
         <div className="settings-menu" role="menu" aria-label="設定">
+          {/* テーマ：見た目の切り替え（ナイトモード・冬の演出） */}
+          <p className="settings-section" aria-hidden="true">テーマ</p>
+
           {/* ナイトモード：押すたびにオン・オフ（メニューは開いたまま） */}
           <button
             type="button"
@@ -67,6 +72,50 @@ export default function SettingsMenu({ onLogout }) {
               <span className="settings-switch-knob" />
             </span>
           </button>
+
+          {/* 冬の演出：12月の雪とサンタを出すか（メニューは開いたまま） */}
+          <button
+            type="button"
+            className="settings-item"
+            role="menuitemcheckbox"
+            aria-checked={seasonal}
+            onClick={() => setSeasonal(!seasonal)}
+          >
+            <span className="settings-item-icon" aria-hidden="true">❄</span>
+            <span className="settings-item-label">
+              冬の演出
+              <small className="settings-item-note">雪・サンタ（12月のみ）</small>
+            </span>
+            <span className={'settings-switch' + (seasonal ? ' on' : '')} aria-hidden="true">
+              <span className="settings-switch-knob" />
+            </span>
+          </button>
+
+          {/* パスワード変更：メニューを閉じて、パスワード変更画面へ */}
+          {onChangePassword && (
+            <button
+              type="button"
+              className="settings-item"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                onChangePassword()
+              }}
+            >
+              <span className="settings-item-icon" aria-hidden="true">
+                {/* 鍵のマーク */}
+                <svg viewBox="0 0 24 24" width="18" height="18"
+                  fill="none" stroke="currentColor" strokeWidth="2"
+                  strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="7.5" cy="15.5" r="4.5" />
+                  <path d="M10.7 12.3 21 2" />
+                  <path d="m17 6 3 3" />
+                  <path d="m15 8 2 2" />
+                </svg>
+              </span>
+              <span className="settings-item-label">パスワード変更</span>
+            </button>
+          )}
 
           {/* ログアウト：メニューを閉じて「ログアウトしますか？」を出す */}
           <button

@@ -9,7 +9,7 @@ import LogoutConfirm from '../LogoutConfirm.jsx'
 // 口座ホームに出す取引履歴の件数
 const RECENT_COUNT = 5
 
-export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout, onGoToIcon, onGoToHistory, onGoToNotifications, unreadCount = 0 }) {
+export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout, onGoToIcon, onGoToHistory, onGoToNotifications, onGoToPassword, unreadCount = 0 }) {
 
   const [visible, setVisible] = useState(true)
   // ログアウトの確認を出しているかどうか
@@ -48,7 +48,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
         </div>
         {/* 右側：設定ボタン（ナイトモードとログアウトをまとめたメニュー） */}
         <div className="heading-right">
-          <SettingsMenu onLogout={() => setConfirmingLogout(true)} />
+          <SettingsMenu onLogout={() => setConfirmingLogout(true)} onChangePassword={onGoToPassword} />
         </div>
       </header>
 
