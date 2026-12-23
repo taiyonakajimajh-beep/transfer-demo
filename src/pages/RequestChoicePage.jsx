@@ -16,25 +16,21 @@ export default function RequestChoicePage({ onDirect, onLink, onGroup, onBack })
         <li>
           <button type="button" className="request-choice-item" onClick={onDirect}>
             <span className="request-choice-name">相手を指定して請求する</span>
-            <span className="request-choice-note">
-              登録している送金先から相手を選んで、アプリの中で請求を送ります。
-            </span>
+            
           </button>
         </li>
         <li>
           <button type="button" className="request-choice-item" onClick={onLink}>
-            <span className="request-choice-name">請求リンクを作成する</span>
-            <span className="request-choice-note">
-              リンクをコピーして、メールやチャットで相手に送ります。
-            </span>
+            <span className="request-choice-name">
+  リンク・QRコードで請求する
+</span>
+
           </button>
         </li>
         <li>
           <button type="button" className="request-choice-item" onClick={onGroup}>
             <span className="request-choice-name">割り勘・一括請求</span>
-            <span className="request-choice-note">
-              自分を含めて総額を割るか、1人分の金額を決めてまとめて請求します。
-            </span>
+           
           </button>
         </li>
       </ul>

@@ -77,7 +77,7 @@ const handleShare = async (mode) => {
         </button>
       </header>
 
-      <h1 className="request-title">請求リンクの作成</h1>
+     <h1 className="request-title">リンク・QRコードで請求</h1> 
       {partner && (
   <p className="notice">
     {partner.name}さんに共有するリンクです。
