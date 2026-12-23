@@ -90,7 +90,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
       <h2>請求先（{count}人）</h2>
       <ul className="group-check">
         {selected.map(u => <li key={u.id}>
-          <span>{u.name}<small>口座末尾 {String(u.kozaBango).slice(-4)}</small></span>
+          <span>{u.name}<small>口座番号　{u.kozaBango}</small></span>
           {valid && <b>{yen(result.amount)}</b>}
         </li>)}
       </ul>
@@ -141,7 +141,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
         <input type="checkbox" checked={ids.includes(u.id)}
           onChange={e => setIds(e.target.checked ? [...ids, u.id] : ids.filter(id => id !== u.id))} />
         <span className="avatar" aria-hidden="true"><UserIcon user={u} /></span>
-        <span>{u.name}<small>口座末尾 {String(u.kozaBango).slice(-4)}</small></span>
+        <span>{u.name}<small>口座番号　{u.kozaBango}</small></span>
       </label>)}
       <details open={people.length === 0} className="group-lookup">
         <summary>口座番号で相手を追加</summary>
