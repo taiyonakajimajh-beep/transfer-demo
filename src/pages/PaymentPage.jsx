@@ -97,7 +97,7 @@ export default function PaymentPage({ request, payer, requester, paid, cancelled
         <h1>{!bill ? '無効な請求リンク' : paid ? '支払いが完了しました' : 'お支払い'}</h1>
       </header>
       {/* 支払いが完了したら、大きなチェックマークを描く（円 → チェックの順に描かれる） */}
-      {bill && paid && <PaymentDoneMark />}
+      {bill && paid && <PaymentDoneMark label="支払い完了" />}
       {!bill ? (
         <p className="notice" role="alert">請求内容を確認できません。リンクを確認してください。</p>
       ) : (
