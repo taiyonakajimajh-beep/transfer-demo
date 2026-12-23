@@ -4,6 +4,7 @@ import { useState } from 'react'
 import './TransferPage.css'
 import { UserIcon } from '../components/icons.jsx'
 import SantaConfirm from '../components/SantaConfirm.jsx'
+import PaymentDoneMark from '../components/PaymentDoneMark.jsx'
 import { TRANSFER_LIMIT, MESSAGE_LIMIT } from '../lib/limits.js'
 import { yen } from '../lib/format.js'
 
@@ -81,6 +82,8 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
       {sent ? (
         <section className="transfer-done" aria-live="polite">
           <h1>送金しました</h1>
+          {/* 送金が完了したら、大きなチェックマークを描く（支払い完了の画面と同じ） */}
+          <PaymentDoneMark label="送金完了" />
           <p>
             {recipient.name}さんに
             {yen(amount)}を送金しました。
