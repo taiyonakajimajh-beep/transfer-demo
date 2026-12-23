@@ -32,7 +32,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
     try {
       setRequestLink(link)
       await navigator.clipboard.writeText(link)
-      setNotice('請求リンクをコピーしました')
+      setNotice('請求リンクをコピーしました。このリンクで支払えるのは1人だけです。')
     } catch {
       setNotice('コピーできませんでした。ブラウザのクリップボードの権限を確認して、もう一度お試しください。')
     }
