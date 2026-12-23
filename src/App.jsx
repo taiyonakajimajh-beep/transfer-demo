@@ -18,6 +18,7 @@ import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidR
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
 import { historyFor, parseRequest, paymentFor, recordRequest, requestStatusFor, transfer } from './payment.js'
+import { cancelRequest, hideRequest, isCancelled } from './requestStatus.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -206,8 +207,9 @@ export default function App() {
         payer={currentUser}
         requester={userTable.find(user => user.id === request?.requesterId)}
         paid={request && paymentFor(accounts, request.requestId, currentUser.id)}
-        cancelled={batchCancelled(groupItem, currentUser.id)}
+        declined={batchCancelled(groupItem, currentUser.id)}
         completed={manuallyClosed(groupItem, currentUser.id)}
+        cancelled={isCancelled(accounts, groupId ?? request?.requestId)}
         onPay={handlePayment}
         onHome={() => {
           window.location.hash = ''
@@ -286,7 +288,19 @@ export default function App() {
         hiddenBatches={hiddenBatchRequests(accounts, currentUser.id)}
         onDismiss={handleDismiss}
         onCollection={handleCollection}
-        myRequests={requestStatusFor(accounts, currentUser.id)}
+        // 「一覧から削除」したもの（hidden）は出さない
+        myRequests={requestStatusFor(accounts, currentUser.id).filter(item => !item.hidden)}
+        onHideRequest={(requestId) => {
+          const data = readAccounts()
+          const next = data && hideRequest(data, requestId, currentUser.id)
+          if (next && next !== data) save(next)
+        }}
+        // 支払われていない請求を取り消す（以後リンクからは支払えない）
+        onCancelRequest={(requestId) => {
+          const data = readAccounts()
+          const next = data && cancelRequest(data, requestId, currentUser.id)
+          if (next && next !== data) save(next)
+        }}
         users={userTable}
         notifications={notifications}
         seenIds={seenIds}

@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import './RequestStatusPage.css'
 import CollectionActions from './CollectionActions.jsx'
 import { UserIcon } from '../icons.jsx'
 import { requestStatus } from '../requestStatus.js'
+import { requestHash } from '../createRequestLink.js'
 
 const yen = amount => amount.toLocaleString('ja-JP') + '円'
 
@@ -14,9 +16,36 @@ const formatDate = date =>
     minute: '2-digit',
   })
 
+// 最初に表示する件数。これより多いときは「もっと見る」で開く
+const FIRST_COUNT = 3
+
+// リンクで送る請求か（宛先 toId がなく、割り勘・一括請求でもないもの）
+const isLinkRequest = item => !item.toId && !item.group
+
 // 自分が出した請求の一覧（お知らせ画面の中で使う）
 // 請求ごとに、支払った人と、まだ払っていない人を表示する
-export default function RequestStatusList({ requests, users, onCollection }) {
+// onHide(requestId)   … 支払い済みの請求を一覧から削除する（渡されたときだけボタンを出す）
+// onCancel(requestId) … まだ支払われていない請求を取り消す（渡されたときだけボタンを出す）
+export default function RequestStatusList({ requests, users, onCollection, onHide, onCancel }) {
+  // 「もっと見る」で全部を開いているか
+  const [expanded, setExpanded] = useState(false)
+  // 確認を出している請求と、その操作（'hide' = 一覧から削除、'cancel' = 取り消す）
+  const [confirming, setConfirming] = useState(null)
+  // 「リンクをもう一度コピー」でコピーできた請求の ID
+  const [copiedId, setCopiedId] = useState(null)
+
+  // 記録した請求から、元と同じ請求リンクを作り直してコピーする
+  const copyLink = async (item) => {
+    const link = window.location.origin + window.location.pathname + requestHash(item)
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopiedId(item.requestId)
+    } catch {
+      // クリップボードが使えないときは、リンクをそのまま見せてコピーしてもらう
+      window.prompt('このリンクをコピーしてください', link)
+    }
+  }
+
   // ユーザーIDから名前・アイコンを探す
   const findUser = id => users.find(user => user.id === id)
 
@@ -43,9 +72,14 @@ export default function RequestStatusList({ requests, users, onCollection }) {
     return <p className="status-empty">まだ請求を送っていません。</p>
   }
 
+  // 閉じているときは新しい順に FIRST_COUNT 件だけ出す
+  const shown = expanded ? requests : requests.slice(0, FIRST_COUNT)
+  const hiddenCount = requests.length - FIRST_COUNT
+
   return (
+    <>
     <ul className="status-list">
-      {requests.map(item => {
+      {shown.map(item => {
         const paidIds = item.payments.map(payment => payment.ownerId)
         const total = item.payments.reduce((sum, payment) => sum + payment.amount, 0)
         // 支払いの状況（支払い済み・一部支払い済み・未払い・支払い待ち）で色分けする
@@ -73,7 +107,7 @@ export default function RequestStatusList({ requests, users, onCollection }) {
                   <p>当初 {yen(item.group.total)} ／ キャンセル分 {yen(item.amount * cancelled.length)}</p>
                 )}
                 {item.group.mode === 'split' && (
-                  <p>総額 {yen(item.group.total)} ／ 自分 {yen(item.group.mine)}</p>
+                  <p>合計金額 {yen(item.group.total)} ／ 自分の負担 {yen(item.group.mine)}{item.group.includeSelf === false && '（自分は割り勘に含めない）'}</p>
                 )}
                 {manual.length
                   ? <p>回収済み {yen(total)} ／ 未回収 {yen(item.amount * manual.length)}</p>
@@ -119,9 +153,77 @@ export default function RequestStatusList({ requests, users, onCollection }) {
             {item.group && (
               <CollectionActions item={item} users={users} onCollection={onCollection} />
             )}
+
+            {/* ③ カードの下の操作
+                  支払い済み … 一覧から削除
+                  それ以外   … リンクをもう一度コピー ／ 取り消す */}
+            {confirming?.id === item.requestId ? (
+              <div className="status-hide-confirm" role="group" aria-label={confirming.kind === 'cancel' ? '取り消しの確認' : '一覧から削除の確認'}>
+                <p>
+                  {confirming.kind !== 'cancel'
+                    ? 'この請求を一覧から削除しますか？'
+                    // リンクで送った請求と、アプリの中で送った請求で説明を変える
+                    : isLinkRequest(item)
+                      ? 'この請求を取り消しますか？取り消すと、リンクからは支払えなくなります。'
+                      : 'この請求を取り消しますか？取り消すと、相手はこの請求に支払えなくなります。'}
+                </p>
+                <div>
+                  <button type="button" className="status-hide-cancel" onClick={() => setConfirming(null)}>
+                    やめる
+                  </button>
+                  <button
+                    type="button"
+                    className="status-hide-ok"
+                    onClick={() => {
+                      setConfirming(null)
+                      if (confirming.kind === 'cancel') onCancel(item.requestId)
+                      else onHide(item.requestId)
+                    }}
+                  >
+                    {confirming.kind === 'cancel' ? '取り消す' : '削除する'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="status-actions">
+                {status.key === 'paid' ? (
+                  onHide && (
+                    <button type="button" className="status-hide" onClick={() => setConfirming({ id: item.requestId, kind: 'hide' })}>
+                      一覧から削除
+                    </button>
+                  )
+                ) : (
+                  <>
+                    {/* リンクで送る請求（「請求リンクを作成する」で作ったもの）だけ、リンクをコピーし直せる。
+                        アプリの中で送った請求（相手を指定・割り勘・一括請求）はリンクを使わないので出さない */}
+                    {isLinkRequest(item) && (
+                      <>
+                        {copiedId === item.requestId && <span className="status-copied" role="status">コピーしました</span>}
+                        <button type="button" className="status-hide" onClick={() => copyLink(item)}>
+                          リンクをもう一度コピー
+                        </button>
+                      </>
+                    )}
+                    {onCancel && (
+                      <button type="button" className="status-hide" onClick={() => setConfirming({ id: item.requestId, kind: 'cancel' })}>
+                        取り消す
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
           </li>
         )
       })}
     </ul>
+
+    {/* 件数が多いときの開く・閉じるボタン */}
+    {hiddenCount > 0 && (
+      <button type="button" className="status-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {expanded ? '閉じる ↑' : `もっと見る（あと${hiddenCount}件） ↓`}
+      </button>
+    )}
+    </>
   )
 }

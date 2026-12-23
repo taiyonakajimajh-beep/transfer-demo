@@ -18,6 +18,8 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
   const [message, setMessage] = useState('')
   const [phase, setPhase] = useState('edit')
   const [error, setError] = useState('')
+  // 割り勘で、自分も人数に含めて負担するか（外すと相手の人数だけで割る）
+  const [includeSelf, setIncludeSelf] = useState(true)
   const locked = useRef(false)
   const split = mode === 'split'
   const input = values[mode]
@@ -25,7 +27,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
     (owner.recipientIds?.includes(u.id) || extra.includes(u.id)))
   const selected = people.filter(u => ids.includes(u.id))
   const count = selected.length
-  const result = calculateGroup(mode, input, count)
+  const result = calculateGroup(mode, input, count, includeSelf)
   const valid = !result.error && count === ids.length
   const all = count > 0 && count === people.length
 
@@ -48,7 +50,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
   function submit() {
     if (!valid || locked.current || phase !== 'review') return
     locked.current = true
-    const failure = onSend({ mode, input, ids, message })
+    const failure = onSend({ mode, input, ids, message, includeSelf })
     if (failure) {
       locked.current = false
       setError(failure)
@@ -59,9 +61,11 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
 
   const breakdown = valid && (
     <section className="group-summary" aria-live="polite">
-      <span>{split ? '1人あたり（自分を含む' + (count + 1) + '人）' : '1人あたりの請求額'}</span>
+      <span>{!split ? '1人あたりの請求額'
+        : includeSelf ? '1人あたり（自分を含む' + (count + 1) + '人で割る）'
+        : '1人あたり（相手の' + count + '人で割る）'}</span>
       <strong>{yen(result.amount)}</strong>
-      {split && <p>立て替えた総額<b>{yen(result.total)}</b></p>}
+      {split && <p>合計金額<b>{yen(result.total)}</b></p>}
       {split && <p>自分の負担額<b>{yen(result.mine)}</b></p>}
       <p>請求合計（{count}人分）<b>{yen(result.target)}</b></p>
       {result.remainder > 0 && <small>割り切れない{result.remainder}円は自分の負担額に含みます。</small>}
@@ -108,9 +112,20 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
         <button aria-pressed={!split} onClick={() => setMode('each')}>一括請求</button>
       </div>
       <p className="group-hint">{split
-        ? '自分と選んだ相手で総額を分けます。端数は自分の負担になります。'
+        ? (includeSelf
+          ? '合計金額を、自分と選んだ相手で分けます。端数は自分の負担になります。'
+          : '合計金額を、選んだ相手だけで分けます（自分は負担しません）。端数は自分の負担になります。')
         : '選んだ相手に、それぞれ同じ金額を請求します。'}</p>
-      <h2><label htmlFor="group-value">{split ? '立て替えた総額' : '1人あたりの金額'}</label></h2>
+      {/* 割り勘のときは、見出しのすぐ右に「自分も割り勘に含める」を置く */}
+      <div className="group-value-head">
+        <h2><label htmlFor="group-value">{split ? '合計金額' : '1人あたりの金額'}</label></h2>
+        {split && (
+          <label className="group-include-self">
+            <input type="checkbox" checked={includeSelf} onChange={e => setIncludeSelf(e.target.checked)} />
+            自分も割り勘に含める
+          </label>
+        )}
+      </div>
       <div className="group-input">
         <DigitInput id="group-value" key={mode} autoComplete="off" placeholder={split ? '例：18500' : '例：3700'}
           value={input} onValueChange={v => setValues({ ...values, [mode]: v })} />

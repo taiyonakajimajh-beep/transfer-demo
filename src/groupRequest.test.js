@@ -51,3 +51,17 @@ test('選んだ相手のみ支払えて、二重支払い・金額変更・途�
   assert.equal(createGroup(group, 'a', draft, 100).requests.length, 2)
   assert.notEqual(createGroup(group, 'a', draft, 100).requests[0].requestId, id)
 })
+
+test('割り勘で自分を含めないときは、相手の人数だけで割る（端数だけ自分の負担）', () => {
+  assert.deepEqual(calculateGroup('split', '10003', 4, false),
+    { amount: 2500, total: 10003, target: 10000, mine: 3, remainder: 3 })
+  // 自分を含めるとき（これまでどおり）
+  assert.equal(calculateGroup('split', '10000', 4, true).amount, 2000)
+  // 一括請求には関係しない
+  assert.equal(calculateGroup('each', '1200', 3, false).target, 3600)
+  // 記録にも含めたかどうかを残す
+  const group = createGroup(data, 'a', { ...draft, input: '10000', includeSelf: false }, 300)
+  assert.equal(group.requests[0].amount, 2500)
+  assert.equal(group.requests[0].group.includeSelf, false)
+  assert.equal(group.requests[0].group.mine, 0)
+})

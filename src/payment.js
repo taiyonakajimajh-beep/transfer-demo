@@ -41,6 +41,8 @@ export function transfer(data, senderId, recipientId, amount, request = null, me
   if (typeof message !== 'string' || message.length > 100) return null
   if (request && (request.amount !== amount || request.requesterId !== recipientId
     || !request.requestId || paymentFor(data, request.requestId, senderId))) return null
+  // 請求した人が取り消した請求には支払えない
+  if (request?.requestId && (data.requests ?? []).some(item => item.requestId === request.requestId && item.cancelled)) return null
   if (request?.requestId?.startsWith('group:')) {
     const saved = groupPayment(data, senderId, request.requestId)
     if (!saved || saved.requesterId !== recipientId || saved.amount !== amount) return null
@@ -127,6 +129,8 @@ export function receivedRequestsFor(data, userId) {
     .filter(item => item.requesterId !== userId &&
       !batchCancelled(item, userId) && !manuallyClosed(item, userId))
     .filter(item => item.toId === userId || item.receivedBy.includes(userId))
+    // 請求した人が取り消した請求は出さない
+    .filter(item => !item.cancelled)
     .map(item => ({
       ...item,
       remindedAt: item.reminders?.[userId],

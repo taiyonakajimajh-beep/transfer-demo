@@ -1,0 +1,51 @@
+/* 広告バナー（どの画面でも使える共通部品） */
+.ad-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 250px;
+  margin-top: 24px;
+  padding: 20px 16px;
+  border: 1px solid #f0e4e6;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff1f3, #ffe1e7);
+  text-align: center;
+}
+
+.ad-banner-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #ffffffcc;
+  color: #695b60;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ad-banner-title {
+  color: #ac0025;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.ad-banner-text {
+  color: #695b60;
+  font-size: 0.85rem;
+}
+
+/* ナイトモード */
+html[data-theme="dark"] .ad-banner {
+  background: var(--soft);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .ad-banner-tag {
+  background: var(--field);
+  color: var(--muted);
+}
+html[data-theme="dark"] .ad-banner-title { color: var(--accent); }
+html[data-theme="dark"] .ad-banner-text { color: var(--muted); }
