@@ -1,19 +1,11 @@
 import { useState,useEffect, useRef } from 'react'
 import { UserIcon } from './icons.jsx'
+import { formatDate } from './format.js'
 
 // 新しい順に並べ替える
 export function sortByNewest(history) {
   return [...history].sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
 }
-
-// 日時を「12/22 11:40」の形にする
-const formatDate = (date) =>
-  new Date(date).toLocaleString('ja-JP', {
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
 
 
 

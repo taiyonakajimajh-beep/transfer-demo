@@ -4,17 +4,9 @@ import CollectionActions from './CollectionActions.jsx'
 import { UserIcon } from '../icons.jsx'
 import { requestStatus } from '../requestStatus.js'
 import { requestHash } from '../createRequestLink.js'
+import { formatDate } from '../format.js'
 
 const yen = amount => amount.toLocaleString('ja-JP') + '円'
-
-// 日時を「12/22 13:40」の形にする
-const formatDate = date =>
-  new Date(date).toLocaleString('ja-JP', {
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
 
 // 最初に表示する件数。これより多いときは「もっと見る」で開く
 const FIRST_COUNT = 3

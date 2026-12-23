@@ -3,15 +3,7 @@ import './NotificationsPage.css'
 import { requestHash } from '../createRequestLink.js'
 import { UserIcon } from '../icons.jsx'
 import RequestStatusList from './RequestStatusPage.jsx'
-
-// 日時を「12/22 11:40」の形にする
-const formatDate = (date) =>
-  new Date(date).toLocaleString('ja-JP', {
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+import { formatDate } from '../format.js'
 
 function DismissButton({ name, item, onDismiss }) {
   const dialog = useRef(null)
