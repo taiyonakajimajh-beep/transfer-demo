@@ -251,3 +251,23 @@ html[data-theme="dark"] .home .status-hide-confirm p { color: var(--ink); }
 html[data-theme="dark"] .home .status-hide-cancel { background: transparent; border-color: var(--accent); color: var(--accent); }
 html[data-theme="dark"] .home .status-more { border-color: var(--accent); color: var(--accent); }
 html[data-theme="dark"] .home .status-more:hover { background: var(--soft); }
+
+/* カードの下の操作（リンクをもう一度コピー・取り消す・一覧から削除）を右寄せで並べる */
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.status-actions .status-hide { margin: 0; }
+
+.status-copied {
+  color: #09675f;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .home .status-copied { color: #77e3bc; }

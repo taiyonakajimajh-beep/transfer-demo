@@ -2,6 +2,7 @@ import { useState } from 'react'
 import './RequestStatusPage.css'
 import { UserIcon } from '../icons.jsx'
 import { requestStatus } from '../requestStatus.js'
+import { requestHash } from '../createRequestLink.js'
 
 const yen = amount => amount.toLocaleString('ja-JP') + '円'
 
@@ -19,12 +20,27 @@ const FIRST_COUNT = 3
 
 // 自分が出した請求の一覧（お知らせ画面の中で使う）
 // 請求ごとに、支払った人と、まだ払っていない人を表示する
-// onHide(requestId) … 支払い済みの請求を一覧から削除する（渡されたときだけボタンを出す）
-export default function RequestStatusList({ requests, users, onHide }) {
+// onHide(requestId)   … 支払い済みの請求を一覧から削除する（渡されたときだけボタンを出す）
+// onCancel(requestId) … まだ支払われていない請求を取り消す（渡されたときだけボタンを出す）
+export default function RequestStatusList({ requests, users, onHide, onCancel }) {
   // 「もっと見る」で全部を開いているか
   const [expanded, setExpanded] = useState(false)
-  // 「一覧から削除」を押して、確認を出している請求の ID
-  const [confirmingId, setConfirmingId] = useState(null)
+  // 確認を出している請求と、その操作（'hide' = 一覧から削除、'cancel' = 取り消す）
+  const [confirming, setConfirming] = useState(null)
+  // 「リンクをもう一度コピー」でコピーできた請求の ID
+  const [copiedId, setCopiedId] = useState(null)
+
+  // 記録した請求から、元と同じ請求リンクを作り直してコピーする
+  const copyLink = async (item) => {
+    const link = window.location.origin + window.location.pathname + requestHash(item)
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopiedId(item.requestId)
+    } catch {
+      // クリップボードが使えないときは、リンクをそのまま見せてコピーしてもらう
+      window.prompt('このリンクをコピーしてください', link)
+    }
+  }
 
   // ユーザーIDから名前・アイコンを探す
   const findUser = id => users.find(user => user.id === id)
@@ -106,32 +122,55 @@ export default function RequestStatusList({ requests, users, onHide }) {
               </>
             )}
 
-            {/* ③ 支払い済みの請求だけ、一覧から削除できる（押すと確認を出す） */}
-            {onHide && status.key === 'paid' && (
-              confirmingId === item.requestId ? (
-                <div className="status-hide-confirm" role="group" aria-label="一覧から削除の確認">
-                  <p>この請求を一覧から削除しますか？</p>
-                  <div>
-                    <button type="button" className="status-hide-cancel" onClick={() => setConfirmingId(null)}>
-                      やめる
-                    </button>
-                    <button
-                      type="button"
-                      className="status-hide-ok"
-                      onClick={() => {
-                        setConfirmingId(null)
-                        onHide(item.requestId)
-                      }}
-                    >
-                      削除する
-                    </button>
-                  </div>
+            {/* ③ カードの下の操作
+                  支払い済み … 一覧から削除
+                  それ以外   … リンクをもう一度コピー ／ 取り消す */}
+            {confirming?.id === item.requestId ? (
+              <div className="status-hide-confirm" role="group" aria-label={confirming.kind === 'cancel' ? '取り消しの確認' : '一覧から削除の確認'}>
+                <p>
+                  {confirming.kind === 'cancel'
+                    ? 'この請求を取り消しますか？取り消すと、リンクからは支払えなくなります。'
+                    : 'この請求を一覧から削除しますか？'}
+                </p>
+                <div>
+                  <button type="button" className="status-hide-cancel" onClick={() => setConfirming(null)}>
+                    やめる
+                  </button>
+                  <button
+                    type="button"
+                    className="status-hide-ok"
+                    onClick={() => {
+                      setConfirming(null)
+                      if (confirming.kind === 'cancel') onCancel(item.requestId)
+                      else onHide(item.requestId)
+                    }}
+                  >
+                    {confirming.kind === 'cancel' ? '取り消す' : '削除する'}
+                  </button>
                 </div>
-              ) : (
-                <button type="button" className="status-hide" onClick={() => setConfirmingId(item.requestId)}>
-                  一覧から削除
-                </button>
-              )
+              </div>
+            ) : (
+              <div className="status-actions">
+                {status.key === 'paid' ? (
+                  onHide && (
+                    <button type="button" className="status-hide" onClick={() => setConfirming({ id: item.requestId, kind: 'hide' })}>
+                      一覧から削除
+                    </button>
+                  )
+                ) : (
+                  <>
+                    {copiedId === item.requestId && <span className="status-copied" role="status">コピーしました</span>}
+                    <button type="button" className="status-hide" onClick={() => copyLink(item)}>
+                      リンクをもう一度コピー
+                    </button>
+                    {onCancel && (
+                      <button type="button" className="status-hide" onClick={() => setConfirming({ id: item.requestId, kind: 'cancel' })}>
+                        取り消す
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
             )}
           </li>
         )

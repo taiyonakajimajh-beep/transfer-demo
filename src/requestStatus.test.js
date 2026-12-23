@@ -36,3 +36,26 @@ test('ほかの人の請求は一覧から削除できない', async () => {
   const data = { requests: [{ requestId: '2:100', requesterId: '2' }] }
   assert.equal(hideRequest(data, '2:100', '1'), data)
 })
+
+test('取り消した請求は支払えず、相手の「届いた請求」からも消える', async () => {
+  const { cancelRequest, isCancelled } = await import('./requestStatus.js')
+  const { createRequestLink } = await import('./createRequestLink.js')
+  const { parseRequest, receivedRequestsFor, recordRequest, transfer } = await import('./payment.js')
+  const users = [{ id: '1', zandaka: 0 }, { id: '2', zandaka: 5000 }]
+  const bill = parseRequest(new URL(createRequestLink({ amount: 1000, requesterId: '1' }, 'http://x/')).hash, users)
+  let data = { userTable: users, history: [], requests: [] }
+  data = recordRequest(data, bill, '1')   // 請求した人が記録
+  data = recordRequest(data, bill, '2')   // 相手がリンクを開いた
+  assert.equal(receivedRequestsFor(data, '2').length, 1)
+
+  // ほかの人は取り消せない
+  assert.equal(cancelRequest(data, bill.requestId, '2'), data)
+
+  const cancelled = cancelRequest(data, bill.requestId, '1')
+  assert.equal(isCancelled(cancelled, bill.requestId), true)
+  assert.equal(cancelled.requests[0].hidden, true)
+  assert.equal(transfer(cancelled, '2', '1', 1000, bill), null)
+  assert.equal(receivedRequestsFor(cancelled, '2').length, 0)
+  // 取り消す前なら支払える
+  assert.notEqual(transfer(data, '2', '1', 1000, bill), null)
+})

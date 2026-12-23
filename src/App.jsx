@@ -17,7 +17,7 @@ import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidR
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
 import { historyFor, parseRequest, paymentFor, recordRequest, requestStatusFor, transfer } from './payment.js'
-import { hideRequest } from './requestStatus.js'
+import { cancelRequest, hideRequest, isCancelled } from './requestStatus.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -205,6 +205,7 @@ export default function App() {
         payer={currentUser}
         requester={userTable.find(user => user.id === request?.requesterId)}
         paid={request && paymentFor(accounts, request.requestId, currentUser.id)}
+        cancelled={isCancelled(accounts, request?.requestId)}
         onPay={handlePayment}
         onHome={() => {
           window.location.hash = ''
@@ -249,6 +250,12 @@ export default function App() {
         onHideRequest={(requestId) => {
           const data = readAccounts()
           const next = data && hideRequest(data, requestId, currentUser.id)
+          if (next && next !== data) save(next)
+        }}
+        // 支払われていない請求を取り消す（以後リンクからは支払えない）
+        onCancelRequest={(requestId) => {
+          const data = readAccounts()
+          const next = data && cancelRequest(data, requestId, currentUser.id)
           if (next && next !== data) save(next)
         }}
         users={userTable}

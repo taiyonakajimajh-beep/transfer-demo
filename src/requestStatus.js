@@ -25,3 +25,22 @@ export function hideRequest(data, requestId, userId) {
     requests: data.requests.map(item => (item === target ? { ...item, hidden: true } : item)),
   }
 }
+
+// 自分が出した請求を取り消す（お知らせ画面の「取り消す」）
+// cancelled を付けて、これ以降は支払えないようにする。一覧からも消す（hidden）。
+// すでに支払った人の記録や取引履歴はそのまま残る。請求した本人でなければ何も変えない
+export function cancelRequest(data, requestId, userId, now = Date.now()) {
+  const target = (data.requests ?? []).find(item => item.requestId === requestId)
+  if (!target || target.requesterId !== userId) return data
+  return {
+    ...data,
+    requests: data.requests.map(item => (item === target
+      ? { ...item, cancelled: true, cancelledAt: new Date(now).toISOString(), hidden: true }
+      : item)),
+  }
+}
+
+// その請求が取り消されているか
+export function isCancelled(data, requestId) {
+  return Boolean(requestId && (data?.requests ?? []).some(item => item.requestId === requestId && item.cancelled))
+}

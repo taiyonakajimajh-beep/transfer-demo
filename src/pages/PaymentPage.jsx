@@ -5,7 +5,7 @@ import { UserIcon } from '../icons.jsx'
 
 const yen = amount => amount.toLocaleString('ja-JP') + '円'
 
-export default function PaymentPage({ request, payer, requester, paid, onPay, onHome }) {
+export default function PaymentPage({ request, payer, requester, paid, cancelled = false, onPay, onHome }) {
   const [failed, setFailed] = useState(false)
   const [reviewing, setReviewing] = useState(false)
   const [processing, setProcessing] = useState(false)
@@ -15,6 +15,19 @@ export default function PaymentPage({ request, payer, requester, paid, onPay, on
   const self = requester?.id === payer.id
   const short = bill && payer.zandaka < bill.amount
   const canPay = bill && !paid && !self
+
+  // 請求した人が取り消した請求（自分がまだ支払っていないもの）は、支払えないことだけを伝える
+  if (cancelled && !paid) {
+    return (
+      <main className="home payment">
+        <header className="heading"><h1>取り消された請求</h1></header>
+        <p className="notice" role="status">
+          この請求は、請求した人によって取り消されました。このリンクからは支払えません。
+        </p>
+        <button type="button" onClick={onHome}>ホームに戻る</button>
+      </main>
+    )
+  }
 
   // 別の人の氏名・金額・メッセージや、本人向けの完了表示は出さない。
   if (paid && paid.ownerId !== payer.id) {
