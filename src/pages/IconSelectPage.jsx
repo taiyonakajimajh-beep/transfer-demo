@@ -4,7 +4,7 @@ import { toSquarePhoto } from '../photo.js'
 import './IconSelectPage.css'
 
 export default function IconSelectPage({ user, onSelect, onBack }) {
-  // 自分で追加した写真の一覧（新しい順）。追加・削除は「このアイコンに変更する」で確定する
+  // 自分で追加した写真の一覧（追加した順。古いものが先）。追加・削除は「このアイコンに変更する」で確定する
   const [photos, setPhotos] = useState(user.iconPhotos ?? [])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -23,12 +23,12 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
     { id: null, label: hasProfilePhoto(user) ? '顔写真' : '文字のアイコン' },
     ...SELECTABLE_ICONS,
   ]
-  // 自分で追加した写真（「＋」の右に並べる）。× で消せる
+  // 自分で追加した写真（「＋」の左に並べる）。× で消せる
   const photoChoices = photos.map((item, index) => ({ id: item.id, label: `追加した写真${index + 1}`, isPhoto: true }))
   // 一覧やプレビューで使う、写真の一覧を入れたユーザー
   const preview = (iconImage) => ({ ...user, iconImage, iconPhotos: photos })
 
-  // 画像ファイルを選んだら、正方形に切り抜いて写真の一覧の先頭に追加し、そのまま選ぶ
+  // 画像ファイルを選んだら、正方形に切り抜いて写真の一覧の最後（「＋」があった場所）に追加し、そのまま選ぶ
   const handleFile = async (event) => {
     const file = event.target.files?.[0]
     // 同じファイルをもう一度選んでも反応するように、選んだ内容を空に戻す
@@ -38,7 +38,7 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
     setLoading(true)
     try {
       const photo = { id: newPhotoId(), src: await toSquarePhoto(file) }
-      setPhotos(list => [photo, ...list])
+      setPhotos(list => [...list, photo])
       setSelectedId(photo.id)
     } catch (failure) {
       setError(failure.message)
@@ -109,34 +109,39 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
         {/* 最初からあるアイコン（消せない） */}
         {fixedChoices.map(renderChoice)}
 
-        {/* 写真を追加する（イラストの下の行の左端）。上限に達したら押せない */}
-        <li>
-          <button
-            type="button"
-            className="icon-select-item icon-select-add"
-            onClick={() => fileRef.current?.click()}
-            disabled={loading || isFull}
-          >
-            <span className="icon-select-add-plus" aria-hidden="true">＋</span>
-            <span className="icon-select-add-text">
-              {loading ? '読み込み中…' : isFull ? `${MAX_PHOTOS}枚まで` : '写真を追加'}
-            </span>
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={handleFile}
-          />
-        </li>
-
-        {/* 自分で追加した写真（× で消せる） */}
+        {/* 自分で追加した写真（追加した順に左から並ぶ。× で消せる） */}
         {photoChoices.map(renderChoice)}
+
+        {/* 写真を追加する。写真の右どなりに置くので、写真が増えるたびに右へずれる。
+            上限（3枚）に達したら表示しない */}
+        {!isFull && (
+          <li>
+            <button
+              type="button"
+              className="icon-select-item icon-select-add"
+              onClick={() => fileRef.current?.click()}
+              disabled={loading}
+            >
+              <span className="icon-select-add-plus" aria-hidden="true">＋</span>
+              <span className="icon-select-add-text">
+                {loading ? '読み込み中…' : '写真を追加'}
+              </span>
+            </button>
+          </li>
+        )}
       </ul>
 
+      {/* ファイルを選ぶ欄（画面には出さない）。「＋」が消えても動くように一覧の外に置く */}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={handleFile}
+      />
+
       <p className="icon-select-error" aria-live="polite">
-        {error || (isFull ? `写真は${MAX_PHOTOS}枚まで追加できます。追加するときは × で消してください。` : '')}
+        {error || (isFull ? `写真は${MAX_PHOTOS}枚まで追加できます。もっと追加するときは × で消してください。` : '')}
       </p>
 
       {/* 選んだアイコン（と写真の追加・削除）を確定して口座ホームに戻る */}

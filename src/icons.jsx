@@ -20,7 +20,7 @@ export const ICONS = [
 // icon-6 は選択肢から外したが、すでに選んでいる人の表示が崩れないよう、ICONS には残している
 export const SELECTABLE_ICONS = ICONS.filter(icon => icon.id !== 'icon-6')
 
-// 自分で追加した写真は user.iconPhotos に [{ id, src }] の形で保存する（新しい順）
+// 自分で追加した写真は user.iconPhotos に [{ id, src }] の形で保存する（追加した順）
 //   id  … 'photo-' で始まる文字列。選んでいるときは iconImage にこの id が入る
 //   src … 写真そのもの（data URL の JPEG）
 // 追加できる写真の枚数の上限
