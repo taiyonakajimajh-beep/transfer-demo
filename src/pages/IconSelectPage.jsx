@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
 import { MAX_PHOTOS, SELECTABLE_ICONS, UserIcon, hasProfilePhoto, newPhotoId } from '../components/icons.jsx'
 import { toSquarePhoto } from '../lib/photo.js'
+import { useI18n } from '../i18n/useI18n.js'
 import './IconSelectPage.css'
 
 export default function IconSelectPage({ user, onSelect, onBack }) {
+  const { t, tText } = useI18n()
   // 自分で追加した写真の一覧（追加した順。古いものが先）。追加・削除は「このアイコンに変更する」で確定する
   const [photos, setPhotos] = useState(user.iconPhotos ?? [])
   const [error, setError] = useState('')
@@ -20,11 +22,11 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
 
   // 最初からあるアイコン（文字のアイコン＋用意された画像5枚）。消せない
   const fixedChoices = [
-    { id: null, label: hasProfilePhoto(user) ? '顔写真' : '文字のアイコン' },
+    { id: null, label: t(hasProfilePhoto(user) ? 'facePhoto' : 'letterIcon') },
     ...SELECTABLE_ICONS,
   ]
   // 自分で追加した写真（「＋」の左に並べる）。× で消せる
-  const photoChoices = photos.map((item, index) => ({ id: item.id, label: `追加した写真${index + 1}`, isPhoto: true }))
+  const photoChoices = photos.map((item, index) => ({ id: item.id, label: t('addedPhoto', { number: index + 1 }), isPhoto: true }))
   // 一覧やプレビューで使う、写真の一覧を入れたユーザー
   const preview = (iconImage) => ({ ...user, iconImage, iconPhotos: photos })
 
@@ -64,7 +66,7 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
           className={'icon-select-item' + (isSelected ? ' selected' : '')}
           onClick={() => setSelectedId(choice.id)}
           aria-pressed={isSelected}
-          aria-label={choice.label ?? `アイコン${index}`}
+          aria-label={choice.label ?? t('iconNumber', { number: index })}
         >
           <span className="avatar" aria-hidden="true">
             <UserIcon user={preview(choice.id)} />
@@ -75,8 +77,8 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
             type="button"
             className="icon-select-remove"
             onClick={() => removePhoto(choice.id)}
-            aria-label={`${choice.label}を削除`}
-            title="この写真を削除"
+            aria-label={t('deletePhotoNamed', { label: choice.label })}
+            title={t('deletePhoto')}
           >
             ×
           </button>
@@ -89,11 +91,11 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
     <main className="home icon-select">
       <header className="heading">
         <button type="button" className="icon-select-back" onClick={onBack}>
-          ← 口座ホーム
+          ← {t('home')}
         </button>
       </header>
 
-      <h1 className="icon-select-title">アイコンを選択</h1>
+      <h1 className="icon-select-title">{t('chooseIcon')}</h1>
 
       <div className="profile icon-select-current">
         <span className="avatar" aria-hidden="true">
@@ -101,7 +103,7 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
         </span>
         <div>
           <h2>{user.name}</h2>
-          <p>{isChanged ? '変更後のアイコン' : '現在のアイコン'}</p>
+          <p>{t(isChanged ? 'newIcon' : 'currentIcon')}</p>
         </div>
       </div>
 
@@ -124,7 +126,7 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
             >
               <span className="icon-select-add-plus" aria-hidden="true">＋</span>
               <span className="icon-select-add-text">
-                {loading ? '読み込み中…' : '写真を追加'}
+                {t(loading ? 'loading' : 'addPhoto')}
               </span>
             </button>
           </li>
@@ -141,7 +143,7 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
       />
 
       <p className="icon-select-error" aria-live="polite">
-        {error || (isFull ? `写真は${MAX_PHOTOS}枚まで追加できます。もっと追加するときは × で消してください。` : '')}
+        {tText(error) || (isFull ? t('photoLimit', { count: MAX_PHOTOS }) : '')}
       </p>
 
       {/* 選んだアイコン（と写真の追加・削除）を確定して口座ホームに戻る */}
@@ -152,13 +154,13 @@ export default function IconSelectPage({ user, onSelect, onBack }) {
         onClick={() => {
           // 保存できなかったとき（ブラウザの保存領域がいっぱいなど）は、この画面に残る
           if (onSelect(selectedId, photos) === false) {
-            setError('アイコンを保存できませんでした。もう一度お試しください。')
+            setError(t('iconSaveFailed'))
             return
           }
           onBack()
         }}
       >
-        このアイコンに変更する
+        {t('useIcon')}
       </button>
     </main>
   )

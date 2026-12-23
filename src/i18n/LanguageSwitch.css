@@ -1,0 +1,36 @@
+.language-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid #ac0025;
+  border-radius: 10px;
+}
+
+.home .language-switch button {
+  min-height: 34px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.home .language-switch button:focus-visible { outline: 3px solid #d50930; outline-offset: -3px; }
+
+html[data-theme="dark"] .language-switch { border-color: var(--accent); }
+html[data-theme="dark"] .home .language-switch button { color: var(--accent); }
+
+.home .language-switch button[aria-pressed="true"],
+html[data-theme="dark"] .home .language-switch button[aria-pressed="true"] {
+  background: #ac0025;
+  color: #ffffff;
+}
+
+/* 設定メニューの「言語」の行と、ログイン画面の右上 */
+.settings-language { cursor: default; }
+.login-tools { display: flex; align-items: center; gap: 10px; }

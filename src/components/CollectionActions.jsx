@@ -1,25 +1,28 @@
 import { useRef, useState } from 'react'
 import './CollectionActions.css'
-import { formatDate, yen } from '../lib/format.js'
+import { formatAmount, formatDate } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 
 export default function CollectionActions({ item, users, onCollection }) {
+  const { t, tText } = useI18n()
   const dialog = useRef(null)
   const [action, setAction] = useState('')
   const [ids, setIds] = useState([])
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  // 再請求を送った人数（0なら何も出さない）
+  const [remindedCount, setRemindedCount] = useState(0)
   const [busy, setBusy] = useState(false)
   const unpaid = item.unpaidIds
   const split = item.group.mode === 'split'
   const closing = action === 'complete'
   const changed = ids.some(id => !unpaid.includes(id)) || (closing && ids.length !== unpaid.length)
-  const name = id => users.find(user => user.id === id)?.name ?? '不明なユーザー'
+  const name = id => users.find(user => user.id === id)?.name ?? t('unknownUser')
 
   function open(mode) {
     setAction(mode)
     setIds([...unpaid])
     setError('')
-    setNotice('')
+    setRemindedCount(0)
     dialog.current.showModal()
   }
 
@@ -29,7 +32,7 @@ export default function CollectionActions({ item, users, onCollection }) {
     try {
       const failure = await onCollection(item.requestId, action, ids)
       if (failure) return setError(failure)
-      setNotice(closing ? '' : ids.length + '人のお知らせに再請求を表示しました。')
+      setRemindedCount(closing ? 0 : ids.length)
       dialog.current?.close()
     } finally {
       setBusy(false)
@@ -40,50 +43,50 @@ export default function CollectionActions({ item, users, onCollection }) {
     <>
       {unpaid.length > 0 && (
         <div className="collection-buttons">
-          <button type="button" className="remind-open" onClick={() => open('remind')}>未払いの人に再請求</button>
-          {split && <button type="button" className="end-open" onClick={() => open('complete')}>割り勘を終了</button>}
+          <button type="button" className="remind-open" onClick={() => open('remind')}>{t('remindUnpaid')}</button>
+          {split && <button type="button" className="end-open" onClick={() => open('complete')}>{t('endSplit')}</button>}
         </div>
       )}
-      {notice && unpaid.length > 0 && <p role="status" className="collection-notice">{notice}</p>}
+      {remindedCount > 0 && unpaid.length > 0 && <p role="status" className="collection-notice">{t('reminded', { count: remindedCount })}</p>}
 
       <dialog className="dismiss-dialog collection-dialog" ref={dialog}
-        aria-label={closing ? '割り勘の終了' : '再請求の確認'}
+        aria-label={t(closing ? 'endSplitLabel' : 'remindLabel')}
         onCancel={event => { if (busy) event.preventDefault() }}>
-        <h3>{closing ? '割り勘を終了しますか？' : '再請求する人を選択'}</h3>
-        <p>{item.message || (split ? '割り勘' : '一括請求')}　1人 {yen(item.amount)}</p>
+        <h3>{t(closing ? 'endSplitQuestion' : 'chooseRemind')}</h3>
+        <p>{item.message || t(split ? 'splitBill' : 'groupRequest')}{'　'}{t('perPerson', { amount: formatAmount(item.amount) })}</p>
         {closing ? (
           <>
-            <p><strong>未回収 {ids.length}人分　{yen(item.amount * ids.length)}</strong></p>
-            <p>{ids.map(name).join('、')}</p>
-            <p>未回収のまま全体を終了します。残高や取引履歴は変わりません。終了後は支払いも再請求もできません。</p>
+            <p><strong>{t('uncollected', { count: ids.length, amount: formatAmount(item.amount * ids.length) })}</strong></p>
+            <p>{ids.map(name).join(t('listSeparator'))}</p>
+            <p>{t('endSplitNote')}</p>
           </>
         ) : (
           <>
-            <p>同じ金額とメッセージで、相手のお知らせに再表示します。請求額は増えません。</p>
+            <p>{t('remindNote')}</p>
             <div className="collection-select">
               <label>
                 <input type="checkbox" checked={unpaid.length > 0 && unpaid.every(id => ids.includes(id))}
                   disabled={busy} onChange={e => setIds(e.target.checked ? [...unpaid] : [])} />
-                未払い全員
+                {t('allUnpaid')}
               </label>
               {unpaid.map(id => (
                 <label key={id}>
                   <input type="checkbox" checked={ids.includes(id)} disabled={busy}
                     onChange={e => setIds(e.target.checked ? [...ids, id] : ids.filter(other => other !== id))} />
                   <span>{name(id)}
-                    {item.reminders?.[id] && <small>前回の再請求　{formatDate(item.reminders[id])}</small>}
+                    {item.reminders?.[id] && <small>{t('lastReminder', { date: formatDate(item.reminders[id]) })}</small>}
                   </span>
                 </label>
               ))}
             </div>
           </>
         )}
-        {(error || changed) && <p role="alert">{error || '支払い状況が変わりました。いったん戻って確認してください。'}</p>}
+        {(error || changed) && <p role="alert">{tText(error) || t('statusChanged')}</p>}
         <div className="dismiss-actions">
-          <button type="button" disabled={busy} onClick={() => dialog.current.close()}>戻る</button>
+          <button type="button" disabled={busy} onClick={() => dialog.current.close()}>{t('back')}</button>
           <button type="button" className="dismiss-ok" disabled={busy || !ids.length || changed}
             onClick={confirm}>
-            {busy ? '保存中…' : closing ? '全体を終了する' : ids.length + '人に再請求'}
+            {busy ? t('saving') : closing ? t('endAll') : t('remindPeople', { count: ids.length })}
           </button>
         </div>
       </dialog>

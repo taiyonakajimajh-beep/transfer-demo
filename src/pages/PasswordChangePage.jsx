@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import DigitInput from '../components/DigitInput.jsx'
 import { PASSWORD_LENGTH } from '../lib/password.js'
+import { useI18n } from '../i18n/useI18n.js'
 import './LoginPage.css'
 import './PasswordChangePage.css'
 
 // パスワード変更画面（設定メニューの「パスワード変更」から開く）
 // onSubmit(current, next) … 変えられたら null、変えられなければエラーの文言を返す
 export default function PasswordChangePage({ onSubmit, onBack }) {
+  const { t, tText } = useI18n()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -21,7 +23,7 @@ export default function PasswordChangePage({ onSubmit, onBack }) {
     event.preventDefault()
     if (!isFilled) return
     if (next !== confirm) {
-      setError('新しいパスワードと確認用のパスワードが一致しません。')
+      setError(t('passwordMismatch'))
       return
     }
     const failure = onSubmit(current, next)
@@ -36,9 +38,9 @@ export default function PasswordChangePage({ onSubmit, onBack }) {
     return (
       <main className="home password-change">
         <section className="password-done" aria-live="polite">
-          <h1>パスワードを変更しました</h1>
-          <p>次にログインするときから、新しいパスワードを使ってください。</p>
-          <button type="button" className="login-submit" onClick={onBack}>口座ホームへ戻る</button>
+          <h1>{t('passwordChanged')}</h1>
+          <p>{t('passwordChangedNote')}</p>
+          <button type="button" className="login-submit" onClick={onBack}>{t('backToAccountHome')}</button>
         </section>
       </main>
     )
@@ -53,7 +55,7 @@ export default function PasswordChangePage({ onSubmit, onBack }) {
         className="login-input"
         type={show ? 'text' : 'password'}
         autoComplete={autoComplete}
-        placeholder={`数字${PASSWORD_LENGTH}桁`}
+        placeholder={t('passwordDigits', { count: PASSWORD_LENGTH })}
         maxLength={PASSWORD_LENGTH}
         value={value}
         onValueChange={digits => {
@@ -68,19 +70,19 @@ export default function PasswordChangePage({ onSubmit, onBack }) {
   return (
     <main className="home password-change">
       <header className="heading">
-        <button type="button" className="password-back" onClick={onBack}>← 口座ホーム</button>
+        <button type="button" className="password-back" onClick={onBack}>← {t('home')}</button>
       </header>
 
       <div className="password-title">
-        <h1>パスワード変更</h1>
+        <h1>{t('changePassword')}</h1>
         {/* 入力した数字の表示・非表示（3つまとめて） */}
         <button
           type="button"
           className="login-eye password-eye"
           onClick={() => setShow(!show)}
-          aria-label={show ? 'パスワードを隠す' : 'パスワードを表示'}
+          aria-label={t(show ? 'hidePassword' : 'showPassword')}
           aria-pressed={show}
-          title={show ? 'パスワードを隠す' : 'パスワードを表示'}
+          title={t(show ? 'hidePassword' : 'showPassword')}
         >
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
             fill="none" stroke="currentColor" strokeWidth="2"
@@ -93,14 +95,14 @@ export default function PasswordChangePage({ onSubmit, onBack }) {
       </div>
 
       <form onSubmit={handleSubmit}>
-        {field('password-current', '今のパスワード', current, setCurrent, 'current-password')}
-        {field('password-new', '新しいパスワード', next, setNext, 'new-password')}
-        {field('password-confirm', '新しいパスワード（確認）', confirm, setConfirm, 'new-password')}
+        {field('password-current', t('currentPassword'), current, setCurrent, 'current-password')}
+        {field('password-new', t('newPassword'), next, setNext, 'new-password')}
+        {field('password-confirm', t('confirmPassword'), confirm, setConfirm, 'new-password')}
 
-        <p id="password-change-error" className="login-error" aria-live="polite">{error}</p>
+        <p id="password-change-error" className="login-error" aria-live="polite">{tText(error)}</p>
 
         <button type="submit" className="login-submit" disabled={!isFilled}>
-          パスワードを変更する
+          {t('changePasswordButton')}
         </button>
       </form>
     </main>

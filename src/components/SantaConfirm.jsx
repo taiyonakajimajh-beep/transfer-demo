@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useSeasonal } from '../lib/seasonal.js'
 import { snowSeason } from '../lib/snowSeason.js'
 import { UserIcon } from './icons.jsx'
-import { yen } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 import './SantaConfirm.css'
 
 const WAIT_MS = 5000
@@ -13,9 +13,10 @@ export default function SantaConfirm({
   recipient, amount, balance, message, onEdit, onConfirm,
   requestHash = null, payerName,
 }) {
+  const { t, money } = useI18n()
   const isPayment = requestHash !== null
-  const action = isPayment ? '支払い' : '送金'
-  const backLabel = isPayment ? '請求内容に戻る' : '入力画面に戻る'
+  // 対応表の名前の先頭（送金なら sendReview、支払いなら payReview のように使い分ける）
+  const kind = isPayment ? 'pay' : 'send'
   const expectedHash = requestHash ?? ('#send/' + recipient.id)
   const [phase, setPhase] = useState('ready')
   const [elapsed, setElapsed] = useState(0)
@@ -96,35 +97,34 @@ export default function SantaConfirm({
 
   const stopped = phase === 'cancelled'
   const note = waiting
-    ? '赤いゲージが右端に届くまで取り消せます。'
-    : stopped ? (isPayment ? '支払いを取り消しました。請求は未払いのままです。'
-      : '送金を取り消しました。残高と履歴は変わりません。')
-    : short ? (isPayment ? '残高が不足しています。' : '残高が不足しています。金額を修正してください。')
-    : '押してから5秒後に確定します。その間は同じボタンで取り消せます。'
+    ? t('waitingNote')
+    : stopped ? t(kind + 'CancelledNote')
+    : short ? t(isPayment ? 'insufficient' : 'sendShortNote')
+    : t('readyNote')
 
   return (
     <main className="home santa-review">
       <header>
         <h1 tabIndex={-1} ref={heading} aria-live="polite">
-          {action}{waiting ? 'の確定待ち' : stopped ? 'を取り消しました' : '内容の確認'}
+          {t(kind + (waiting ? 'Waiting' : stopped ? 'Cancelled' : 'Review'))}
         </h1>
       </header>
       <div className="profile santa-recipient">
         <span className="avatar" aria-hidden="true"><UserIcon user={recipient} /></span>
         <div>
-          {isPayment && <small>支払い先</small>}
-          <strong>{recipient.name} さん</strong>
-          <small>口座番号　•••• {String(recipient.kozaBango).slice(-4)}</small>
+          {isPayment && <small>{t('payTo')}</small>}
+          <strong>{t('personName', { name: recipient.name })}</strong>
+          <small>{t('accountNumber')}{'　'}•••• {String(recipient.kozaBango).slice(-4)}</small>
         </div>
       </div>
       <div className="santa-total">
-        {action}金額
-        <strong>{yen(amount)}</strong>
+        {t(kind + 'Total')}
+        <strong>{money(amount)}</strong>
       </div>
-      {isPayment && <div className="santa-row">支払う人<b>{payerName} さん</b></div>}
-      <div className="santa-row">{action}前の残高<b>{yen(balance)}</b></div>
-      <div className="santa-row">{action}後の残高（予定）<b>{short ? '―' : yen(balance - amount)}</b></div>
-      {message && <div className="santa-row">{isPayment ? '請求メッセージ' : 'メッセージ（確認用）'}<b>{message}</b></div>}
+      {isPayment && <div className="santa-row">{t('payer')}<b>{t('personName', { name: payerName })}</b></div>}
+      <div className="santa-row">{t(kind + 'Before')}<b>{money(balance)}</b></div>
+      <div className="santa-row">{t(kind + 'After')}<b>{short ? '―' : money(balance - amount)}</b></div>
+      {message && <div className="santa-row">{t(kind + 'Message')}<b>{message}</b></div>}
 
       <div className="santa-stage">
         {/* 12月で、設定メニューの「冬の演出」がオンのときだけサンタを出す */}
@@ -137,14 +137,14 @@ export default function SantaConfirm({
           {waiting && <span className="santa-fill" aria-hidden="true"
             style={{ transform: 'scaleX(' + elapsed / WAIT_MS + ')' }} />}
           <span>
-            {waiting ? action + 'を取り消す' : stopped ? backLabel : isPayment ? '支払う' : '送金する'}
+            {t(waiting ? kind + 'Cancel' : stopped ? kind + 'Back' : isPayment ? 'pay' : 'sendMoney')}
           </span>
-          {waiting && <span className="santa-clock">残り{remaining}秒</span>}
+          {waiting && <span className="santa-clock">{t('secondsLeft', { seconds: remaining })}</span>}
         </button>
       </div>
       <p id="santa-note" role="status">{note}</p>
       {!waiting && !stopped && <button type="button" className="santa-edit" onClick={onEdit}>
-        {isPayment ? backLabel : '内容を修正する'}
+        {t(isPayment ? 'payBack' : 'editTransfer')}
       </button>}
     </main>
   )

@@ -4,7 +4,8 @@ import CollectionActions from '../components/CollectionActions.jsx'
 import { UserIcon } from '../components/icons.jsx'
 import { requestStatus } from '../lib/requestStatus.js'
 import { requestHash } from '../lib/createRequestLink.js'
-import { formatDate, yen } from '../lib/format.js'
+import { formatAmount, formatDate } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 
 // 最初に表示する件数。これより多いときは「もっと見る」で開く
 const FIRST_COUNT = 3
@@ -17,6 +18,7 @@ const isLinkRequest = item => !item.toId && !item.group
 // onHide(requestId)   … 支払い済みの請求を一覧から削除する（渡されたときだけボタンを出す）
 // onCancel(requestId) … まだ支払われていない請求を取り消す（渡されたときだけボタンを出す）
 export default function RequestStatusList({ requests, users, onCollection, onHide, onCancel }) {
+  const { t, tText, money } = useI18n()
   // 「もっと見る」で全部を開いているか
   const [expanded, setExpanded] = useState(false)
   // 確認を出している請求と、その操作（'hide' = 一覧から削除、'cancel' = 取り消す）
@@ -32,7 +34,7 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
       setCopiedId(item.requestId)
     } catch {
       // クリップボードが使えないときは、リンクをそのまま見せてコピーしてもらう
-      window.prompt('このリンクをコピーしてください', link)
+      window.prompt(t('copyThisLink'), link)
     }
   }
 
@@ -51,7 +53,7 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
               <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
               <span className="status-mark" aria-hidden="true">{marks[kind]}</span>
             </span>
-            <span>{person?.name ?? '不明なユーザー'}</span>
+            <span>{person?.name ?? t('unknownUser')}</span>
           </li>
         )
       })}
@@ -59,7 +61,7 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
   )
 
   if (requests.length === 0) {
-    return <p className="status-empty">現在、表示する請求はありません。</p>
+    return <p className="status-empty">{t('noMyRequests')}</p>
   }
 
   // 閉じているときは新しい順に FIRST_COUNT 件だけ出す
@@ -82,61 +84,61 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
             {/* ① 請求の情報 */}
             <div className="status-summary">
               <p className="status-amount">
-                {item.group && (item.group.mode === 'split' ? '割り勘 ' : '一括請求 ')}
-                {yen(item.amount * (item.group ? targetCount : 1))}
+                {item.group && t(item.group.mode === 'split' ? 'splitBill' : 'groupRequest') + ' '}
+                {money(item.amount * (item.group ? targetCount : 1))}
               </p>
-              <span className={'status-badge ' + status.key}>{status.label}</span>
+              <span className={'status-badge ' + status.key}>{tText(status.label)}</span>
             </div>
             <p className="status-date">{formatDate(item.createdAt)}</p>
             {item.message && <p className="status-message">{item.message}</p>}
 
             {item.group && (
               <div className="group-progress">
-                <p>1人 {yen(item.amount)} × {targetCount}人</p>
+                <p>{t('perPersonLine', { amount: formatAmount(item.amount), count: targetCount })}</p>
                 {cancelled.length > 0 && (
-                  <p>当初 {yen(item.group.total)} ／ キャンセル分 {yen(item.amount * cancelled.length)}</p>
+                  <p>{t('originalLine', { total: formatAmount(item.group.total), cancelled: formatAmount(item.amount * cancelled.length) })}</p>
                 )}
                 {item.group.mode === 'split' && (
-                  <p>合計金額 {yen(item.group.total)} ／ 自分の負担 {yen(item.group.mine)}{item.group.includeSelf === false && '（自分は割り勘に含めない）'}</p>
+                  <p>{t('totalLine', { total: formatAmount(item.group.total), mine: formatAmount(item.group.mine) })}{item.group.includeSelf === false && t('selfNotIncluded')}</p>
                 )}
                 {manual.length
-                  ? <p>回収済み {yen(total)} ／ 未回収 {yen(item.amount * manual.length)}</p>
-                  : <p>回収済み {yen(total)} ／ 残り {yen(item.amount * item.unpaidIds.length)}</p>}
+                  ? <p>{t('collectedUncollected', { total: formatAmount(total), rest: formatAmount(item.amount * manual.length) })}</p>
+                  : <p>{t('collectedRemaining', { total: formatAmount(total), rest: formatAmount(item.amount * item.unpaidIds.length) })}</p>}
                 {targetCount > 0 && !manual.length && (
-                  <progress aria-label="回収済みの人数" max={targetCount} value={paidIds.length} />
+                  <progress aria-label={t('collectedPeople')} max={targetCount} value={paidIds.length} />
                 )}
               </div>
             )}
 
             {cancelled.length > 0 && (
               <>
-                <h3 className="status-heading cancelled">キャンセル済み {cancelled.length}人</h3>
+                <h3 className="status-heading cancelled">{t('declinedCount', { count: cancelled.length })}</h3>
                 <PersonList ids={cancelled} kind="cancelled" />
               </>
             )}
 
             {manual.length > 0 && (
               <>
-                <h3 className="status-heading manual">未回収で終了 {manual.length}人</h3>
+                <h3 className="status-heading manual">{t('endedCount', { count: manual.length })}</h3>
                 <PersonList ids={manual} kind="manual" />
-                <p className="status-date">{formatDate(item.endedAt)} に割り勘を終了しました</p>
+                <p className="status-date">{t('splitEndedAt', { date: formatDate(item.endedAt) })}</p>
               </>
             )}
 
             {/* ② 支払済みアカウント */}
             {/* 支払った人がいるときだけ緑にする（0人のときはふつうの見出しの色） */}
             <h3 className={'status-heading' + (paidIds.length > 0 ? ' paid' : '')}>
-              支払済み {paidIds.length}人
-              {paidIds.length > 0 && <span>（合計 {yen(total)}）</span>}
+              {t('paidCount', { count: paidIds.length })}
+              {paidIds.length > 0 && <span>{t('paidSum', { amount: formatAmount(total) })}</span>}
             </h3>
             {paidIds.length === 0
-              ? targetCount > 0 && !manual.length && <p className="status-none">まだ支払いはありません。</p>
+              ? targetCount > 0 && !manual.length && <p className="status-none">{t('nobodyPaid')}</p>
               : <PersonList ids={paidIds} kind="paid" />}
 
             {/* 請求が届いているが、まだ払っていない人 */}
             {item.unpaidIds.length > 0 && (
               <>
-                <h3 className="status-heading unpaid">未払い {item.unpaidIds.length}人</h3>
+                <h3 className="status-heading unpaid">{t('unpaidCount', { count: item.unpaidIds.length })}</h3>
                 <PersonList ids={item.unpaidIds} kind="unpaid" />
               </>
             )}
@@ -144,18 +146,18 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
             {item.group ? (
               <CollectionActions item={item} users={users} onCollection={onCollection} />
             ) : confirming?.id === item.requestId ? (
-              <div className="status-hide-confirm" role="group" aria-label={confirming.kind === 'cancel' ? '取り消しの確認' : '一覧から削除の確認'}>
+              <div className="status-hide-confirm" role="group" aria-label={t(confirming.kind === 'cancel' ? 'confirmWithdraw' : 'confirmRemove')}>
                 <p>
                   {confirming.kind !== 'cancel'
-                    ? 'この請求を一覧から削除しますか？'
+                    ? t('removeQuestion')
                     // リンクで送った請求と、アプリの中で送った請求で説明を変える
                     : isLinkRequest(item)
-                      ? 'この請求を取り消しますか？取り消すと、リンクからは支払えなくなります。'
-                      : 'この請求を取り消しますか？取り消すと、相手はこの請求に支払えなくなります。'}
+                      ? t('withdrawLinkQuestion')
+                      : t('withdrawQuestion')}
                 </p>
                 <div>
                   <button type="button" className="status-hide-cancel" onClick={() => setConfirming(null)}>
-                    やめる
+                    {t('stop')}
                   </button>
                   <button
                     type="button"
@@ -166,14 +168,14 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
                       else onHide(item.requestId)
                     }}
                   >
-                    {confirming.kind === 'cancel' ? '取り消す' : '削除する'}
+                    {t(confirming.kind === 'cancel' ? 'withdraw' : 'delete')}
                   </button>
                 </div>
               </div>
             ) : status.key === 'paid' ? (
               onHide && (
                 <button type="button" className="status-hide" onClick={() => setConfirming({ id: item.requestId, kind: 'hide' })}>
-                  一覧から削除
+                  {t('removeFromList')}
                 </button>
               )
             ) : (
@@ -181,17 +183,17 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
                 <div className="collection-buttons">
                   {isLinkRequest(item) && (
                     <button type="button" className="status-copy" onClick={() => copyLink(item)}>
-                      リンクをもう一度コピー
+                      {t('copyLinkAgain')}
                     </button>
                   )}
                   {onCancel && (
                     <button type="button" onClick={() => setConfirming({ id: item.requestId, kind: 'cancel' })}>
-                      取り消す
+                      {t('withdraw')}
                     </button>
                   )}
                 </div>
                 {copiedId === item.requestId && (
-                  <p className="collection-notice" role="status">コピーしました</p>
+                  <p className="collection-notice" role="status">{t('copied')}</p>
                 )}
               </>
             )}
@@ -203,7 +205,7 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
     {/* 件数が多いときの開く・閉じるボタン */}
     {hiddenCount > 0 && (
       <button type="button" className="status-more" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? '閉じる ↑' : `もっと見る（あと${hiddenCount}件） ↓`}
+        {expanded ? t('showLess') : t('showMoreCount', { count: hiddenCount })}
       </button>
     )}
     </>
