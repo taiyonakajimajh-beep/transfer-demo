@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import './RequestStatusPage.css'
-import CollectionActions from './CollectionActions.jsx'
-import { UserIcon } from '../icons.jsx'
-import { requestStatus } from '../requestStatus.js'
-import { requestHash } from '../createRequestLink.js'
-import { formatDate, yen } from '../format.js'
+import CollectionActions from '../components/CollectionActions.jsx'
+import { UserIcon } from '../components/icons.jsx'
+import { requestStatus } from '../lib/requestStatus.js'
+import { requestHash } from '../lib/createRequestLink.js'
+import { formatDate, yen } from '../lib/format.js'
 
 // 最初に表示する件数。これより多いときは「もっと見る」で開く
 const FIRST_COUNT = 3

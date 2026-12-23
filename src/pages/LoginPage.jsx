@@ -1,8 +1,8 @@
-import DigitInput from '../DigitInput.jsx'
+import DigitInput from '../components/DigitInput.jsx'
 import { useEffect, useState } from 'react'
 import './LoginPage.css'
-import ThemeButton from '../ThemeButton.jsx'
-import AdBanner from '../AdBanner.jsx'
+import ThemeButton from '../components/ThemeButton.jsx'
+import AdBanner from '../components/AdBanner.jsx'
 
 // この回数パスワードを間違えると、その口座をロックする
 const LOCK_LIMIT = 5

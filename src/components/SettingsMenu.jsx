@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { useTheme } from './theme.js'
-import { setSeasonal, useSeasonal } from './seasonal.js'
-import { snowSeason } from './snowSeason.js'
+import { useTheme } from '../lib/theme.js'
+import { setSeasonal, useSeasonal } from '../lib/seasonal.js'
+import { snowSeason } from '../lib/snowSeason.js'
 import './SettingsMenu.css'
 
 // 口座ホーム右上の設定ボタン（歯車）と、押すと開くメニュー

@@ -1,4 +1,4 @@
-import { useTheme } from './theme.js'
+import { useTheme } from '../lib/theme.js'
 
 export default function ThemeButton() {
   const [dark, toggleTheme] = useTheme()

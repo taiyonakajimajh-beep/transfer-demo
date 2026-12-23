@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import TransferPage from './TransferPage.jsx'
 import AddRecipientPage from './AddRecipientPage.jsx'
 import './SendPage.css'
-import { UserIcon } from '../icons.jsx'
-import { yen } from '../format.js'
+import { UserIcon } from '../components/icons.jsx'
+import { yen } from '../lib/format.js'
 
 export default function SendPage({ currentUser, users, onAddRecipient, transactions, onTransfer, onBack }) {
   const [hash, setHash] = useState(window.location.hash)

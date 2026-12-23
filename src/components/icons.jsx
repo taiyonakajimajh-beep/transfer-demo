@@ -1,10 +1,10 @@
-import icon1 from './assets/icons/icon-1.png'
-import icon2 from './assets/icons/icon-2.png'
-import icon3 from './assets/icons/icon-3.png'
-import icon4 from './assets/icons/icon-4.png'
-import icon5 from './assets/icons/icon-5.png'
-import icon6 from './assets/icons/icon-6.png'
-import alexPhoto from './assets/icons/alex-smith.jpg'
+import icon1 from '../assets/icons/icon-1.png'
+import icon2 from '../assets/icons/icon-2.png'
+import icon3 from '../assets/icons/icon-3.png'
+import icon4 from '../assets/icons/icon-4.png'
+import icon5 from '../assets/icons/icon-5.png'
+import icon6 from '../assets/icons/icon-6.png'
+import alexPhoto from '../assets/icons/alex-smith.jpg'
 
 // 最初から用意されている画像の一覧（表示に使う）
 export const ICONS = [

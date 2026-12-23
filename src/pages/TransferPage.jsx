@@ -1,10 +1,10 @@
-import DigitInput from '../DigitInput.jsx'
+import DigitInput from '../components/DigitInput.jsx'
 import { useState } from 'react'
 import './TransferPage.css'
-import { UserIcon } from '../icons.jsx'
-import SantaConfirm from './SantaConfirm.jsx'
-import { TRANSFER_LIMIT, MESSAGE_LIMIT } from '../limits.js'
-import { formatAmount, yen } from '../format.js'
+import { UserIcon } from '../components/icons.jsx'
+import SantaConfirm from '../components/SantaConfirm.jsx'
+import { TRANSFER_LIMIT, MESSAGE_LIMIT } from '../lib/limits.js'
+import { formatAmount, yen } from '../lib/format.js'
 
 export default function TransferPage({ recipient, balance, onTransfer, onBack, onGoHome }) {
   const [amountInput, setAmountInput] = useState('')

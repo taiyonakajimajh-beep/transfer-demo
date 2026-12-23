@@ -1,9 +1,9 @@
-import DigitInput from '../DigitInput.jsx'
+import DigitInput from '../components/DigitInput.jsx'
 import { useState } from 'react'
 import './RequestPage.css'
-import { createRequestLink } from '../createRequestLink.js'
-import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
-import { yen } from '../format.js'
+import { createRequestLink } from '../lib/createRequestLink.js'
+import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../lib/limits.js'
+import { yen } from '../lib/format.js'
 
 export default function RequestPage({ requesterId, partner, onCreateRequest, onBack }) {
   const [amountInput, setAmountInput] = useState('')

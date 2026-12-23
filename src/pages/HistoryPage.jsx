@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import HistoryList, { sortByNewest } from '../HistoryList.jsx'
+import HistoryList, { sortByNewest } from '../components/HistoryList.jsx'
 import './HistoryPage.css'
-import { yen } from '../format.js'
+import { yen } from '../lib/format.js'
 
 // 絞り込みの選択肢（id は取引の type と同じ。'all' だけは全件）
 const FILTERS = [
