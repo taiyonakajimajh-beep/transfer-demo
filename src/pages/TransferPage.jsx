@@ -4,7 +4,7 @@ import './TransferPage.css'
 import { UserIcon } from '../components/icons.jsx'
 import SantaConfirm from '../components/SantaConfirm.jsx'
 import { TRANSFER_LIMIT, MESSAGE_LIMIT } from '../lib/limits.js'
-import { formatAmount, yen } from '../lib/format.js'
+import { yen } from '../lib/format.js'
 
 export default function TransferPage({ recipient, balance, onTransfer, onBack, onGoHome }) {
   const [amountInput, setAmountInput] = useState('')
@@ -97,15 +97,12 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
             </div>
           </section>
 
-          <section className="transfer-section" aria-labelledby="transfer-limit">
-            <h2 id="transfer-limit">送金上限額</h2>
-            <p className="transfer-limit">
-              {formatAmount(TRANSFER_LIMIT)}<span>円</span>
-            </p>
-          </section>
-
           <section className="transfer-section">
-            <h2><label htmlFor="transfer-amount">送金金額</label></h2>
+            {/* 上限額は残高の計算に見えないよう、見出しの右に離して出す */}
+            <div className="transfer-amount-heading">
+              <h2><label htmlFor="transfer-amount">送金金額</label></h2>
+              <span id="transfer-limit">1回 {yen(TRANSFER_LIMIT)}まで</span>
+            </div>
             <div className={'transfer-input' + (isOver ? ' error' : '')}>
               <DigitInput
                 id="transfer-amount"
@@ -113,10 +110,23 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
                 placeholder="金額"
                 value={amountInput}
                 onValueChange={handleChange}
-                aria-describedby="transfer-error"
+                aria-describedby="transfer-limit transfer-error"
               />
               <span>円</span>
             </div>
+            {/* 今の残高と、送れる金額を入れたときだけ送金後の残高 */}
+            <dl className="transfer-balance">
+              <div>
+                <dt>今の残高</dt>
+                <dd>{yen(balance)}</dd>
+              </div>
+              {isValid && (
+                <div className="transfer-balance-after">
+                  <dt>送金後の残高</dt>
+                  <dd>{yen(balance - amount)}</dd>
+                </div>
+              )}
+            </dl>
             <p id="transfer-error" className="transfer-error" aria-live="polite">
               {isOver && `送金上限額（${yen(TRANSFER_LIMIT)}）を超えています。`}
               {!isOver && isShort && '残高が不足しています。'}
