@@ -1,4 +1,5 @@
-import { historyFor, receivedRequestsFor } from './payment.js'
+import { historyFor, receivedRequestsFor, requestStatusFor } from './payment.js'
+import { isSplitCompleted } from './requestStatus.js'
 // お知らせ（通知）の一覧と、既読の管理
 
 // ユーザーごとに「既読にしたお知らせの id」を保存するキー
@@ -60,8 +61,23 @@ export function dismissRequest(userId, requestId, storage) {
 //   date  … ISO 形式の日時（並べ替えと表示に使う）
 //   title … 1行目に太字で出す見出し
 //   body  … 2行目に出す説明（省略可）
-export function notificationsFor(data, userId) {
+export function notificationsFor(data, userId, myRequests = requestStatusFor(data, userId)) {
   const list = []
+
+  // 最後の入金と同じ日時で、個別の入金通知より先に表示する。
+  for (const item of myRequests) {
+    if (!isSplitCompleted(item)) continue
+    const total = item.payments.reduce((sum, payment) => sum + payment.amount, 0)
+    const lastPayment = item.payments.reduce((latest, payment) =>
+      Date.parse(payment.date) > Date.parse(latest.date) ? payment : latest
+    )
+    list.push({
+      id: 'split-completed:' + item.requestId,
+      date: lastPayment.date,
+      title: '🎉 割り勘の支払いが全員分完了しました！',
+      body: `${item.message || '割り勘'}　${item.payments.length}人から合計${total.toLocaleString('ja-JP')}円を回収しました。`,
+    })
+  }
 
   // 自分あてに送金された（お金を受け取った）ことをお知らせにする
   // ※ 届いた請求は「支払いが必要な請求」として別に表示する（receivedRequestsFor）
