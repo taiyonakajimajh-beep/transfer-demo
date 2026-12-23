@@ -5,7 +5,7 @@ import { createRequestLink } from '../lib/createRequestLink.js'
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../lib/limits.js'
 import { yen } from '../lib/format.js'
 
-export default function RequestPage({ requesterId, partner, onCreateRequest, onBack }) {
+export default function RequestPage({ requesterId, partner, onCreateRequest, onBack, onHome }) {
   const [amountInput, setAmountInput] = useState('')
   const isOver = Number(amountInput) > REQUEST_LIMIT
   const isValid = amountInput !== '' &&
@@ -18,16 +18,23 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
 
   // 請求リンクを作ってクリップボードにコピーする
   const handleCopy = async () => {
-    let link
-    try {
-      link = requestLink || createRequestLink({ amount: amountInput, message, requesterId })
-    } catch (error) {
-      setNotice(error.message)
-      return
+    let link = requestLink
+    // 新しく作るときだけ、請求として記録する。
+    // 相手に送るリンクは、記録した請求の合言葉だけが入ったもの（金額やメッセージは載せない）
+    if (!link) {
+      let draft
+      try {
+        draft = createRequestLink({ amount: amountInput, message, requesterId })
+      } catch (error) {
+        setNotice(error.message)
+        return
+      }
+      link = onCreateRequest(draft)
+      if (!link) {
+        setNotice('請求を記録できませんでした。もう一度お試しください。')
+        return
+      }
     }
-
-    // 新しく作ったリンクのときだけ、請求として記録する
-    if (!requestLink) onCreateRequest(link)
     try {
       setRequestLink(link)
       await navigator.clipboard.writeText(link)
@@ -113,6 +120,13 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
       <p className="request-copied" aria-live="polite">
         {notice}
       </p>
+
+      {/* リンクを作ってコピーしたあとは、口座ホームへ戻れるようにする */}
+      {requestLink && onHome && (
+        <button type="button" className="request-home" onClick={onHome}>
+          口座ホームへ戻る
+        </button>
+      )}
     </main>
   )
 }

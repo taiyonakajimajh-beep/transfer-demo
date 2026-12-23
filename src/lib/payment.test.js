@@ -67,7 +67,8 @@ test('宛先を記録し、届いた請求として取り出せる', () => {
 
 test('請求の記録から作り直したアドレスで、同じ請求として読み取れる', () => {
   const saved = recordRequest({ ...data, requests: [] }, bill, '1').requests[0]
-  const reopened = parseRequest(requestHash(saved), data.userTable)
+  // アドレスは合言葉だけになったので、保存してある請求の記録と照らし合わせて読む
+  const reopened = parseRequest(requestHash(saved), data.userTable, [saved])
   assert.equal(reopened.requestId, saved.requestId)
   assert.equal(reopened.amount, 3000)
   assert.equal(reopened.message, '食事 & 飲み物')
