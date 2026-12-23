@@ -84,3 +84,24 @@ html[data-theme="dark"] .group-screen {
 .status-card .group-progress { margin: 10px 0; }
 .status-card .group-progress progress { display: block; width: 100%; height: 12px; accent-color: #168460; margin-top: 5px; }
 .status-card .group-progress p { font-size: .86rem; line-height: 1.6; }
+
+/* 「合計金額」の見出しと、そのすぐ右の「自分も割り勘に含める」 */
+.group-value-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 20px 0 8px;
+}
+.group-value-head h2 { margin: 0; }
+.group-include-self {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.group-include-self input { width: 18px; height: 18px; margin: 0; accent-color: #ac0025; }
+html[data-theme="dark"] .group-include-self input { accent-color: var(--accent); }

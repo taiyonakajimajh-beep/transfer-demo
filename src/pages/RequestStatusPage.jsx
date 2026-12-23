@@ -97,7 +97,7 @@ export default function RequestStatusList({ requests, users, onHide, onCancel })
               <div className="group-progress">
                 <p>1人 {yen(item.amount)} × {item.receivedBy.length}人</p>
                 {item.group.mode === 'split' && (
-                  <p>総額 {yen(item.group.total)} ／ 自分 {yen(item.group.mine)}</p>
+                  <p>合計金額 {yen(item.group.total)} ／ 自分の負担 {yen(item.group.mine)}{item.group.includeSelf === false && '（自分は割り勘に含めない）'}</p>
                 )}
                 <p>回収済み {yen(total)} ／ 残り {yen(item.amount * item.unpaidIds.length)}</p>
                 <progress aria-label="回収済みの人数" max={item.receivedBy.length} value={paidIds.length} />
