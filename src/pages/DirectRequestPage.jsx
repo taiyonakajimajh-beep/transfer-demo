@@ -86,7 +86,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
           <p>
             {sent.name}さんに{sent.amount.toLocaleString('ja-JP')}円を請求しました。
             <br />
-            支払われたかどうかは「請求状況を確認」で見られます。
+            支払われたかどうかは、口座ホームのベルのマーク（お知らせ）にある「自分が出した請求」で見られます。
           </p>
           <button type="button" className="request-copy" onClick={onHome}>
             口座ホームへ戻る

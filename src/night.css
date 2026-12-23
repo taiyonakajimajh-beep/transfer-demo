@@ -70,7 +70,7 @@ html[data-theme="dark"] .home :is(
   background: var(--soft);
 }
 html[data-theme="dark"] .home :is(
-  .history-more, .request-status-button, .login-hint-reset,
+  .history-more, .login-hint-reset,
   .history-actions button:last-child
 ) {
   background: transparent;
@@ -78,7 +78,7 @@ html[data-theme="dark"] .home :is(
   border-color: var(--accent);
 }
 html[data-theme="dark"] .home :is(
-  .theme-button, .logout-button, .history-more, .request-status-button,
+  .theme-button, .logout-button, .history-more,
   .recipients a, .history-actions button:last-child
 ):hover { background: #522c3b; }
 html[data-theme="dark"] .home .recipients a:focus-visible {
