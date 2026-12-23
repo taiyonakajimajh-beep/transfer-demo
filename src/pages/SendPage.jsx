@@ -3,9 +3,11 @@ import TransferPage from './TransferPage.jsx'
 import AddRecipientPage from './AddRecipientPage.jsx'
 import './SendPage.css'
 import { UserIcon } from '../components/icons.jsx'
-import { yen } from '../lib/format.js'
+import { formatAmount } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 
 export default function SendPage({ currentUser, users, onAddRecipient, transactions, onTransfer, onBack }) {
+  const { t } = useI18n()
   const [hash, setHash] = useState(window.location.hash)
 
   useEffect(() => {
@@ -48,11 +50,11 @@ export default function SendPage({ currentUser, users, onAddRecipient, transacti
   return (
     <main className="home send">
       <header className="heading">
-        <button className="send-back" onClick={() => { window.location.hash = ''; onBack() }}>← 口座ホーム</button>
+        <button className="send-back" onClick={() => { window.location.hash = ''; onBack() }}>← {t('home')}</button>
       </header>
-      <h1>送金相手を選択</h1>
-      <a className="recipient-add" href="#add-recipient">＋ 新しい送金相手を追加</a>
-      {!recipients.length && <p className="notice">登録済みの送金相手はいません。</p>}
+      <h1>{t('chooseRecipient')}</h1>
+      <a className="recipient-add" href="#add-recipient">{t('addRecipient')}</a>
+      {!recipients.length && <p className="notice">{t('noRecipients')}</p>}
       <ul className="recipients">
         {recipients.map(person => {
           const entry = latest.get(person.id)
@@ -64,8 +66,7 @@ export default function SendPage({ currentUser, users, onAddRecipient, transacti
                   {person.name}
                   {entry && (
                     <small>
-                      {yen(entry.amount)}を
-                      {entry.type === 'sent' ? '送金しました。' : '受け取りました。'}
+                      {t(entry.type === 'sent' ? 'lastSent' : 'lastReceived', { amount: formatAmount(entry.amount) })}
                     </small>
                   )}
                 </span>

@@ -2,9 +2,11 @@ import { useState } from 'react'
 import SantaConfirm from '../components/SantaConfirm.jsx'
 import './PaymentPage.css'
 import { UserIcon } from '../components/icons.jsx'
-import { yen } from '../lib/format.js'
+import { formatAmount } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 
 export default function PaymentPage({ request, payer, requester, paid, cancelled = false, declined = false, completed, onPay, onHome }) {
+  const { t, money } = useI18n()
   const [failed, setFailed] = useState(false)
   const [reviewing, setReviewing] = useState(false)
   const [processing, setProcessing] = useState(false)
@@ -18,9 +20,9 @@ export default function PaymentPage({ request, payer, requester, paid, cancelled
   if (completed) {
     return (
       <main className="home payment">
-        <header className="heading"><h1>終了した割り勘</h1></header>
-        <p className="notice" role="status">請求者が割り勘を終了しました。この請求からは支払えません。</p>
-        <button type="button" onClick={onHome}>ホームに戻る</button>
+        <header className="heading"><h1>{t('splitEndedTitle')}</h1></header>
+        <p className="notice" role="status">{t('splitEndedNote')}</p>
+        <button type="button" onClick={onHome}>{t('returnHome')}</button>
       </main>
     )
   }
@@ -28,9 +30,9 @@ export default function PaymentPage({ request, payer, requester, paid, cancelled
   if (declined) {
     return (
       <main className="home payment">
-        <header className="heading"><h1>キャンセル済み</h1></header>
-        <p className="notice" role="status">この一括請求はお知らせから断ったため、支払えません。</p>
-        <button type="button" onClick={onHome}>ホームに戻る</button>
+        <header className="heading"><h1>{t('declinedTitle')}</h1></header>
+        <p className="notice" role="status">{t('declinedNote')}</p>
+        <button type="button" onClick={onHome}>{t('returnHome')}</button>
       </main>
     )
   }
@@ -39,11 +41,11 @@ export default function PaymentPage({ request, payer, requester, paid, cancelled
   if (cancelled && !paid) {
     return (
       <main className="home payment">
-        <header className="heading"><h1>取り消された請求</h1></header>
+        <header className="heading"><h1>{t('withdrawnTitle')}</h1></header>
         <p className="notice" role="status">
-          この請求は、請求した人によって取り消されました。このリンクからは支払えません。
+          {t('withdrawnNote')}
         </p>
-        <button type="button" onClick={onHome}>ホームに戻る</button>
+        <button type="button" onClick={onHome}>{t('returnHome')}</button>
       </main>
     )
   }
@@ -52,17 +54,17 @@ export default function PaymentPage({ request, payer, requester, paid, cancelled
   if (paid && paid.ownerId !== payer.id) {
     return (
       <main className="home payment">
-        <header className="heading"><h1>支払い済みの請求</h1></header>
+        <header className="heading"><h1>{t('paidByOtherTitle')}</h1></header>
         <p className="notice" role="status">
-          この請求はすでに支払い済みです。このリンクからは支払えません。
+          {t('paidByOtherNote')}
         </p>
-        <button type="button" onClick={onHome}>ホームに戻る</button>
+        <button type="button" onClick={onHome}>{t('returnHome')}</button>
       </main>
     )
   }
 
   if (processing && !paid) {
-    return <main className="home payment" role="status">支払い状況を確認しています…</main>
+    return <main className="home payment" role="status">{t('payChecking')}</main>
   }
 
   // 5秒の猶予が終わったときだけ、請求情報を付けて支払う。
@@ -93,19 +95,19 @@ export default function PaymentPage({ request, payer, requester, paid, cancelled
   return (
     <main className="home payment">
       <header className="heading">
-        <h1>{!bill ? '無効な請求リンク' : paid ? '支払いが完了しました' : 'お支払い'}</h1>
+        <h1>{t(!bill ? 'payInvalid' : paid ? 'payDone' : 'payTitle')}</h1>
       </header>
       {!bill ? (
-        <p className="notice" role="alert">請求内容を確認できません。リンクを確認してください。</p>
+        <p className="notice" role="alert">{t('payInvalidNote')}</p>
       ) : (
         <>
           <div className="profile">
             <span className="avatar" aria-hidden="true"><UserIcon user={payer} /></span>
-            <div><h2>{payer.name}</h2><p>口座残高　{yen(payer.zandaka)}</p></div>
+            <div><h2>{payer.name}</h2><p>{t('accountBalance')}{'　'}{money(payer.zandaka)}</p></div>
           </div>
           <section className="balance">
-            <h2>{requester.name}さんへの{paid ? '支払い額' : 'お支払い'}</h2>
-            <p className="amount">{yen(bill.amount)}</p>
+            <h2>{t(paid ? 'paidTo' : 'paymentTo', { name: requester.name })}</h2>
+            <p className="amount">{money(bill.amount)}</p>
             {bill.message && <p className="payment-message">{bill.message}</p>}
           </section>
           {canPay ? (
@@ -116,20 +118,20 @@ export default function PaymentPage({ request, payer, requester, paid, cancelled
               setReviewing(true)
             }}>
               <p className="notice" aria-live="polite">
-                {failed ? '支払いに失敗しました。画面を再読み込みしてください。'
-                  : short ? '残高が不足しています。'
-                  : '支払い後の残高　' + yen(payer.zandaka - bill.amount)}
+                {failed ? t('payFailed')
+                  : short ? t('insufficient')
+                  : t('payAfterBalance', { amount: formatAmount(payer.zandaka - bill.amount) })}
               </p>
-              <button className="pay" disabled={short}>支払い内容を確認する</button>
+              <button className="pay" disabled={short}>{t('reviewPayment')}</button>
             </form>
           ) : (
             <p className="notice" role="status">
-              {paid ? 'この請求は支払い済みです。' : '自分の請求には支払えません。'}
+              {t(paid ? 'alreadyPaid' : 'ownRequest')}
             </p>
           )}
         </>
       )}
-      <button type="button" onClick={onHome}>{canPay ? 'キャンセル' : 'ホームに戻る'}</button>
+      <button type="button" onClick={onHome}>{t(canPay ? 'cancel' : 'returnHome')}</button>
     </main>
   )
 }

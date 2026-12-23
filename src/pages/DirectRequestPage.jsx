@@ -6,13 +6,15 @@ import './RequestPage.css'
 import './DirectRequestPage.css'
 import { findRecipient } from '../lib/recipients.js'
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../lib/limits.js'
-import { yen } from '../lib/format.js'
+import { formatAmount } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 
 // 相手を指定して請求を送る画面
 // candidates … 選べる相手（登録している送金先）
 // initialPartner … 最初から選んでおく相手（取引履歴から来たときなど。なければ null）
 // onSend(toId, amount, message) … 送れたら null、送れなければエラーの文言を返す
 export default function DirectRequestPage({ candidates, users, owner, onAddRecipient, initialPartner, onSend, onBack, onHome }) {
+  const { t, tText } = useI18n()
   const [partnerId, setPartnerId] = useState(initialPartner?.id ?? null)
   const [amountInput, setAmountInput] = useState('')
   const { digits, error: amountError } = parseAmount(amountInput)
@@ -31,8 +33,8 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
   const found = searched ? findRecipient(users, owner, number) : {}
   // 送金用の文言なので、自分の口座のときだけ請求用に言い換える
   const searchError = tooLong
-    ? '8桁以上の番号は入力できません。口座番号を確認してください。'
-    : found.error?.replace('送金', '請求')
+    ? t('accountTooLong')
+    : tText(found.error?.replace('送金', '請求'))
 
   // 8桁以上を貼り付けたときに、先頭7桁で別の口座を検索しないようにする。
   const changeNumber = digits => {
@@ -55,7 +57,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
   const chooseFound = () => {
     const { person, registered } = found
     if (remember && !registered && !onAddRecipient(person.id)) {
-      setError('相手を登録できませんでした。もう一度お試しください。')
+      setError(t('addPersonFailed'))
       return
     }
     setAddedPerson(person)
@@ -84,14 +86,14 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
     return (
       <main className="home request direct-request">
         <section className="direct-request-done" aria-live="polite">
-          <h1>請求を送りました</h1>
+          <h1>{t('requestSent')}</h1>
           <p>
-            {sent.name}さんに{yen(sent.amount)}を請求しました。
+            {t('requestSentText', { name: sent.name, amount: formatAmount(sent.amount) })}
             <br />
-            支払われたかどうかは、口座ホームのベルのマーク（お知らせ）にある「自分が出した請求」で見られます。
+            {t('requestSentHint')}
           </p>
           <button type="button" className="request-copy" onClick={onHome}>
-            口座ホームへ戻る
+            {t('backToAccountHome')}
           </button>
         </section>
       </main>
@@ -102,18 +104,18 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
     <main className="home request direct-request">
       <header className="heading">
         <button type="button" className="request-back" onClick={onBack}>
-          ← 請求方法を選ぶ
+          ← {t('requestChoice')}
         </button>
       </header>
 
-      <h1 className="request-title">相手を指定して請求</h1>
+      <h1 className="request-title">{t('directTitle')}</h1>
 
       <form onSubmit={handleSubmit}>
         <section className="request-section" aria-labelledby="direct-request-to">
-          <h2 id="direct-request-to">請求する相手</h2>
+          <h2 id="direct-request-to">{t('directTo')}</h2>
           {people.length === 0 ? (
             <p className="direct-request-empty">
-              送金先が登録されていません。「送金する」から口座番号で相手を追加してください。
+              {t('directEmpty')}
             </p>
           ) : (
             <ul className="direct-request-people">
@@ -131,7 +133,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
                     <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
                     <span className="direct-request-person-info">
                       <span className="direct-request-person-name">{person.name}</span>
-                      <span className="direct-request-person-account">口座番号　{person.kozaBango}</span>
+                      <span className="direct-request-person-account">{t('accountNumber')}{'　'}{person.kozaBango}</span>
                     </span>
                   </button>
                 </li>
@@ -142,11 +144,11 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
           {/* 新しい相手を口座番号で探して追加する */}
           {!adding ? (
             <button type="button" className="direct-request-add" onClick={() => setAdding(true)}>
-              ＋ 新しい相手を追加
+              {t('addPerson')}
             </button>
           ) : (
             <div className="direct-request-add-box">
-              <label htmlFor="direct-request-number">口座番号（7桁）</label>
+              <label htmlFor="direct-request-number">{t('accountNumber7')}</label>
               <div className="direct-request-search">
                 <DigitInput
                   id="direct-request-number"
@@ -154,7 +156,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
                   aria-invalid={!!searchError}
                   aria-describedby="direct-request-number-error"
                   autoComplete="off"
-                  placeholder="例：1234567"
+                  placeholder={t('accountExample')}
                   value={number}
                   onValueChange={changeNumber}
                   onPaste={event => {
@@ -171,7 +173,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
                     }
                   }}
                 />
-                <button type="button" onClick={searchNumber}>検索する</button>
+                <button type="button" onClick={searchNumber}>{t('search')}</button>
               </div>
               <div aria-live="polite">
                 <div id="direct-request-number-error">
@@ -182,7 +184,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
                     <span className="avatar" aria-hidden="true"><UserIcon user={found.person} /></span>
                     <span className="direct-request-person-info">
                       <span className="direct-request-person-name">{found.person.name}</span>
-                      <span className="direct-request-person-account">口座番号　{found.person.kozaBango}</span>
+                      <span className="direct-request-person-account">{t('accountNumber')}{'　'}{found.person.kozaBango}</span>
                     </span>
                     {!found.registered && (
                       <label className="direct-request-remember">
@@ -191,11 +193,11 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
                           checked={remember}
                           onChange={event => setRemember(event.target.checked)}
                         />
-                        送金相手にも登録する
+                        {t('alsoSaveRecipient')}
                       </label>
                     )}
                     <button type="button" className="direct-request-choose" onClick={chooseFound}>
-                      この人に請求する
+                      {t('requestThisPerson')}
                     </button>
                   </div>
                 )}
@@ -206,40 +208,40 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
                 setTooLong(false)
                 setSearched(false)
               }}>
-                やめる
+                {t('stop')}
               </button>
             </div>
           )}
         </section>
 
         <section className="request-section">
-          <h2><label htmlFor="direct-request-amount">請求金額</label></h2>
+          <h2><label htmlFor="direct-request-amount">{t('requestAmount')}</label></h2>
           <div className={'request-input' + (amountError || isOver ? ' error' : '')}>
             <AmountInput
               aria-invalid={!!amountError || isOver}
               id="direct-request-amount"
               type="text"
-              placeholder="金額"
+              placeholder={t('amountPlaceholder')}
               value={amountInput}
               onValueChange={text => {
                 setAmountInput(text)
                 setError('')
               }}
             />
-            <span>円</span>
+            <span>{t('yenUnit')}</span>
           </div>
           <p className="request-error" aria-live="polite">
-            {amountError}
-            {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
+            {tText(amountError)}
+            {isOver && t('overRequestLimit', { amount: formatAmount(REQUEST_LIMIT) })}
           </p>
         </section>
 
         <section className="request-section">
-          <h2><label htmlFor="direct-request-message">メッセージ（任意）</label></h2>
+          <h2><label htmlFor="direct-request-message">{t('messageOptional')}</label></h2>
           <textarea
             id="direct-request-message"
             className="request-message"
-            placeholder="例：飲み会代お願いします！"
+            placeholder={t('requestMessageExample')}
             value={message}
             onChange={(event) => {
               setMessage(event.target.value)
@@ -251,9 +253,9 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
         </section>
 
         <button type="submit" className="request-copy" disabled={!isValid}>
-          {partner ? `${partner.name}さんに請求を送る` : '請求を送る'}
+          {partner ? t('sendRequestTo', { name: partner.name }) : t('sendRequest')}
         </button>
-        <p className="request-error direct-request-error" aria-live="polite">{error}</p>
+        <p className="request-error direct-request-error" aria-live="polite">{tText(error)}</p>
       </form>
     </main>
   )

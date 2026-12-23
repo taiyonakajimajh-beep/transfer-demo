@@ -5,12 +5,14 @@ import HistoryList, { sortByNewest } from '../components/HistoryList.jsx'
 import SettingsMenu from '../components/SettingsMenu.jsx'
 import LogoutConfirm from '../components/LogoutConfirm.jsx'
 import { formatAmount } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 
 // 口座ホームに出す取引履歴の件数
 // 口座ホームに出す取引履歴の件数
 const RECENT_COUNT = 5
 
 export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout, onGoToIcon, onGoToHistory, onGoToNotifications, onGoToPassword, unreadCount = 0 }) {
+  const { t } = useI18n()
 
   const [visible, setVisible] = useState(true)
   // ログアウトの確認を出しているかどうか
@@ -25,14 +27,14 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
       <header className="heading">
         {/* 左側：見出しと、そのすぐ右に通知ボタン */}
         <div className="heading-left">
-          <h1>口座ホーム</h1>
+          <h1>{t('home')}</h1>
           {/* 通知ボタン（ベルのマーク）。未読があれば数を出す */}
           <button
             type="button"
             className="notify-button"
             onClick={onGoToNotifications}
-            aria-label={unreadCount > 0 ? `お知らせ（未読${unreadCount}件）` : 'お知らせ'}
-            title="お知らせ"
+            aria-label={unreadCount > 0 ? t('notificationsUnread', { count: unreadCount }) : t('notifications')}
+            title={t('notifications')}
           >
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
               fill="none" stroke="currentColor" strokeWidth="2"
@@ -53,36 +55,36 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
         </div>
       </header>
 
-      <section className="profile" aria-label="ユーザー情報">
+      <section className="profile" aria-label={t('userInfo')}>
         {/* アイコンを押すとアイコン選択画面へ */}
         <button
           type="button"
           className="avatar avatar-button"
           onClick={onGoToIcon}
-          aria-label="アイコンを変更"
-          title="アイコンを変更"
+          aria-label={t('changeIcon')}
+          title={t('changeIcon')}
         >
           <UserIcon user={user} />
         </button>
         <div>
           <h2>{user.name}</h2>
-          <p>口座番号　{user.kozaBango}</p>
+          <p>{t('accountNumber')}{'　'}{user.kozaBango}</p>
         </div>
       </section>
 
       <section className="balance" aria-labelledby="balance-title">
         <div className="heading">
-          <h2 id="balance-title">預金残高</h2>
+          <h2 id="balance-title">{t('balance')}</h2>
           <button type="button" onClick={() => setVisible(!visible)}>
-            {visible ? '残高を隠す' : '残高を表示'}
+            {t(visible ? 'hideBalance' : 'showBalance')}
           </button>
         </div>
         <p className="amount" aria-live="polite">
           {visible ? formatAmount(user.zandaka) : '•••••'}
-          <span>円</span>
+          <span>{t('yenUnit')}</span>
         </p>
       </section>
-      <p className="notice">練習用の架空の口座です。</p>
+      <p className="notice">{t('practiceNotice')}</p>
       <button
         type="button"
         className="send-button"
@@ -100,7 +102,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
           cursor: "pointer",
   }}
 >
-  送金する
+  {t('sendMoney')}
 </button>
 
 
@@ -110,15 +112,15 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
   className="request-button"
   onClick={() => onGoToRequest()}
 >
-  請求する
+  {t('requestMoney')}
 </button>
 
 
   {/* 取引履歴（最新5件） */}
     <section className="history" aria-labelledby="history-title">
-    <h2 id="history-title">取引履歴</h2>
+    <h2 id="history-title">{t('history')}</h2>
     {recentHistory.length === 0 ? (
-      <p className="history-empty">取引履歴はまだありません。</p>
+      <p className="history-empty">{t('historyEmpty')}</p>
     ) : (
       <>
         <HistoryList
@@ -130,7 +132,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
         />
         {/* 全件を表示する取引履歴ページへ */}
         <button type="button" className="history-more" onClick={onGoToHistory}>
-          すべての取引履歴を見る（全{history.length}件）
+          {t('viewAllHistory', { count: history.length })}
         </button>
       </>
     )}

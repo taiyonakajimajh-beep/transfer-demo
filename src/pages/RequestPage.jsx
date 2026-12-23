@@ -4,9 +4,11 @@ import { useState } from 'react'
 import './RequestPage.css'
 import { createRequestLink } from '../lib/createRequestLink.js'
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../lib/limits.js'
-import { yen } from '../lib/format.js'
+import { formatAmount } from '../lib/format.js'
+import { useI18n } from '../i18n/useI18n.js'
 
 export default function RequestPage({ requesterId, partner, onCreateRequest, onBack, onHome }) {
+  const { t, tText } = useI18n()
   const [amountInput, setAmountInput] = useState('')
   const { digits, error: amountError } = parseAmount(amountInput)
   const isOver = Number(digits) > REQUEST_LIMIT
@@ -32,16 +34,16 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
       }
       link = onCreateRequest(draft)
       if (!link) {
-        setNotice('請求を記録できませんでした。もう一度お試しください。')
+        setNotice(t('linkSaveFailed'))
         return
       }
     }
     try {
       setRequestLink(link)
       await navigator.clipboard.writeText(link)
-      setNotice('請求リンクをコピーしました。このリンクで支払えるのは1人だけです。')
+      setNotice(t('linkCopied'))
     } catch {
-      setNotice('コピーできませんでした。ブラウザのクリップボードの権限を確認して、もう一度お試しください。')
+      setNotice(t('linkCopyFailed'))
     }
   }
 
@@ -53,20 +55,20 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
           className="request-back"
           onClick={onBack}
         >
-          ← 請求方法を選ぶ
+          ← {t('requestChoice')}
         </button>
       </header>
 
-      <h1 className="request-title">請求リンクの作成</h1>
+      <h1 className="request-title">{t('linkTitle')}</h1>
       {partner && (
   <p className="notice">
-    {partner.name}さんに共有するリンクです。
+    {t('linkFor', { name: partner.name })}
   </p>
 )}
 
       <section className="request-section">
         <h2>
-          <label htmlFor="request-amount">請求金額</label>
+          <label htmlFor="request-amount">{t('requestAmount')}</label>
         </h2>
 
         <div className={'request-input' + (amountError || isOver ? ' error' : '')}>
@@ -74,7 +76,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
             aria-invalid={!!amountError || isOver}
             id="request-amount"
             type="text"
-            placeholder="金額"
+            placeholder={t('amountPlaceholder')}
             value={amountInput}
             onValueChange={text => {
               setAmountInput(text)
@@ -82,24 +84,24 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
               setNotice('')
             }}
           />
-          <span>円</span>
+          <span>{t('yenUnit')}</span>
         </div>
 
         <p className="request-error" aria-live="polite">
-          {amountError}
-          {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
+          {tText(amountError)}
+          {isOver && t('overRequestLimit', { amount: formatAmount(REQUEST_LIMIT) })}
         </p>
 
       </section>
 
       <section className="request-section">
         <h2>
-          <label htmlFor="request-message">メッセージ（任意）</label>
+          <label htmlFor="request-message">{t('messageOptional')}</label>
         </h2>
         <textarea
           id="request-message"
           className="request-message"
-          placeholder="例：飲み会代お願いします！"
+          placeholder={t('requestMessageExample')}
           value={message}
           onChange={(event) => {
             setMessage(event.target.value)
@@ -118,16 +120,16 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
   onClick={handleCopy}
   disabled={!isValid}
 >
-        請求リンクをコピー
+        {t('linkCopy')}
       </button>
       <p className="request-copied" aria-live="polite">
-        {notice}
+        {tText(notice)}
       </p>
 
       {/* リンクを作ってコピーしたあとは、口座ホームへ戻れるようにする */}
       {requestLink && onHome && (
         <button type="button" className="request-home" onClick={onHome}>
-          口座ホームへ戻る
+          {t('backToAccountHome')}
         </button>
       )}
     </main>
