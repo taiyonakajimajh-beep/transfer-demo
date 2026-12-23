@@ -90,6 +90,7 @@ export const messages = {
     messageFull: '入力可能な文字数の上限に達しました。',
     reviewTransfer: '送金内容を確認する',
     transferDone: '送金しました',
+    transferDoneMark: '送金完了',
     transferDoneText: '{name}さんに{amount}円を送金しました。',
 
     // 確認画面（送金）
@@ -215,6 +216,7 @@ export const messages = {
     // 請求の支払い
     payTitle: 'お支払い',
     payDone: '支払いが完了しました',
+    payDoneMark: '支払い完了',
     payInvalid: '無効な請求リンク',
     payInvalidNote: '請求内容を確認できません。リンクを確認してください。',
     accountBalance: '口座残高',
@@ -492,6 +494,7 @@ export const messages = {
     messageFull: 'You have reached the character limit.',
     reviewTransfer: 'Review transfer',
     transferDone: 'Money sent',
+    transferDoneMark: 'Money sent',
     transferDoneText: 'You sent {amount} yen to {name}.',
 
     // Review (sending)
@@ -617,6 +620,7 @@ export const messages = {
     // Pay a request
     payTitle: 'Payment',
     payDone: 'Payment complete',
+    payDoneMark: 'Payment complete',
     payInvalid: 'Invalid request link',
     payInvalidNote: 'This request could not be found. Please check the link.',
     accountBalance: 'Balance',

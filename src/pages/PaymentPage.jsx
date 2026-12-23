@@ -4,6 +4,7 @@ import './PaymentPage.css'
 import { UserIcon } from '../components/icons.jsx'
 import { formatAmount } from '../lib/format.js'
 import { useI18n } from '../i18n/useI18n.js'
+import PaymentDoneMark from '../components/PaymentDoneMark.jsx'
 
 export default function PaymentPage({ request, payer, requester, paid, cancelled = false, declined = false, completed, onPay, onHome }) {
   const { t, money } = useI18n()
@@ -97,6 +98,8 @@ export default function PaymentPage({ request, payer, requester, paid, cancelled
       <header className="heading">
         <h1>{t(!bill ? 'payInvalid' : paid ? 'payDone' : 'payTitle')}</h1>
       </header>
+      {/* 支払いが完了したら、大きなチェックマークを描く（円 → チェックの順に描かれる） */}
+      {bill && paid && <PaymentDoneMark label={t('payDoneMark')} />}
       {!bill ? (
         <p className="notice" role="alert">{t('payInvalidNote')}</p>
       ) : (
