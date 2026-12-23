@@ -5,9 +5,8 @@ import { normalizeDigits } from '../digits.js'
 import { findRecipient } from '../recipients.js'
 import { calculateGroup } from '../groupRequest.js'
 import { MESSAGE_LIMIT } from '../limits.js'
+import { yen } from '../format.js'
 import './GroupRequestPage.css'
-
-const yen = value => value.toLocaleString('ja-JP') + '円'
 
 export default function GroupRequestPage({ owner, users, onSend, onBack, onStatus, onHome }) {
   const [mode, setMode] = useState('split')

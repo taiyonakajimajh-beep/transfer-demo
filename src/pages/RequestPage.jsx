@@ -3,12 +3,13 @@ import { useState } from 'react'
 import './RequestPage.css'
 import { createRequestLink } from '../createRequestLink.js'
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
+import { yen } from '../format.js'
 
 export default function RequestPage({ requesterId, partner, onCreateRequest, onBack }) {
-  const [seikyuKingaku, setSeikyuKingaku] = useState('')
-  const isOver = Number(seikyuKingaku) > REQUEST_LIMIT
-  const isValid = seikyuKingaku !== '' &&
-  Number(seikyuKingaku) >= 1 &&
+  const [amountInput, setAmountInput] = useState('')
+  const isOver = Number(amountInput) > REQUEST_LIMIT
+  const isValid = amountInput !== '' &&
+  Number(amountInput) >= 1 &&
   !isOver
   const [message, setMessage] = useState('')
   // ボタンの下に出すお知らせ（コピー完了・エラー）
@@ -23,7 +24,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
     if (!link) {
       let draft
       try {
-        draft = createRequestLink({ amount: seikyuKingaku, message, requesterId })
+        draft = createRequestLink({ amount: amountInput, message, requesterId })
       } catch (error) {
         setNotice(error.message)
         return
@@ -72,9 +73,9 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
             id="request-amount"
             type="text"
             placeholder="金額"
-            value={seikyuKingaku}
+            value={amountInput}
             onValueChange={digits => {
-              setSeikyuKingaku(digits)
+              setAmountInput(digits)
               setRequestLink('')
               setNotice('')
             }}
@@ -83,7 +84,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
         </div>
 
         <p className="request-error" aria-live="polite">
-           {isOver && `請求上限額（${REQUEST_LIMIT.toLocaleString('ja-JP')}円）を超えています。`}
+           {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
         </p>
 
       </section>

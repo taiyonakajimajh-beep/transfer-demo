@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import HistoryList, { sortByNewest } from '../HistoryList.jsx'
 import './HistoryPage.css'
+import { yen } from '../format.js'
 
 // 絞り込みの選択肢（id は取引の type と同じ。'all' だけは全件）
 const FILTERS = [
@@ -66,12 +67,12 @@ export default function HistoryPage({ user, users, history, onGoToSend, onGoToRe
       <p className="history-count" aria-live="polite">
         {filter === 'all'
           ? `全${sorted.length}件`
-          : `${filterLabel} ${sorted.length}件　合計 ${total.toLocaleString('ja-JP')}円`}
+          : `${filterLabel} ${sorted.length}件　合計 ${yen(total)}`}
         {/* 「送金」を選んだときだけ、請求の支払いの内訳を出す（0件なら出さない） */}
         {filter === 'sent' && requestPayments.length > 0 && (
           <>
             <br />
-            うち請求の支払い {requestPayments.length}件　{requestTotal.toLocaleString('ja-JP')}円
+            うち請求の支払い {requestPayments.length}件　{yen(requestTotal)}
           </>
         )}
       </p>

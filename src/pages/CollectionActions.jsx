@@ -1,10 +1,6 @@
 import { useRef, useState } from 'react'
 import './CollectionActions.css'
-
-const yen = n => n.toLocaleString('ja-JP') + '円'
-const date = value => new Date(value).toLocaleString('ja-JP', {
-  month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
-})
+import { formatDate, yen } from '../format.js'
 
 export default function CollectionActions({ item, users, onCollection }) {
   const dialog = useRef(null)
@@ -75,7 +71,7 @@ export default function CollectionActions({ item, users, onCollection }) {
                   <input type="checkbox" checked={ids.includes(id)} disabled={busy}
                     onChange={e => setIds(e.target.checked ? [...ids, id] : ids.filter(other => other !== id))} />
                   <span>{name(id)}
-                    {item.reminders?.[id] && <small>前回の再請求　{date(item.reminders[id])}</small>}
+                    {item.reminders?.[id] && <small>前回の再請求　{formatDate(item.reminders[id])}</small>}
                   </span>
                 </label>
               ))}

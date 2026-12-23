@@ -6,6 +6,7 @@ import './RequestPage.css'
 import './DirectRequestPage.css'
 import { findRecipient } from '../recipients.js'
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
+import { yen } from '../format.js'
 
 // 相手を指定して請求を送る画面
 // candidates … 選べる相手（登録している送金先）
@@ -13,7 +14,7 @@ import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
 // onSend(toId, amount, message) … 送れたら null、送れなければエラーの文言を返す
 export default function DirectRequestPage({ candidates, users, owner, onAddRecipient, initialPartner, onSend, onBack, onHome }) {
   const [partnerId, setPartnerId] = useState(initialPartner?.id ?? null)
-  const [kingaku, setKingaku] = useState('')
+  const [amountInput, setAmountInput] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [sent, setSent] = useState(null)
@@ -66,14 +67,14 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
 
   const partner = people.find(person => person.id === partnerId)
 
-  const amount = Number(kingaku)
+  const amount = Number(amountInput)
   const isOver = amount > REQUEST_LIMIT
-  const isValid = partner && kingaku !== '' && amount >= 1 && !isOver
+  const isValid = partner && amountInput !== '' && amount >= 1 && !isOver
 
   const handleSubmit = (event) => {
     event.preventDefault()
     if (!isValid) return
-    const failure = onSend(partner.id, kingaku, message)
+    const failure = onSend(partner.id, amountInput, message)
     if (failure) setError(failure)
     else setSent({ name: partner.name, amount })
   }
@@ -84,7 +85,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
         <section className="direct-request-done" aria-live="polite">
           <h1>請求を送りました</h1>
           <p>
-            {sent.name}さんに{sent.amount.toLocaleString('ja-JP')}円を請求しました。
+            {sent.name}さんに{yen(sent.amount)}を請求しました。
             <br />
             支払われたかどうかは、口座ホームのベルのマーク（お知らせ）にある「自分が出した請求」で見られます。
           </p>
@@ -129,7 +130,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
                     <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
                     <span className="direct-request-person-info">
                       <span className="direct-request-person-name">{person.name}</span>
-                      <span className="direct-request-person-koza">口座番号　{person.kozaBango}</span>
+                      <span className="direct-request-person-account">口座番号　{person.kozaBango}</span>
                     </span>
                   </button>
                 </li>
@@ -180,7 +181,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
                     <span className="avatar" aria-hidden="true"><UserIcon user={found.person} /></span>
                     <span className="direct-request-person-info">
                       <span className="direct-request-person-name">{found.person.name}</span>
-                      <span className="direct-request-person-koza">口座番号　{found.person.kozaBango}</span>
+                      <span className="direct-request-person-account">口座番号　{found.person.kozaBango}</span>
                     </span>
                     {!found.registered && (
                       <label className="direct-request-remember">
@@ -217,16 +218,16 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
               id="direct-request-amount"
               type="text"
               placeholder="金額"
-              value={kingaku}
+              value={amountInput}
               onValueChange={digits => {
-                setKingaku(digits)
+                setAmountInput(digits)
                 setError('')
               }}
             />
             <span>円</span>
           </div>
           <p className="request-error" aria-live="polite">
-            {isOver && `請求上限額（${REQUEST_LIMIT.toLocaleString('ja-JP')}円）を超えています。`}
+            {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
           </p>
         </section>
 

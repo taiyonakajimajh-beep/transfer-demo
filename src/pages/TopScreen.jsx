@@ -4,6 +4,7 @@ import { UserIcon } from '../icons.jsx'
 import HistoryList, { sortByNewest } from '../HistoryList.jsx'
 import SettingsMenu from '../SettingsMenu.jsx'
 import LogoutConfirm from '../LogoutConfirm.jsx'
+import { formatAmount } from '../format.js'
 
 // 口座ホームに出す取引履歴の件数
 // 口座ホームに出す取引履歴の件数
@@ -77,7 +78,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
           </button>
         </div>
         <p className="amount" aria-live="polite">
-          {visible ? user.zandaka.toLocaleString('ja-JP') : '•••••'}
+          {visible ? formatAmount(user.zandaka) : '•••••'}
           <span>円</span>
         </p>
       </section>
