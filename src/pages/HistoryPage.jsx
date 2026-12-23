@@ -1,12 +1,25 @@
+import { useState } from 'react'
 import HistoryList, { sortByNewest } from '../HistoryList.jsx'
 import './HistoryPage.css'
+
+// 絞り込みの選択肢（id は取引の type と同じ。'all' だけは全件）
+const FILTERS = [
+  { id: 'all', label: 'すべて' },
+  { id: 'sent', label: '送金' },
+  { id: 'received', label: '受取' },
+]
 
 // 「2026年12月」の形にする（月ごとの見出し用）
 const formatMonth = (date) =>
   new Date(date).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long' })
 
 export default function HistoryPage({ user, users, history, onGoToSend, onGoToRequest, onBack }) {
+  // 選んでいる絞り込み（最初は「すべて」）
+  const [filter, setFilter] = useState('all')
   const sorted = sortByNewest(history)
+    .filter(item => filter === 'all' || item.type === filter)
+  const total = sorted.reduce((sum, item) => sum + item.amount, 0)
+  const filterLabel = FILTERS.find(item => item.id === filter).label
 
   // 新しい順のまま、月ごとにまとめる
   const groups = []
@@ -26,10 +39,31 @@ export default function HistoryPage({ user, users, history, onGoToSend, onGoToRe
       </header>
 
       <h1 className="history-page-title">取引履歴</h1>
-      <p className="history-count">全{sorted.length}件</p>
+
+      {/* 「すべて」「送金」「受取」の切り替え */}
+      <div className="history-filter" role="group" aria-label="取引の種類で絞り込む">
+        {FILTERS.map(item => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={filter === item.id}
+            onClick={() => setFilter(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <p className="history-count" aria-live="polite">
+        {filter === 'all'
+          ? `全${sorted.length}件`
+          : `${filterLabel} ${sorted.length}件　合計 ${total.toLocaleString('ja-JP')}円`}
+      </p>
 
       {sorted.length === 0 ? (
-        <p className="history-empty">取引履歴はまだありません。</p>
+        <p className="history-empty">
+          {filter === 'all' ? '取引履歴はまだありません。' : `${filterLabel}の履歴はまだありません。`}
+        </p>
       ) : (
         groups.map(group => (
           <section key={group.month} className="history" aria-label={group.month}>

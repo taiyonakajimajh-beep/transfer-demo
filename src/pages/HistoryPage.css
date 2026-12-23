@@ -15,9 +15,48 @@
   color: #ac0025;
 }
 
+/* 「すべて」「送金」「受取」の切り替え */
+.history-filter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 16px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #fff1f3;
+}
+
+.history-filter button {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #ac0025;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history-filter button:hover { background: #ffd9df; }
+.history-filter button:focus-visible { outline: 3px solid #d50930; outline-offset: 2px; }
+
+/* ナイトモード */
+html[data-theme="dark"] .history-filter { background: var(--field); }
+html[data-theme="dark"] .history-filter button { color: var(--accent); }
+html[data-theme="dark"] .history-filter button:hover { background: #522c3b; }
+
+/* 選んでいるもの（ナイトモードでも同じ赤） */
+.history-filter button[aria-pressed="true"],
+.history-filter button[aria-pressed="true"]:hover,
+html[data-theme="dark"] .history-filter button[aria-pressed="true"] {
+  background: #ac0025;
+  color: #ffffff;
+}
+
 /* 件数 */
 .history-count {
-  margin-top: 6px;
+  margin-top: 14px;
   color: #695b60;
   font-size: 0.875rem;
 }
