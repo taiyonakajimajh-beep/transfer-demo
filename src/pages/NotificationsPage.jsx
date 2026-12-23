@@ -17,12 +17,26 @@ function DismissButton({ name, item, onDismiss }) {
   const dialog = useRef(null)
   const [failed, setFailed] = useState(false)
   const amount = item.amount.toLocaleString('ja-JP') + '円'
+  const batch = item.group?.mode === 'each'
+  const action = batch ? '一括請求を断る' : '請求を一覧から削除'
+  const [saving, setSaving] = useState(false)
+
+  async function confirmDismiss() {
+    if (saving) return
+    setSaving(true)
+    try {
+      if (await onDismiss(item)) dialog.current?.close()
+      else setFailed(true)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <>
       <button
-        type="button" className="unpaid-trash" title="一覧から削除"
-        aria-label={name + 'さんからの' + amount + 'の請求を一覧から削除'}
+        type="button" className="unpaid-trash" title={action}
+        aria-label={name + 'さんからの' + amount + 'の' + action}
         aria-haspopup="dialog"
         onClick={() => {
           setFailed(false)
@@ -34,17 +48,21 @@ function DismissButton({ name, item, onDismiss }) {
           <path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7" />
         </svg>
       </button>
-      <dialog ref={dialog} className="dismiss-dialog" aria-label="請求を一覧から削除">
-        <h3>この請求を一覧から削除しますか？</h3>
+      <dialog ref={dialog} className="dismiss-dialog" aria-label={action}
+        onCancel={event => { if (saving) event.preventDefault() }}>
+        <h3>{batch ? 'この一括請求を断りますか？' : 'この請求を一覧から削除しますか？'}</h3>
         <p><strong>{name}さんからの請求　{amount}</strong></p>
-        <p>自分のお知らせからだけ消えます。支払いは行われず、相手の画面には未払いのまま残ります。</p>
-        {failed && <p role="alert">削除できませんでした。ブラウザの保存設定を確認してください。</p>}
+        {batch
+          ? <p>あなたの分だけ請求者に「キャンセル済み」と表示されます。お金は移動せず、この請求には今後支払えません。</p>
+          : <p>自分のお知らせからだけ消えます。支払いは行われず、相手の画面には未払いのまま残ります。</p>}
+        {failed && <p role="alert">変更を保存できませんでした。最新の請求状況とブラウザの保存設定を確認してください。</p>}
         <div className="dismiss-actions">
-          <button type="button" onClick={() => dialog.current.close()}>キャンセル</button>
-          <button type="button" className="dismiss-ok" onClick={() => {
-            if (onDismiss(item.requestId)) dialog.current.close()
-            else setFailed(true)
-          }}>削除する</button>
+          <button type="button" disabled={saving} onClick={() => dialog.current.close()}>
+            {batch ? '戻る' : 'キャンセル'}
+          </button>
+          <button type="button" className="dismiss-ok" disabled={saving} onClick={confirmDismiss}>
+            {saving ? '保存中…' : batch ? '請求を断る' : '削除する'}
+          </button>
         </div>
       </dialog>
     </>
@@ -54,7 +72,7 @@ function DismissButton({ name, item, onDismiss }) {
 // お知らせ画面
 // まだ見ていないお知らせ（seenIds に入っていないもの）には「未読」の印を付ける
 // 開いただけでは既読にせず、1件ずつ押したら既読にする
-export default function NotificationsPage({ requests = [], myRequests = [], users = [], notifications, seenIds, onRead, onReadAll, onDismiss, onBack }) {
+export default function NotificationsPage({ requests = [], hiddenBatches = [], myRequests = [], users = [], notifications, seenIds, onRead, onReadAll, onDismiss, onCollection, onBack }) {
   const isUnread = (item) => !seenIds.includes(item.id)
   const hasUnread = notifications.some(isUnread)
 
@@ -87,6 +105,9 @@ export default function NotificationsPage({ requests = [], myRequests = [], user
                   <span className="avatar" aria-hidden="true"><UserIcon user={from} /></span>
                   <span className="unpaid-info">
                     <span className="unpaid-name">{from?.name ?? '不明なユーザー'}</span>
+                    {item.remindedAt && (
+                      <span className="unpaid-message reminder-label">再請求　{formatDate(item.remindedAt)}</span>
+                    )}
                     {item.group && <span className="unpaid-message">
                       {item.group.mode === 'split' ? '割り勘' : '一括請求'}
                     </span>}
@@ -107,6 +128,27 @@ export default function NotificationsPage({ requests = [], myRequests = [], user
             })}
           </ul>
         </section>
+      )}
+
+      {hiddenBatches.length > 0 && (
+        <details className="notifications-requests hidden-batches">
+          <summary>以前に非表示にした一括請求（{hiddenBatches.length}件）</summary>
+          <p>相手には未払いと表示されています。断る場合はゴミ箱から確定してください。</p>
+          <ul>
+            {hiddenBatches.map(item => {
+              const name = users.find(u => u.id === item.requesterId)?.name ?? '不明なユーザー'
+              return (
+                <li key={item.requestId} className="unpaid-item">
+                  <span className="unpaid-info">
+                    <strong>{name}　{item.amount.toLocaleString('ja-JP')}円</strong>
+                    <span className="unpaid-message">{formatDate(item.createdAt)}　{item.message}</span>
+                  </span>
+                  <DismissButton name={name} item={item} onDismiss={onDismiss} />
+                </li>
+              )
+            })}
+          </ul>
+        </details>
       )}
 
       <h2 className="notifications-subtitle">お知らせ</h2>
@@ -136,7 +178,7 @@ export default function NotificationsPage({ requests = [], myRequests = [], user
       {/* 自分が出した請求（以前の「請求状況を確認」） */}
     <section className="notifications-my-requests" aria-labelledby="my-requests-title">
       <h2 id="my-requests-title" className="notifications-subtitle">自分が出した請求</h2>
-      <RequestStatusList requests={myRequests} users={users} />
+      <RequestStatusList requests={myRequests} users={users} onCollection={onCollection} />
     </section>
     </main>
   )

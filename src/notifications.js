@@ -14,13 +14,31 @@ function dismissedIds(userId, storage) {
   return new Set(ids)
 }
 
+// 再請求が届いたときだけ、新しいお知らせとして同じ請求を再表示する。
+export function inboxKey(item) {
+  return item.remindedAt ? item.requestId + '@' + item.remindedAt : item.requestId
+}
+
 export function visibleUnpaidRequests(data, userId, storage) {
   const requests = receivedRequestsFor(data, userId).filter(item => !item.paid)
   try {
     const hidden = dismissedIds(userId, storage ?? localStorage)
-    return requests.filter(item => !hidden.has(item.requestId))
+    return requests.filter(item => !hidden.has(inboxKey(item)))
   } catch {
     return requests
+  }
+}
+
+// 旧バージョンで「自分の一覧からだけ削除」した分は、本人が改めて断れるようにする。
+export function hiddenBatchRequests(data, userId, storage) {
+  try {
+    const hidden = dismissedIds(userId, storage ?? localStorage)
+    if (!hidden.size) return []
+    return receivedRequestsFor(data, userId).filter(item =>
+      item.group?.mode === 'each' && !item.paid && hidden.has(inboxKey(item))
+    )
+  } catch {
+    return []
   }
 }
 

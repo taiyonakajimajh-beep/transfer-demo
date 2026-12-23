@@ -8,6 +8,12 @@
 export function requestStatus(item) {
   const paidCount = item.payments.length
   const unpaidCount = item.unpaidIds.length
+  if (item.completedIds?.length) return { key: 'closed', label: '手動終了' }
+  if (item.cancelledIds?.length && unpaidCount === 0) {
+    return paidCount > 0
+      ? { key: 'closed', label: '回収終了' }
+      : { key: 'cancelled', label: '全員キャンセル' }
+  }
   if (paidCount > 0 && unpaidCount === 0) return { key: 'paid', label: '支払い済み' }
   if (paidCount > 0) return { key: 'partial', label: '一部支払い済み' }
   if (unpaidCount > 0) return { key: 'unpaid', label: '未払い' }

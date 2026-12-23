@@ -154,6 +154,9 @@
 }
 
 .status-people.paid .status-mark { background: #09675f; }
+.status-people.cancelled .status-mark { background: #706873; }
+.status-card:has(.status-people.cancelled) .status-summary { flex-wrap: wrap; }
+.status-card:has(.status-people.cancelled) .status-amount { overflow-wrap: anywhere; }
 .status-people.unpaid .status-mark { background: #d50930; }
 
 /* ===== ナイトモード ===== */
