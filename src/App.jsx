@@ -29,11 +29,19 @@ const storageKey = 'transfer-demo.accounts.v1'
 const sessionKey = 'transfer-demo.activeUser'
 
 function readAccounts() {
+  let saved
   try {
-    const saved = localStorage.getItem(storageKey)
-    return saved ? restoreAccounts(JSON.parse(saved), db.userTable) : db
+    saved = localStorage.getItem(storageKey)
   } catch {
+    // 保存の機能そのものが使えない（ブラウザの設定など）ときは、読み込めない画面を出す
     return null
+  }
+  if (!saved) return db
+  try {
+    return restoreAccounts(JSON.parse(saved), db.userTable)
+  } catch {
+    // 保存はできるが中身が壊れているときは、db.json の初期データから始める
+    return db
   }
 }
 

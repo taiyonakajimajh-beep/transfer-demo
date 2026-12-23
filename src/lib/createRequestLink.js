@@ -1,4 +1,4 @@
-import { REQUEST_LIMIT } from './limits.js'
+import { REQUEST_LIMIT, MESSAGE_LIMIT } from './limits.js'
 
 // 請求の合言葉（リンクに載せる、推測できない文字列）を作る
 // リンクには金額やメッセージを載せず、この合言葉だけを載せる（割り勘・一括請求のリンクと同じ考え方）
@@ -23,6 +23,11 @@ export function createRequestLink(
   // 上限（limits.js）を超える請求は作らない
   if (yen > REQUEST_LIMIT) {
     throw new Error(`請求金額は${REQUEST_LIMIT.toLocaleString('ja-JP')}円以下にしてください`)
+  }
+
+  // メッセージの文字数のチェック
+  if (typeof message !== 'string' || message.length > MESSAGE_LIMIT) {
+    throw new Error(`メッセージは${MESSAGE_LIMIT}文字までです`)
   }
 
   // 請求者IDのチェック
