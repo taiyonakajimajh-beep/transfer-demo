@@ -46,7 +46,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
           className="request-back"
           onClick={onBack}
         >
-          ← トップ画面に戻る
+          ← 請求方法を選ぶ
         </button>
       </header>
 
