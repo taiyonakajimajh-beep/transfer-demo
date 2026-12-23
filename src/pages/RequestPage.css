@@ -148,3 +148,63 @@ html[data-theme="dark"] .home .request-home {
   color: var(--accent);
 }
 html[data-theme="dark"] .home .request-home:hover { background: var(--soft); }
+/* 共有方法の選択ボタン */
+.share-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.share-buttons .request-copy {
+  margin-top: 0;
+  padding: 15px 6px;
+  font-size: 14px;
+}
+
+/* QRコード表示部分 */
+.qr-area {
+  margin-top: 24px;
+  padding: 24px 12px;
+  background: #ffffff;
+  border: 1px solid #f0e4e6;
+  border-radius: 20px;
+  text-align: center;
+  color: #44383b;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.qr-area .qr-amount {
+  font-size: 26px;
+  font-weight: bold;
+  color: #ac0025;
+  margin-bottom: 12px;
+}
+
+.qr-area svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.qr-area p {
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.qr-area small {
+  display: block;
+  margin-top: 8px;
+  color: #72676b;
+}
+
+/* ナイトモード対応 */
+html[data-theme="dark"] .home .qr-area {
+  background: #ffffff;
+  color: #44383b;
+}
+
+html[data-theme="dark"] .home .qr-amount {
+  color: #ac0025;
+}
