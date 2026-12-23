@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import DigitInput from '../DigitInput.jsx'
-import { PASSWORD_LENGTH } from '../password.js'
+import DigitInput from '../components/DigitInput.jsx'
+import { PASSWORD_LENGTH } from '../lib/password.js'
 import './LoginPage.css'
 import './PasswordChangePage.css'
 

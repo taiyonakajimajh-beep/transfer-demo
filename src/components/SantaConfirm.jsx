@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { useSeasonal } from '../seasonal.js'
-import { UserIcon } from '../icons.jsx'
-import { yen } from '../format.js'
+import { useSeasonal } from '../lib/seasonal.js'
+import { UserIcon } from './icons.jsx'
+import { yen } from '../lib/format.js'
 import './SantaConfirm.css'
 
 const WAIT_MS = 5000

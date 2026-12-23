@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { normalizeDigits } from './digits.js'
+import { normalizeDigits } from '../lib/digits.js'
 
 export default function DigitInput({ value, onValueChange, commitAtMaxLength = false, ...props }) {
   // 日本語入力中の文字列は変換確定までそのまま表示する。

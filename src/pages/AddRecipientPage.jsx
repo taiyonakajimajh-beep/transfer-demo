@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import DigitInput from '../DigitInput.jsx'
-import { UserIcon } from '../icons.jsx'
-import { findRecipient } from '../recipients.js'
+import DigitInput from '../components/DigitInput.jsx'
+import { UserIcon } from '../components/icons.jsx'
+import { findRecipient } from '../lib/recipients.js'
 
 export default function AddRecipientPage({ users, owner, onAdd }) {
   const [number, setNumber] = useState('')

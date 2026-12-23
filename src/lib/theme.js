@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import './night.css'
+import '../styles/night.css'
 
 // ナイトモード（配色の切り替え）に関する処理をまとめたファイル
 

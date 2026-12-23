@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { MAX_PHOTOS, SELECTABLE_ICONS, UserIcon, hasProfilePhoto, newPhotoId } from '../icons.jsx'
-import { toSquarePhoto } from '../photo.js'
+import { MAX_PHOTOS, SELECTABLE_ICONS, UserIcon, hasProfilePhoto, newPhotoId } from '../components/icons.jsx'
+import { toSquarePhoto } from '../lib/photo.js'
 import './IconSelectPage.css'
 
 export default function IconSelectPage({ user, onSelect, onBack }) {

@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import SantaConfirm from './SantaConfirm.jsx'
+import SantaConfirm from '../components/SantaConfirm.jsx'
 import './PaymentPage.css'
-import { UserIcon } from '../icons.jsx'
-import { yen } from '../format.js'
+import { UserIcon } from '../components/icons.jsx'
+import { yen } from '../lib/format.js'
 
 export default function PaymentPage({ request, payer, requester, paid, cancelled = false, declined = false, completed, onPay, onHome }) {
   const [failed, setFailed] = useState(false)

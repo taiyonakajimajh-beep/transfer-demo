@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
-import { UserIcon } from '../icons.jsx'
-import DigitInput from '../DigitInput.jsx'
-import { normalizeDigits } from '../digits.js'
-import { findRecipient } from '../recipients.js'
-import { calculateGroup } from '../groupRequest.js'
-import { MESSAGE_LIMIT } from '../limits.js'
-import { yen } from '../format.js'
+import { UserIcon } from '../components/icons.jsx'
+import DigitInput from '../components/DigitInput.jsx'
+import { normalizeDigits } from '../lib/digits.js'
+import { findRecipient } from '../lib/recipients.js'
+import { calculateGroup } from '../lib/groupRequest.js'
+import { MESSAGE_LIMIT } from '../lib/limits.js'
+import { yen } from '../lib/format.js'
 import './GroupRequestPage.css'
 
 export default function GroupRequestPage({ owner, users, onSend, onBack, onStatus, onHome }) {

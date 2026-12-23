@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { snowSeason } from './snowSeason.js'
-import { useSeasonal } from './seasonal.js'
+import { snowSeason } from '../lib/snowSeason.js'
+import { useSeasonal } from '../lib/seasonal.js'
 import './Snowfall.css'
 
 function createFlake(index) {

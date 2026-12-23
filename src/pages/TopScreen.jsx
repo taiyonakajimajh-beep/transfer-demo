@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react'
 import './TopScreen.css'
-import { UserIcon } from '../icons.jsx'
-import HistoryList, { sortByNewest } from '../HistoryList.jsx'
-import SettingsMenu from '../SettingsMenu.jsx'
-import LogoutConfirm from '../LogoutConfirm.jsx'
-import { formatAmount } from '../format.js'
+import { UserIcon } from '../components/icons.jsx'
+import HistoryList, { sortByNewest } from '../components/HistoryList.jsx'
+import SettingsMenu from '../components/SettingsMenu.jsx'
+import LogoutConfirm from '../components/LogoutConfirm.jsx'
+import { formatAmount } from '../lib/format.js'
 
 // 口座ホームに出す取引履歴の件数
 // 口座ホームに出す取引履歴の件数

@@ -1,6 +1,6 @@
 import { useState,useEffect, useRef } from 'react'
 import { UserIcon } from './icons.jsx'
-import { formatDate, yen } from './format.js'
+import { formatDate, yen } from '../lib/format.js'
 
 // 新しい順に並べ替える
 export function sortByNewest(history) {

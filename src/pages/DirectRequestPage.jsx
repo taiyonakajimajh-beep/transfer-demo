@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import DigitInput from '../DigitInput.jsx'
-import { normalizeDigits } from '../digits.js'
-import { UserIcon } from '../icons.jsx'
+import DigitInput from '../components/DigitInput.jsx'
+import { normalizeDigits } from '../lib/digits.js'
+import { UserIcon } from '../components/icons.jsx'
 import './RequestPage.css'
 import './DirectRequestPage.css'
-import { findRecipient } from '../recipients.js'
-import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
-import { yen } from '../format.js'
+import { findRecipient } from '../lib/recipients.js'
+import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../lib/limits.js'
+import { yen } from '../lib/format.js'
 
 // 相手を指定して請求を送る画面
 // candidates … 選べる相手（登録している送金先）

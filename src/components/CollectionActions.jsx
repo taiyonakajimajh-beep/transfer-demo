@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import './CollectionActions.css'
-import { formatDate, yen } from '../format.js'
+import { formatDate, yen } from '../lib/format.js'
 
 export default function CollectionActions({ item, users, onCollection }) {
   const dialog = useRef(null)

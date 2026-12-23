@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import './NotificationsPage.css'
-import { requestHash } from '../createRequestLink.js'
-import { UserIcon } from '../icons.jsx'
+import { requestHash } from '../lib/createRequestLink.js'
+import { UserIcon } from '../components/icons.jsx'
 import RequestStatusList from './RequestStatusPage.jsx'
-import { formatDate, yen } from '../format.js'
+import { formatDate, yen } from '../lib/format.js'
 
 function DismissButton({ name, item, onDismiss }) {
   const dialog = useRef(null)
