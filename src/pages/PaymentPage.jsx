@@ -3,6 +3,7 @@ import SantaConfirm from '../components/SantaConfirm.jsx'
 import './PaymentPage.css'
 import { UserIcon } from '../components/icons.jsx'
 import { yen } from '../lib/format.js'
+import PaymentDoneMark from '../components/PaymentDoneMark.jsx'
 
 export default function PaymentPage({ request, payer, requester, paid, cancelled = false, declined = false, completed, onPay, onHome }) {
   const [failed, setFailed] = useState(false)
@@ -95,6 +96,8 @@ export default function PaymentPage({ request, payer, requester, paid, cancelled
       <header className="heading">
         <h1>{!bill ? '無効な請求リンク' : paid ? '支払いが完了しました' : 'お支払い'}</h1>
       </header>
+      {/* 支払いが完了したら、大きなチェックマークを描く（円 → チェックの順に描かれる） */}
+      {bill && paid && <PaymentDoneMark />}
       {!bill ? (
         <p className="notice" role="alert">請求内容を確認できません。リンクを確認してください。</p>
       ) : (
