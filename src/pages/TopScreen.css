@@ -466,3 +466,20 @@ html[data-theme="dark"] .home .notify-badge { border-color: var(--panel); }
   align-items: center;
   gap: 10px;
 }
+
+/* 取引履歴の「請求の支払い」ラベル（普通の送金と見分ける） */
+.history-label {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fff3dc;
+  color: #7a4a00;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .history-label {
+  background: #4a3820;
+  color: #ffd48a;
+}
