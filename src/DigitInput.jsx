@@ -1,22 +1,27 @@
 import { useState } from 'react'
-import { normalizeDigits } from './digits.js'
+import { limitInputLength, normalizeDigits } from './digits.js'
 
-export default function DigitInput({ value, onValueChange, ...props }) {
-  // 日本語入力中の文字列は変換確定までそのまま表示する。
+export default function DigitInput({ value, onValueChange, enforceMaxLength = false, ...props }) {
+  // 日本語入力中は全角のまま表示し、確定時に半角にする。
   const [draft, setDraft] = useState(null)
+
+  // IMEではブラウザのmaxLengthを超えることがある。桁数超過を独自に検証する欄には適用しない。
+  const readText = input => enforceMaxLength
+    ? limitInputLength(input.value, input.selectionEnd, props.maxLength)
+    : input.value
 
   return (
     <input
       {...props}
       inputMode="numeric"
       value={draft ?? value}
-      onCompositionStart={event => setDraft(event.currentTarget.value)}
+      onCompositionStart={event => setDraft(readText(event.currentTarget))}
       onCompositionEnd={event => {
         setDraft(null)
-        onValueChange(normalizeDigits(event.currentTarget.value))
+        onValueChange(normalizeDigits(readText(event.currentTarget)))
       }}
       onChange={event => {
-        const text = event.currentTarget.value
+        const text = readText(event.currentTarget)
         if (event.nativeEvent.isComposing) {
           setDraft(text)
         } else {
