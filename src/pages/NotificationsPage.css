@@ -300,3 +300,55 @@ html[data-theme="dark"] .home .unpaid-message { color: var(--muted); }
 .notifications-item-title {
   overflow-wrap: anywhere;
 }
+
+/* 「すべて既読にする」と「既読を削除」を右寄せで並べる */
+.notifications-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+.notifications-heading-actions .notifications-read-all { margin-left: 0; }
+
+/* 既読を削除（すべて既読にするより控えめなグレーの枠） */
+.notifications-delete-read {
+  border-color: #dccdd1;
+  color: #695b60;
+}
+.notifications-delete-read:hover { border-color: #d50930; color: #ac0025; }
+
+/* 既読を削除の確認 */
+.notifications-delete-confirm {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff7f8;
+  text-align: center;
+}
+.notifications-delete-confirm p { color: #2d2024; font-size: 0.9rem; font-weight: 600; }
+.notifications-delete-confirm small { display: block; margin-top: 4px; color: #695b60; font-size: 0.78rem; }
+.notifications-delete-confirm div { display: flex; gap: 8px; margin-top: 10px; }
+.notifications-delete-confirm button {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.notifications-delete-cancel { border: 1px solid #d50930; background: white; color: #ac0025; }
+.notifications-delete-ok { border: none; background: linear-gradient(115deg, #960022, #d50930); color: white; }
+.notifications-delete-cancel:hover { background: #fff7f8; }
+.notifications-delete-ok:hover { filter: brightness(1.1); }
+.notifications-delete-error { margin-top: 8px; color: #d50930; font-size: 0.85rem; }
+
+/* ナイトモード */
+html[data-theme="dark"] .home .notifications-delete-read { border-color: var(--line); color: var(--muted); background: transparent; }
+html[data-theme="dark"] .home .notifications-delete-read:hover { border-color: var(--accent); color: var(--accent); background: var(--soft); }
+html[data-theme="dark"] .home .notifications-delete-confirm { background: var(--soft); }
+html[data-theme="dark"] .home .notifications-delete-confirm p { color: var(--ink); }
+html[data-theme="dark"] .home .notifications-delete-confirm small { color: var(--muted); }
+html[data-theme="dark"] .home .notifications-delete-cancel { background: transparent; border-color: var(--accent); color: var(--accent); }
+html[data-theme="dark"] .home .notifications-delete-error { color: var(--accent); }

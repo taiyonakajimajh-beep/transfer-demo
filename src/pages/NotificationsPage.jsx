@@ -64,9 +64,14 @@ function DismissButton({ name, item, onDismiss }) {
 // お知らせ画面
 // まだ見ていないお知らせ（seenIds に入っていないもの）には「未読」の印を付ける
 // 開いただけでは既読にせず、1件ずつ押したら既読にする
-export default function NotificationsPage({ requests = [], hiddenBatches = [], myRequests = [], users = [], notifications, seenIds, onRead, onReadAll, onDismiss, onCollection, onHideRequest, onCancelRequest, onBack }) {
+export default function NotificationsPage({ requests = [], hiddenBatches = [], myRequests = [], users = [], notifications, seenIds, onRead, onReadAll, onDismiss, onCollection, onHideRequest, onCancelRequest, onDeleteRead, onBack }) {
   const isUnread = (item) => !seenIds.includes(item.id)
   const hasUnread = notifications.some(isUnread)
+  // 既読のお知らせの数（「既読を削除」で消える数）
+  const readCount = notifications.length - notifications.filter(isUnread).length
+  // 「既読を削除」を押して、確認を出しているか
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [deleteFailed, setDeleteFailed] = useState(false)
 
   return (
     <main className="home notifications" aria-label="お知らせ">
@@ -136,12 +141,51 @@ export default function NotificationsPage({ requests = [], hiddenBatches = [], m
 
       <div className="notifications-heading">
         <h2 className="notifications-subtitle">お知らせ</h2>
-        {hasUnread && (
-          <button type="button" className="notifications-read-all" onClick={onReadAll}>
-            すべて既読にする
-          </button>
-        )}
+        <div className="notifications-heading-actions">
+          {hasUnread && (
+            <button type="button" className="notifications-read-all" onClick={onReadAll}>
+              すべて既読にする
+            </button>
+          )}
+          {/* 既読のお知らせがあるときだけ、まとめて削除できる（押すと確認を出す） */}
+          {onDeleteRead && readCount > 0 && !confirmingDelete && (
+            <button
+              type="button"
+              className="notifications-read-all notifications-delete-read"
+              onClick={() => {
+                setDeleteFailed(false)
+                setConfirmingDelete(true)
+              }}
+            >
+              既読を削除
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* 既読を削除の確認 */}
+      {confirmingDelete && (
+        <div className="notifications-delete-confirm" role="group" aria-label="既読を削除の確認">
+          <p>既読のお知らせ {readCount}件を削除しますか？</p>
+          <small>未読のお知らせは残ります。取引履歴からは消えません。</small>
+          <div>
+            <button type="button" className="notifications-delete-cancel" onClick={() => setConfirmingDelete(false)}>
+              やめる
+            </button>
+            <button
+              type="button"
+              className="notifications-delete-ok"
+              onClick={() => {
+                setConfirmingDelete(false)
+                if (!onDeleteRead()) setDeleteFailed(true)
+              }}
+            >
+              削除する
+            </button>
+          </div>
+        </div>
+      )}
+      {deleteFailed && <p className="notifications-delete-error" role="alert">削除できませんでした。もう一度お試しください。</p>}
       {notifications.length === 0 ? (
         <p className="notifications-empty">お知らせはまだありません。</p>
       ) : (

@@ -14,7 +14,7 @@ import { sendRequest } from './lib/directRequest.js'
 import GroupRequestPage from './pages/GroupRequestPage.jsx'
 import { updateCollection } from './lib/collection.js'
 import { createGroup, groupPayment, cancelBatchRequest, batchCancelled, manuallyClosed } from './lib/groupRequest.js'
-import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidRequests, hiddenBatchRequests, dismissRequest, inboxKey } from './lib/notifications.js'
+import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidRequests, hiddenBatchRequests, dismissRequest, inboxKey, readDeletedIds, saveDeletedIds, withoutDeleted } from './lib/notifications.js'
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './lib/recipients.js'
 import { changePassword, usersWithPasswords } from './lib/password.js'
@@ -238,7 +238,9 @@ export default function App() {
 
   // お知らせ（請求が届いたときなど）と未読の数
   const myRequests = requestStatusFor(accounts, currentUser.id)
-  const notifications = notificationsFor(accounts, currentUser.id, myRequests)
+  // 作られるお知らせ全部と、そこから「既読を削除」で消したものを除いた、画面に出すお知らせ
+  const allNotifications = notificationsFor(accounts, currentUser.id, myRequests)
+  const notifications = withoutDeleted(allNotifications, readDeletedIds(currentUser.id))
   const seenIds = readSeenIds(currentUser.id)
   const unreadCount = countUnread(notifications, seenIds)
   const unpaidRequests = visibleUnpaidRequests(accounts, currentUser.id)
@@ -246,8 +248,16 @@ export default function App() {
   // 押したお知らせ（id の配列）を既読にする
   // 今お知らせに出ていない古い既読の記録は、このとき一緒に片付ける（記録が増え続けないように）
   function markAsRead(ids) {
-    saveSeenIds(currentUser.id, ids, notifications.map(item => item.id))
+    saveSeenIds(currentUser.id, ids, allNotifications.map(item => item.id))
     setInboxVersion(v => v + 1)
+  }
+
+  // 既読のお知らせをまとめて一覧から消す（表示だけ。取引履歴や請求の記録は消さない）
+  function deleteReadNotifications() {
+    const readIds = notifications.filter(item => seenIds.includes(item.id)).map(item => item.id)
+    const saved = saveDeletedIds(currentUser.id, readIds, allNotifications.map(item => item.id))
+    setInboxVersion(v => v + 1)
+    return saved
   }
 
   // お知らせのゴミ箱で一括請求を断る操作だけを、支払いと同じロックで処理する。
@@ -315,6 +325,7 @@ export default function App() {
         seenIds={seenIds}
         onRead={(id) => markAsRead([id])}
         onReadAll={() => markAsRead(notifications.map(item => item.id))}
+        onDeleteRead={deleteReadNotifications}
         onBack={() => setCurrentPage('home')}
       />
     )
