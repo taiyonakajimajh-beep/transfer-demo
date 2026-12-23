@@ -1,4 +1,5 @@
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from './limits.js'
+import { shareOf, slotShares } from './splitSlot.js'
 import { yen } from './format.js'
 
 // アプリ内で共有する請求。残高の移動は受け手が「支払う」を確定した時だけ。
@@ -24,7 +25,7 @@ export function calculateGroup(mode, input, count, includeSelf = true) {
 }
 
 // 1グループにつき1件を作り、既存の支払い履歴で相手ごとに集計する。
-export function createGroup(data, requesterId, { mode, input, ids, message, includeSelf = true }, now = Date.now()) {
+export function createGroup(data, requesterId, { mode, input, ids, message, includeSelf = true, winnerId }, now = Date.now()) {
   if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length ||
       ids.includes(requesterId) || ![requesterId, ...ids].every(id => data.userTable.some(u => u.id === id))) {
     throw new Error('請求相手を選び直してください。')
@@ -32,15 +33,22 @@ export function createGroup(data, requesterId, { mode, input, ids, message, incl
   if (typeof message !== 'string' || message.length > MESSAGE_LIMIT) throw new Error(`メッセージは${MESSAGE_LIMIT}文字までです。`)
   const result = calculateGroup(mode, input, ids.length, includeSelf)
   if (result.error) throw new Error(result.error)
+  let slot = null
+  if (winnerId !== undefined) {
+    if (mode !== 'split') throw new Error('端数スロットは割り勘専用です。')
+    slot = slotShares(result.total, requesterId, ids, includeSelf, winnerId)
+  }
   const requests = data.requests ?? []
   const prefix = 'group:' + requesterId + ':' + now
   let requestId = prefix
   let serial = 0
   while (requests.some(r => r.requestId === requestId)) requestId = prefix + ':' + (++serial)
   const entry = {
-    requestId, requesterId, amount: result.amount, message: message.trim(),
+    requestId, requesterId, amount: slot?.amount ?? result.amount, message: message.trim(),
     createdAt: new Date(now).toISOString(), toId: null, receivedBy: [...ids],
-    group: { mode, total: result.total, mine: result.mine, includeSelf: mode === 'split' ? Boolean(includeSelf) : undefined },
+    group: { mode, total: result.total, mine: slot?.mine ?? result.mine,
+      ...(slot ? { amounts: slot.amounts } : {}),
+      includeSelf: mode === 'split' ? Boolean(includeSelf) : undefined },
   }
   return { ...data, requests: [entry, ...requests] }
 }
@@ -69,6 +77,8 @@ export function groupPayment(data, userId, requestId) {
   const entry = data.requests?.find(r => r.requestId === requestId && r.group)
   if (!entry || !entry.receivedBy.includes(userId) || entry.requesterId === userId) return null
   if (batchCancelled(entry, userId) || manuallyClosed(entry, userId)) return null
-  const { requesterId, amount, message, createdAt } = entry
+  const { requesterId, message, createdAt } = entry
+  const amount = shareOf(entry, userId)
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > REQUEST_LIMIT) return null
   return { requestId, requesterId, amount, message, createdAt }
 }

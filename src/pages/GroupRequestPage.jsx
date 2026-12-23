@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import SplitSlot from '../components/SplitSlot.jsx'
+import { slotPlan, slotShares } from '../lib/splitSlot.js'
 import { UserIcon } from '../components/icons.jsx'
 import DigitInput, { AmountInput } from '../components/DigitInput.jsx'
 import { normalizeDigits, parseAmount } from '../lib/digits.js'
@@ -20,6 +22,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
   const [error, setError] = useState('')
   // 割り勘で、自分も人数に含めて負担するか（外すと相手の人数だけで割る）
   const [includeSelf, setIncludeSelf] = useState(true)
+  const [winnerId, setWinnerId] = useState(null)
   const locked = useRef(false)
   const split = mode === 'split'
   const { digits: input, error: amountError } = parseAmount(values[mode])
@@ -31,7 +34,13 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
   const valid = !result.error && count === ids.length
   const all = count > 0 && count === people.length
 
+  const participants = includeSelf ? [{ ...owner, self: true }, ...selected] : selected
+  const plan = split && valid && slotPlan(result.total, participants.length)
+  const drawn = winnerId !== null && plan && participants.some(p => p.id === winnerId)
+    ? slotShares(result.total, owner.id, ids, includeSelf, winnerId) : null
+
   function go(next) {
+    if (next === 'edit') setWinnerId(null)
     setError('')
     setPhase(next)
     window.scrollTo(0, 0)
@@ -50,7 +59,8 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
   function submit() {
     if (!valid || locked.current || phase !== 'review') return
     locked.current = true
-    const failure = onSend({ mode, input, ids, message, includeSelf })
+    const failure = onSend({ mode, input, ids, message, includeSelf,
+      ...(drawn ? { winnerId } : {}) })
     if (failure) {
       locked.current = false
       setError(failure)
@@ -59,7 +69,24 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
     go('sent')
   }
 
-  const breakdown = valid && (
+  if (phase === 'slot') return (
+    <main className="home group-screen">
+      <SplitSlot total={result.total} people={participants}
+        onBack={() => go('edit')}
+        onNext={id => { setWinnerId(id); go('review') }} />
+    </main>
+  )
+
+  const breakdown = drawn ? (
+    <section className="group-summary" aria-live="polite">
+      <span>端数スロット・{participants.length}人で割り勘</span>
+      <strong>{yen(drawn.total)}</strong>
+      <p>基本額<b>{yen(plan.base)} × {participants.length}人</b></p>
+      <p>端数の負担<b>{winnerId === owner.id ? '自分' : selected.find(p => p.id === winnerId)?.name} ＋{yen(plan.remainder)}</b></p>
+      <p>自分の負担額<b>{yen(drawn.mine)}</b></p>
+      <p>請求合計（{count}人分）<b>{yen(drawn.target)}</b></p>
+    </section>
+  ) : valid && (
     <section className="group-summary" aria-live="polite">
       <span>{!split ? '1人あたりの請求額'
         : includeSelf ? '1人あたり（自分を含む' + (count + 1) + '人で割る）'
@@ -68,7 +95,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
       {split && <p>合計金額<b>{yen(result.total)}</b></p>}
       {split && <p>自分の負担額<b>{yen(result.mine)}</b></p>}
       <p>請求合計（{count}人分）<b>{yen(result.target)}</b></p>
-      {result.remainder > 0 && <small>割り切れない{result.remainder}円は自分の負担額に含みます。</small>}
+      {result.remainder > 0 && <small>通常の割り勘では、余った{result.remainder}円を自分が負担します。</small>}
     </section>
   )
 
@@ -91,7 +118,7 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
       <ul className="group-check">
         {selected.map(u => <li key={u.id}>
           <span>{u.name}<small>口座番号　{u.kozaBango}</small></span>
-          {valid && <b>{yen(result.amount)}</b>}
+          {valid && <b>{yen(drawn ? drawn.amounts[u.id] : result.amount)}</b>}
         </li>)}
       </ul>
       {message.trim() && <p className="group-memo">{message.trim()}</p>}
@@ -113,8 +140,8 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
       </div>
       <p className="group-hint">{split
         ? (includeSelf
-          ? '合計金額を、自分と選んだ相手で分けます。端数は自分の負担になります。'
-          : '合計金額を、選んだ相手だけで分けます（自分は負担しません）。端数は自分の負担になります。')
+          ? '合計金額を、自分と選んだ相手で分けます。'
+          : '合計金額を、選んだ相手だけで分けます（端数以外は自分の負担なし）。')
         : '選んだ相手に、それぞれ同じ金額を請求します。'}</p>
       {/* 割り勘のときは、見出しのすぐ右に「自分も割り勘に含める」を置く */}
       <div className="group-value-head">
@@ -168,13 +195,21 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
         {lookupError && <p role="alert">{lookupError}</p>}
       </details>
       {breakdown}
+      {plan && (
+        <div className="slot-option">
+          <button type="button" className="group-sub" onClick={() => go('slot')}>
+            端数スロットで決める
+          </button>
+          <small>基本は1人{yen(plan.base)}。抽選で決まった1人が残りの{yen(plan.remainder)}を負担します。</small>
+        </div>
+      )}
       {input && count > 0 && result.error && <p role="alert">{result.error}</p>}
       {!count && <p className="group-hint">相手を1人以上選んでください。</p>}
       <h2><label htmlFor="group-message">メッセージ（任意）</label></h2>
       <input id="group-message" maxLength={MESSAGE_LIMIT} value={message} placeholder="例：忘年会の会費"
         onChange={e => setMessage(e.target.value)} />
       <button disabled={!valid} className="group-primary" onClick={() => go('review')}>
-        請求内容を確認する
+        {plan ? '通常の割り勘で確認する' : '請求内容を確認する'}
       </button>
     </main>
   )

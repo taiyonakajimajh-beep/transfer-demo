@@ -4,6 +4,7 @@ import CollectionActions from '../components/CollectionActions.jsx'
 import { UserIcon } from '../components/icons.jsx'
 import { requestStatus } from '../lib/requestStatus.js'
 import { requestHash } from '../lib/createRequestLink.js'
+import { shareOf, shareSum } from '../lib/splitSlot.js'
 import { formatDate, yen } from '../lib/format.js'
 
 // 最初に表示する件数。これより多いときは「もっと見る」で開く
@@ -41,7 +42,7 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
 
   // アイコン＋名前を並べる（支払済み・未払いで共通）
   const marks = { paid: '✓', unpaid: '!', cancelled: '−', manual: '−' }
-  const PersonList = ({ ids, kind }) => (
+  const PersonList = ({ ids, kind, item }) => (
     <ul className={'status-people ' + kind}>
       {ids.map(id => {
         const person = findUser(id)
@@ -51,7 +52,7 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
               <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
               <span className="status-mark" aria-hidden="true">{marks[kind]}</span>
             </span>
-            <span>{person?.name ?? '不明なユーザー'}</span>
+            <span>{person?.name ?? '不明なユーザー'}{item.group?.amounts && <small style={{display:'block'}}>{yen(shareOf(item, id))}</small>}</span>
           </li>
         )
       })}
@@ -83,7 +84,7 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
             <div className="status-summary">
               <p className="status-amount">
                 {item.group && (item.group.mode === 'split' ? '割り勘 ' : '一括請求 ')}
-                {yen(item.amount * (item.group ? targetCount : 1))}
+                {yen(item.group?.amounts ? shareSum(item, item.receivedBy) : item.amount * (item.group ? targetCount : 1))}
               </p>
               <span className={'status-badge ' + status.key}>{status.label}</span>
             </div>
@@ -92,7 +93,7 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
 
             {item.group && (
               <div className="group-progress">
-                <p>1人 {yen(item.amount)} × {targetCount}人</p>
+                {item.group.amounts ? <p>端数スロット・請求先 {targetCount}人</p> : <p>1人 {yen(item.amount)} × {targetCount}人</p>}
                 {cancelled.length > 0 && (
                   <p>当初 {yen(item.group.total)} ／ キャンセル分 {yen(item.amount * cancelled.length)}</p>
                 )}
@@ -100,8 +101,8 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
                   <p>合計金額 {yen(item.group.total)} ／ 自分の負担 {yen(item.group.mine)}{item.group.includeSelf === false && '（自分は割り勘に含めない）'}</p>
                 )}
                 {manual.length
-                  ? <p>回収済み {yen(total)} ／ 未回収 {yen(item.amount * manual.length)}</p>
-                  : <p>回収済み {yen(total)} ／ 残り {yen(item.amount * item.unpaidIds.length)}</p>}
+                  ? <p>回収済み {yen(total)} ／ 未回収 {yen(shareSum(item, manual))}</p>
+                  : <p>回収済み {yen(total)} ／ 残り {yen(shareSum(item, item.unpaidIds))}</p>}
                 {targetCount > 0 && !manual.length && (
                   <progress aria-label="回収済みの人数" max={targetCount} value={paidIds.length} />
                 )}
@@ -111,14 +112,14 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
             {cancelled.length > 0 && (
               <>
                 <h3 className="status-heading cancelled">キャンセル済み {cancelled.length}人</h3>
-                <PersonList ids={cancelled} kind="cancelled" />
+                <PersonList item={item} ids={cancelled} kind="cancelled" />
               </>
             )}
 
             {manual.length > 0 && (
               <>
                 <h3 className="status-heading manual">未回収で終了 {manual.length}人</h3>
-                <PersonList ids={manual} kind="manual" />
+                <PersonList item={item} ids={manual} kind="manual" />
                 <p className="status-date">{formatDate(item.endedAt)} に割り勘を終了しました</p>
               </>
             )}
@@ -131,13 +132,13 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
             </h3>
             {paidIds.length === 0
               ? targetCount > 0 && !manual.length && <p className="status-none">まだ支払いはありません。</p>
-              : <PersonList ids={paidIds} kind="paid" />}
+              : <PersonList item={item} ids={paidIds} kind="paid" />}
 
             {/* 請求が届いているが、まだ払っていない人 */}
             {item.unpaidIds.length > 0 && (
               <>
                 <h3 className="status-heading unpaid">未払い {item.unpaidIds.length}人</h3>
-                <PersonList ids={item.unpaidIds} kind="unpaid" />
+                <PersonList item={item} ids={item.unpaidIds} kind="unpaid" />
               </>
             )}
             {/* 割り勘・一括請求は専用の操作だけを表示する */}
