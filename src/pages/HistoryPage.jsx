@@ -25,6 +25,9 @@ export default function HistoryPage({ user, users, history, onGoToSend, onGoToRe
   const sorted = sortByNewest(history)
     .filter(item => filter === 'all' || item.type === filter)
   const total = sorted.reduce((sum, item) => sum + item.amount, 0)
+  // 「送金」のうち、請求されて支払ったもの
+  const requestPayments = sorted.filter(item => item.type === 'sent' && item.requestId)
+  const requestTotal = requestPayments.reduce((sum, item) => sum + item.amount, 0)
   const filterLabel = FILTERS.find(item => item.id === filter).label
 
   // 新しい順のまま、月ごとにまとめる
@@ -64,6 +67,13 @@ export default function HistoryPage({ user, users, history, onGoToSend, onGoToRe
         {filter === 'all'
           ? `全${sorted.length}件`
           : `${filterLabel} ${sorted.length}件　合計 ${total.toLocaleString('ja-JP')}円`}
+        {/* 「送金」を選んだときだけ、請求の支払いの内訳を出す（0件なら出さない） */}
+        {filter === 'sent' && requestPayments.length > 0 && (
+          <>
+            <br />
+            うち請求の支払い {requestPayments.length}件　{requestTotal.toLocaleString('ja-JP')}円
+          </>
+        )}
       </p>
 
       {sorted.length === 0 ? (
