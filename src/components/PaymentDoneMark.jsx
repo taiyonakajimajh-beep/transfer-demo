@@ -28,26 +28,22 @@ function CheckMark({ label }) {
   )
 }
 
-// リースの葉（輪のまわりに、内側・外側を交互にずらして並べる）
-const LEAF_COUNT = 18
-const leaves = Array.from({ length: LEAF_COUNT }, (_, i) => {
-  const angle = (360 / LEAF_COUNT) * i - 90
-  const offset = i % 2 === 0 ? 4 : -4
-  return { angle, offset, delay: 0.45 + i * 0.03 }
+// 輪の上の点の位置（角度は 0 が真上、時計回り）
+const onRing = (deg, r = 46) => ({
+  x: 60 + r * Math.sin((deg * Math.PI) / 180),
+  y: 60 - r * Math.cos((deg * Math.PI) / 180),
 })
-// 赤い実（リボンのある下のほうは避ける）
-const berries = [-60, -20, 20, 60, 150, 210].map((deg, i) => ({
-  x: 60 + 52 * Math.cos(((deg - 90) * Math.PI) / 180),
-  y: 60 + 52 * Math.sin(((deg - 90) * Math.PI) / 180),
-  delay: 0.95 + i * 0.05,
-}))
+// ヒイラギの飾り（葉2枚と赤い実3つ）を付ける場所：上・左・右
+const hollies = [0, -100, 100].map(deg => ({ deg, ...onRing(deg) }))
+// 輪の上の小さな白い点（雪の粒のような飾り）
+const dots = [-150, -60, -30, 30, 60, 150, 205, 155].map(deg => onRing(deg, deg % 60 === 0 ? 50 : 42))
 
 // 金色のベル1つ分。リボンの結び目（60, 110）からひもで下げ、ひもの付け根を軸に揺らす
 // x … ベルの中心の横位置、delay … 揺れ始めを少しずらす秒数（2つが同じに揺れないように）
 function Bell({ x, delay }) {
   const top = 119
   return (
-    <g className="wreath-bell" style={{ transformOrigin: `${x}px ${top - 6}px`, animationDelay: `1.35s, ${1.9 + delay}s` }}>
+    <g className="wreath-bell" style={{ transformOrigin: `${x}px ${top - 6}px`, animationDelay: `${0.55 + delay}s, ${1.45 + delay}s` }}>
       <path className="wreath-bell-string" d={`M60 112 L${x} ${top - 6}`} />
       <path
         className="wreath-bell-body"
@@ -64,39 +60,33 @@ function WreathMark({ label }) {
     <div className="wreath-scene">
       <SantaSky />
     <svg className="payment-done-mark wreath" viewBox="0 0 120 120" role="img" aria-label={label}>
-      {/* 輪（土台のつる） */}
-      <circle
-        className="wreath-ring"
-        cx="60" cy="60" r="52"
-        pathLength="1"
-        transform="rotate(-90 60 60)"
-      />
-      {/* 葉 */}
-      {leaves.map((leaf, i) => (
-        <g key={i} transform={`rotate(${leaf.angle} 60 60)`}>
-          <ellipse
-            className={'wreath-leaf' + (i % 2 ? ' dark' : '')}
-            cx={60 + 52 + leaf.offset} cy="60" rx="5" ry="9"
-            style={{ animationDelay: `${leaf.delay}s` }}
-          />
+      {/* 輪：ふっくらした緑のドーナツ（外側は濃く、内側は明るく） */}
+      <circle className="wreath-ring" cx="60" cy="60" r="46" />
+      <circle className="wreath-ring-outer" cx="60" cy="60" r="53" />
+      <circle className="wreath-ring-inner" cx="60" cy="60" r="40" />
+      {/* 白い点 */}
+      {dots.map((d, i) => (
+        <circle key={i} className="wreath-dot" cx={d.x} cy={d.y} r="1.6" />
+      ))}
+      {/* ヒイラギ（葉2枚と実3つ） */}
+      {hollies.map((h, i) => (
+        <g key={i} transform={`translate(${h.x} ${h.y}) rotate(${h.deg})`}>
+          <ellipse className="wreath-holly" cx="-7" cy="-1" rx="8" ry="4" transform="rotate(-20 -7 -1)" />
+          <ellipse className="wreath-holly" cx="7" cy="-1" rx="8" ry="4" transform="rotate(20 7 -1)" />
+          <circle className="wreath-berry" cx="-2.8" cy="1.5" r="3" />
+          <circle className="wreath-berry" cx="2.8" cy="1.5" r="3" />
+          <circle className="wreath-berry" cx="0" cy="-2.6" r="3" />
+          <circle className="wreath-berry-shine" cx="-0.8" cy="-3.6" r="0.9" />
         </g>
       ))}
-      {/* 赤い実 */}
-      {berries.map((berry, i) => (
-        <circle
-          key={i}
-          className="wreath-berry"
-          cx={berry.x} cy={berry.y} r="4"
-          style={{ animationDelay: `${berry.delay}s` }}
-        />
-      ))}
-      {/* 下のリボン */}
+      {/* 下のリボン：丸みのある蝶結び */}
       <g className="wreath-bow">
-        <path d="M60 110 L45 101 L46 117 Z" />
-        <path d="M60 110 L75 101 L74 117 Z" />
-        <path d="M57 112 L50 126 L55 125 L60 115 Z" />
-        <path d="M63 112 L70 126 L65 125 L60 115 Z" />
-        <circle cx="60" cy="110" r="4" />
+        <path d="M60 108 C52 97 39 98 41 107 C42 114 53 113 60 108 Z" />
+        <path d="M60 108 C68 97 81 98 79 107 C78 114 67 113 60 108 Z" />
+        <path d="M58 109 C55 115 51 119 47 123 L52 123 L54 126 C57 121 59 115 60 110 Z" />
+        <path d="M62 109 C65 115 69 119 73 123 L68 123 L66 126 C63 121 61 115 60 110 Z" />
+        <circle cx="60" cy="108" r="4.5" />
+        <circle className="wreath-bow-shine" cx="58.6" cy="106.6" r="1.3" />
       </g>
       {/* リボンの結び目からぶら下がる金色のベル（2つ） */}
       <Bell x={51} delay={0} />

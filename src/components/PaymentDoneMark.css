@@ -58,70 +58,52 @@
 html[data-theme="dark"] .home :is(.payment-done-circle, .payment-done-check) { stroke: #4cc46a; }
 
 /* ===== 12月のリース（12月で「冬の演出」がオンのとき） ===== */
-/* 輪（つる）：0.5 秒で上から描かれる */
-.wreath-ring {
-  fill: none;
-  stroke: #2f6b3a;
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: payment-done-draw 0.5s ease-out forwards;
+/* 完成したリースが上から落ちてきて、ぽよんと弾んで止まる */
+.payment-done-mark.wreath {
+  animation: wreath-drop 0.9s ease-in both;
+  transform-origin: 50% 100%;
 }
 
-/* 葉：輪を描いたあと、順番にふわっと出る */
-.wreath-leaf,
-.wreath-berry {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wreath-appear 0.3s ease-out forwards;
+@keyframes wreath-drop {
+  0%   { transform: translateY(-150px); opacity: 0; animation-timing-function: ease-in; }
+  25%  { opacity: 1; }
+  50%  { transform: translateY(0) scale(1.06, 0.92); animation-timing-function: ease-out; }
+  66%  { transform: translateY(-16px) scale(0.98, 1.03); animation-timing-function: ease-in; }
+  80%  { transform: translateY(0) scale(1.03, 0.97); animation-timing-function: ease-out; }
+  90%  { transform: translateY(-4px); animation-timing-function: ease-in; }
+  100% { transform: translateY(0); opacity: 1; }
 }
 
-.wreath-leaf { fill: #3f9b4f; }
-.wreath-leaf.dark { fill: #1f6b35; }
+/* 輪：ふっくらした緑。外側に濃い線、内側に明るい線を重ねて立体感を出す */
+.wreath-ring { fill: none; stroke: #3f9b4f; stroke-width: 15; }
+.wreath-ring-outer { fill: none; stroke: #2a7a3d; stroke-width: 2.5; }
+.wreath-ring-inner { fill: none; stroke: #7cc98a; stroke-width: 2.5; }
+.wreath-dot { fill: #ffffff; opacity: 0.9; }
 
-/* 赤い実 */
+/* ヒイラギの葉と赤い実 */
+.wreath-holly { fill: #2a7a3d; }
 .wreath-berry { fill: #d50930; }
+.wreath-berry-shine { fill: #ffffff; opacity: 0.85; }
 
-/* リボン：葉と実のあとに付く */
-.wreath-bow {
-  fill: #c8102e;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wreath-appear 0.3s ease-out 1.25s forwards;
-}
+/* リボン */
+.wreath-bow { fill: #d50930; }
+.wreath-bow-shine { fill: #ffffff; opacity: 0.6; }
 
-/* 中央のチェック：最後に書かれる */
+/* 中央のチェック：リースが止まってから書かれる */
 .wreath-check {
   fill: none;
   stroke: #d50930;
-  stroke-width: 10;
+  stroke-width: 9;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: payment-done-draw 0.35s ease-out 1.5s forwards;
-}
-
-@keyframes wreath-appear {
-  from { opacity: 0; transform: scale(0.3); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-/* リースは描き終わるのが遅いので、はずむのも遅らせる */
-.payment-done-mark.wreath {
-  animation: payment-done-pop 0.3s ease-out 1.9s;
+  animation: payment-done-draw 0.35s ease-out 0.95s forwards;
 }
 
 /* 動きを減らす設定の人には、最初から完成した形で出す */
 @media (prefers-reduced-motion: reduce) {
   .payment-done-mark.wreath,
-  .wreath-ring,
-  .wreath-leaf,
-  .wreath-berry,
-  .wreath-bow,
   .wreath-check {
     animation: none;
     opacity: 1;
@@ -129,19 +111,17 @@ html[data-theme="dark"] .home :is(.payment-done-circle, .payment-done-check) { s
   }
 }
 
-/* ナイトモード：暗い背景で見えるよう、葉を少し明るく */
-html[data-theme="dark"] .home .wreath-ring { stroke: #3d8a4b; }
-html[data-theme="dark"] .home .wreath-leaf { fill: #5cbf6d; }
-html[data-theme="dark"] .home .wreath-leaf.dark { fill: #3a9a52; }
+/* ナイトモード：暗い背景で見えるよう、緑を少し明るく */
+html[data-theme="dark"] .home .wreath-ring { stroke: #4fb362; }
+html[data-theme="dark"] .home .wreath-holly { fill: #3a9a52; }
 html[data-theme="dark"] .home .wreath-check { stroke: #ff6b81; }
 
 /* ===== リースのベル（金色・2つ） ===== */
-/* リボンと同じころに出て、チェックを書き終わったら左右に揺れる（チリンと鳴るイメージ） */
+/* リースと一緒に落ちてきて、着地したときと、チェックを書き終わったあとに左右に揺れる（チリンと鳴るイメージ） */
 .wreath-bell {
-  opacity: 0;
   transform-box: view-box;
   animation:
-    wreath-bell-appear 0.3s ease-out forwards,
+    wreath-bell-swing 0.9s ease-in-out,
     wreath-bell-swing 1.2s ease-in-out;
 }
 
@@ -153,10 +133,6 @@ html[data-theme="dark"] .home .wreath-check { stroke: #ff6b81; }
 
 .wreath-bell-body { fill: #e3b12c; stroke: #b8860b; stroke-width: 0.8; }
 .wreath-bell-clapper { fill: #b8860b; }
-
-@keyframes wreath-bell-appear {
-  to { opacity: 1; }
-}
 
 @keyframes wreath-bell-swing {
   0%, 100% { transform: rotate(0deg); }
@@ -170,7 +146,7 @@ html[data-theme="dark"] .home .wreath-check { stroke: #ff6b81; }
 .payment-done-mark.wreath { margin-bottom: 16px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wreath-bell { animation: none; opacity: 1; }
+  .wreath-bell { animation: none; }
 }
 
 html[data-theme="dark"] .home .wreath-bell-body { fill: #f0c445; }
