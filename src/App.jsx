@@ -429,6 +429,7 @@ export default function App() {
         partner={requestPartner}
         onCreateRequest={handleCreateRequest}
         onBack={() => setCurrentPage('requestChoice')}
+        onHome={() => setCurrentPage('home')}
       />
     )
   }

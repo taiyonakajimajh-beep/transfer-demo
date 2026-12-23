@@ -5,7 +5,7 @@ import { createRequestLink } from '../createRequestLink.js'
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
 import { yen } from '../format.js'
 
-export default function RequestPage({ requesterId, partner, onCreateRequest, onBack }) {
+export default function RequestPage({ requesterId, partner, onCreateRequest, onBack, onHome }) {
   const [amountInput, setAmountInput] = useState('')
   const isOver = Number(amountInput) > REQUEST_LIMIT
   const isValid = amountInput !== '' &&
@@ -120,6 +120,13 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
       <p className="request-copied" aria-live="polite">
         {notice}
       </p>
+
+      {/* リンクを作ってコピーしたあとは、口座ホームへ戻れるようにする */}
+      {requestLink && onHome && (
+        <button type="button" className="request-home" onClick={onHome}>
+          口座ホームへ戻る
+        </button>
+      )}
     </main>
   )
 }
