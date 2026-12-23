@@ -127,12 +127,21 @@ export function readSeenIds(userId) {
   }
 }
 
+// 既読の一覧に新しく既読にした id を足す。
+// currentIds（今お知らせに出ている id）を渡したときは、もう出ていない古い id を片付ける。
+// （既読の記録が増え続けないようにするため。お知らせは記録から作り直すので、消えたものがまた出ることはない）
+export function mergeSeenIds(before, idsToAdd, currentIds) {
+  const kept = currentIds ? before.filter(id => currentIds.includes(id)) : before
+  return [...new Set([...kept, ...idsToAdd])]
+}
+
 // 指定したお知らせ（id の配列）を既読として記録する
-export function saveSeenIds(userId, idsToAdd) {
+// currentIds を渡すと、今お知らせに出ていない古い既読の記録を一緒に片付ける
+export function saveSeenIds(userId, idsToAdd, currentIds) {
   try {
     const all = JSON.parse(localStorage.getItem(seenKey)) ?? {}
     const before = Array.isArray(all[userId]) ? all[userId] : []
-    const ids = [...new Set([...before, ...idsToAdd])]
+    const ids = mergeSeenIds(before, idsToAdd, currentIds)
     localStorage.setItem(seenKey, JSON.stringify({ ...all, [userId]: ids }))
   } catch {
     // 保存できなくても画面の表示には影響させない

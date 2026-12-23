@@ -244,8 +244,9 @@ export default function App() {
   const unpaidRequests = visibleUnpaidRequests(accounts, currentUser.id)
 
   // 押したお知らせ（id の配列）を既読にする
+  // 今お知らせに出ていない古い既読の記録は、このとき一緒に片付ける（記録が増え続けないように）
   function markAsRead(ids) {
-    saveSeenIds(currentUser.id, ids)
+    saveSeenIds(currentUser.id, ids, notifications.map(item => item.id))
     setInboxVersion(v => v + 1)
   }
 
