@@ -2,8 +2,7 @@ import { useState } from 'react'
 import SantaConfirm from './SantaConfirm.jsx'
 import './PaymentPage.css'
 import { UserIcon } from '../icons.jsx'
-
-const yen = amount => amount.toLocaleString('ja-JP') + '円'
+import { yen } from '../format.js'
 
 export default function PaymentPage({ request, payer, requester, paid, cancelled = false, declined = false, completed, onPay, onHome }) {
   const [failed, setFailed] = useState(false)

@@ -4,6 +4,7 @@ import './TransferPage.css'
 import { UserIcon } from '../icons.jsx'
 import SantaConfirm from './SantaConfirm.jsx'
 import { TRANSFER_LIMIT, MESSAGE_LIMIT } from '../limits.js'
+import { formatAmount, yen } from '../format.js'
 
 export default function TransferPage({ recipient, balance, onTransfer, onBack, onGoHome }) {
   const [kingaku, setKingaku] = useState('')
@@ -80,7 +81,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
           <h1>送金しました</h1>
           <p>
             {recipient.name}さんに
-            {amount.toLocaleString('ja-JP')}円を送金しました。
+            {yen(amount)}を送金しました。
           </p>
           <button type="button" className="transfer-submit" onClick={onGoHome}>
             トップ画面へ戻る
@@ -99,7 +100,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
           <section className="transfer-section" aria-labelledby="transfer-limit">
             <h2 id="transfer-limit">送金上限額</h2>
             <p className="transfer-limit">
-              {TRANSFER_LIMIT.toLocaleString('ja-JP')}<span>円</span>
+              {formatAmount(TRANSFER_LIMIT)}<span>円</span>
             </p>
           </section>
 
@@ -117,7 +118,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
               <span>円</span>
             </div>
             <p id="transfer-error" className="transfer-error" aria-live="polite">
-              {isOver && `送金上限額（${TRANSFER_LIMIT.toLocaleString('ja-JP')}円）を超えています。`}
+              {isOver && `送金上限額（${yen(TRANSFER_LIMIT)}）を超えています。`}
               {!isOver && isShort && '残高が不足しています。'}
               {failed && '送金できませんでした。'}
             </p>

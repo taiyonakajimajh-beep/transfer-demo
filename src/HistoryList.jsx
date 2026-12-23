@@ -1,6 +1,6 @@
 import { useState,useEffect, useRef } from 'react'
 import { UserIcon } from './icons.jsx'
-import { formatDate } from './format.js'
+import { formatDate, yen } from './format.js'
 
 // 新しい順に並べ替える
 export function sortByNewest(history) {
@@ -117,7 +117,7 @@ export default function HistoryList({ items, users, user, onGoToSend, onGoToRequ
             </button>
 
             <p className={'history-amount ' + (isSent ? 'sent' : 'received')}>
-              {isSent ? '−' : '+'}{item.amount.toLocaleString('ja-JP')}円
+              {isSent ? '−' : '+'}{yen(item.amount)}
             </p>
 
             {openId === item.id && canAct && (

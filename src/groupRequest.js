@@ -1,4 +1,5 @@
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from './limits.js'
+import { yen } from './format.js'
 
 // アプリ内で共有する請求。残高の移動は受け手が「支払う」を確定した時だけ。
 
@@ -15,7 +16,7 @@ export function calculateGroup(mode, input, count, includeSelf = true) {
   const people = count + (includeSelf ? 1 : 0)
   const amount = split ? Math.floor(value / people) : value
   if (!amount) return { error: '1人あたり1円以上になるようにしてください。' }
-  if (amount > REQUEST_LIMIT) return { error: `1人あたりの請求上限は${REQUEST_LIMIT.toLocaleString('ja-JP')}円です。` }
+  if (amount > REQUEST_LIMIT) return { error: `1人あたりの請求上限は${yen(REQUEST_LIMIT)}です。` }
   const target = amount * count
   const total = split ? value : target
   if (!Number.isSafeInteger(target)) return { error: '金額を確認してください。' }

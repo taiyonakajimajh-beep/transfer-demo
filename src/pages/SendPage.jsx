@@ -3,6 +3,7 @@ import TransferPage from './TransferPage.jsx'
 import AddRecipientPage from './AddRecipientPage.jsx'
 import './SendPage.css'
 import { UserIcon } from '../icons.jsx'
+import { yen } from '../format.js'
 
 export default function SendPage({ currentUser, users, onAddRecipient, transactions, onTransfer, onBack }) {
   const [hash, setHash] = useState(window.location.hash)
@@ -63,7 +64,7 @@ export default function SendPage({ currentUser, users, onAddRecipient, transacti
                   {person.name}
                   {entry && (
                     <small>
-                      {entry.amount.toLocaleString('ja-JP')}円を
+                      {yen(entry.amount)}を
                       {entry.type === 'sent' ? '送金しました。' : '受け取りました。'}
                     </small>
                   )}

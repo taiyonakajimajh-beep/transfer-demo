@@ -3,6 +3,7 @@ import { useState } from 'react'
 import './RequestPage.css'
 import { createRequestLink } from '../createRequestLink.js'
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
+import { yen } from '../format.js'
 
 export default function RequestPage({ requesterId, partner, onCreateRequest, onBack }) {
   const [seikyuKingaku, setSeikyuKingaku] = useState('')
@@ -76,7 +77,7 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
         </div>
 
         <p className="request-error" aria-live="polite">
-           {isOver && `請求上限額（${REQUEST_LIMIT.toLocaleString('ja-JP')}円）を超えています。`}
+           {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
         </p>
 
       </section>
