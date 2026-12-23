@@ -69,7 +69,7 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
   )
 
   if (requests.length === 0) {
-    return <p className="status-empty">まだ請求を送っていません。</p>
+    return <p className="status-empty">現在、表示する請求はありません。</p>
   }
 
   // 閉じているときは新しい順に FIRST_COUNT 件だけ出す

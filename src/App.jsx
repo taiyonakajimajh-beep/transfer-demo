@@ -18,7 +18,7 @@ import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidR
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
 import { historyFor, parseRequest, paymentFor, recordRequest, requestStatusFor, transfer } from './payment.js'
-import { cancelRequest, hideRequest, isCancelled } from './requestStatus.js'
+import { cancelRequest, hideRequest, isCancelled, isSplitCompleted } from './requestStatus.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -229,7 +229,8 @@ export default function App() {
   }
 
   // お知らせ（請求が届いたときなど）と未読の数
-  const notifications = notificationsFor(accounts, currentUser.id)
+  const myRequests = requestStatusFor(accounts, currentUser.id)
+  const notifications = notificationsFor(accounts, currentUser.id, myRequests)
   const seenIds = readSeenIds(currentUser.id)
   const unreadCount = countUnread(notifications, seenIds)
   const unpaidRequests = visibleUnpaidRequests(accounts, currentUser.id)
@@ -288,8 +289,7 @@ export default function App() {
         hiddenBatches={hiddenBatchRequests(accounts, currentUser.id)}
         onDismiss={handleDismiss}
         onCollection={handleCollection}
-        // 「一覧から削除」したもの（hidden）は出さない
-        myRequests={requestStatusFor(accounts, currentUser.id).filter(item => !item.hidden)}
+        myRequests={myRequests.filter(item => !item.hidden && !isSplitCompleted(item))}
         onHideRequest={(requestId) => {
           const data = readAccounts()
           const next = data && hideRequest(data, requestId, currentUser.id)
