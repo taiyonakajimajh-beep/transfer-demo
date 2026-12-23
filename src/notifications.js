@@ -1,9 +1,40 @@
-import { historyFor } from './payment.js'
+import { historyFor, receivedRequestsFor } from './payment.js'
 // お知らせ（通知）の一覧と、既読の管理
 
 // ユーザーごとに「既読にしたお知らせの id」を保存するキー
 // （「開いたら全部既読」だったころの記録の影響を受けないよう、キーの名前を分けている）
 const seenKey = 'transfer-demo.notificationsRead'
+
+// 請求データは残し、この口座で一覧から消したIDだけを別に保存する。
+const dismissedKey = userId => 'transfer-demo.dismissedRequests.v1:' + userId
+
+function dismissedIds(userId, storage) {
+  const ids = JSON.parse(storage.getItem(dismissedKey(userId)) ?? '[]')
+  if (!Array.isArray(ids)) throw new Error('削除した請求を読み込めません。')
+  return new Set(ids)
+}
+
+export function visibleUnpaidRequests(data, userId, storage) {
+  const requests = receivedRequestsFor(data, userId).filter(item => !item.paid)
+  try {
+    const hidden = dismissedIds(userId, storage ?? localStorage)
+    return requests.filter(item => !hidden.has(item.requestId))
+  } catch {
+    return requests
+  }
+}
+
+export function dismissRequest(userId, requestId, storage) {
+  try {
+    const store = storage ?? localStorage
+    const ids = dismissedIds(userId, store)
+    ids.add(requestId)
+    store.setItem(dismissedKey(userId), JSON.stringify([...ids]))
+    return true
+  } catch {
+    return false
+  }
+}
 
 // ログイン中のユーザーへのお知らせを、新しい順に返す
 // 1件の形: { id, date, title, body }

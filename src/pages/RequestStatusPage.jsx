@@ -53,11 +53,25 @@ export default function RequestStatusList({ requests, users }) {
           <li key={item.requestId} className={'status-card ' + status.key}>
             {/* ① 請求の情報 */}
             <div className="status-summary">
-              <p className="status-amount">{yen(item.amount)}</p>
+              <p className="status-amount">
+                {item.group && (item.group.mode === 'split' ? '割り勘 ' : '一括請求 ')}
+                {yen(item.amount * (item.group ? item.receivedBy.length : 1))}
+              </p>
               <span className={'status-badge ' + status.key}>{status.label}</span>
             </div>
             <p className="status-date">{formatDate(item.createdAt)}</p>
             {item.message && <p className="status-message">{item.message}</p>}
+
+            {item.group && (
+              <div className="group-progress">
+                <p>1人 {yen(item.amount)} × {item.receivedBy.length}人</p>
+                {item.group.mode === 'split' && (
+                  <p>総額 {yen(item.group.total)} ／ 自分 {yen(item.group.mine)}</p>
+                )}
+                <p>回収済み {yen(total)} ／ 残り {yen(item.amount * item.unpaidIds.length)}</p>
+                <progress aria-label="回収済みの人数" max={item.receivedBy.length} value={paidIds.length} />
+              </div>
+            )}
 
             {/* ② 支払済みアカウント */}
             {/* 支払った人がいるときだけ緑にする（0人のときはふつうの見出しの色） */}

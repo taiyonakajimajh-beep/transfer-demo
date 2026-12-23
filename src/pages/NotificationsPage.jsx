@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import './NotificationsPage.css'
 import { requestHash } from '../createRequestLink.js'
 import { UserIcon } from '../icons.jsx'
@@ -12,10 +13,48 @@ const formatDate = (date) =>
     minute: '2-digit',
   })
 
+function DismissButton({ name, item, onDismiss }) {
+  const dialog = useRef(null)
+  const [failed, setFailed] = useState(false)
+  const amount = item.amount.toLocaleString('ja-JP') + '円'
+
+  return (
+    <>
+      <button
+        type="button" className="unpaid-trash" title="一覧から削除"
+        aria-label={name + 'さんからの' + amount + 'の請求を一覧から削除'}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setFailed(false)
+          dialog.current.showModal()
+        }}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7" />
+        </svg>
+      </button>
+      <dialog ref={dialog} className="dismiss-dialog" aria-label="請求を一覧から削除">
+        <h3>この請求を一覧から削除しますか？</h3>
+        <p><strong>{name}さんからの請求　{amount}</strong></p>
+        <p>自分のお知らせからだけ消えます。支払いは行われず、相手の画面には未払いのまま残ります。</p>
+        {failed && <p role="alert">削除できませんでした。ブラウザの保存設定を確認してください。</p>}
+        <div className="dismiss-actions">
+          <button type="button" onClick={() => dialog.current.close()}>キャンセル</button>
+          <button type="button" className="dismiss-ok" onClick={() => {
+            if (onDismiss(item.requestId)) dialog.current.close()
+            else setFailed(true)
+          }}>削除する</button>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
 // お知らせ画面
 // まだ見ていないお知らせ（seenIds に入っていないもの）には「未読」の印を付ける
 // 開いただけでは既読にせず、1件ずつ押したら既読にする
-export default function NotificationsPage({ requests = [], myRequests = [], users = [], notifications, seenIds, onRead, onReadAll, onBack }) {
+export default function NotificationsPage({ requests = [], myRequests = [], users = [], notifications, seenIds, onRead, onReadAll, onDismiss, onBack }) {
   const isUnread = (item) => !seenIds.includes(item.id)
   const hasUnread = notifications.some(isUnread)
 
@@ -36,7 +75,7 @@ export default function NotificationsPage({ requests = [], myRequests = [], user
         )}
       </div>
 
-      {/* 支払いが必要な請求（既読とは関係なく、支払うまで表示する） */}
+      {/* 支払い済み・自分が一覧から削除した請求は除く */}
       {requests.length > 0 && (
         <section className="notifications-requests" aria-labelledby="unpaid-title">
           <h2 id="unpaid-title">支払いが必要な請求（{requests.length}件）</h2>
@@ -48,6 +87,9 @@ export default function NotificationsPage({ requests = [], myRequests = [], user
                   <span className="avatar" aria-hidden="true"><UserIcon user={from} /></span>
                   <span className="unpaid-info">
                     <span className="unpaid-name">{from?.name ?? '不明なユーザー'}</span>
+                    {item.group && <span className="unpaid-message">
+                      {item.group.mode === 'split' ? '割り勘' : '一括請求'}
+                    </span>}
                     {item.message && <span className="unpaid-message">{item.message}</span>}
                   </span>
                   <span className="unpaid-amount">{item.amount.toLocaleString('ja-JP')}円</span>
@@ -59,6 +101,7 @@ export default function NotificationsPage({ requests = [], myRequests = [], user
                   >
                     支払う
                   </button>
+                  <DismissButton name={from?.name ?? '不明なユーザー'} item={item} onDismiss={onDismiss} />
                 </li>
               )
             })}
