@@ -17,6 +17,8 @@ import { createGroup, groupPayment, cancelBatchRequest, batchCancelled, manually
 import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidRequests, hiddenBatchRequests, dismissRequest, inboxKey } from './notifications.js'
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
+import { changePassword, usersWithPasswords } from './password.js'
+import PasswordChangePage from './pages/PasswordChangePage.jsx'
 import { historyFor, parseRequest, paymentFor, recordRequest, requestStatusFor, transfer } from './payment.js'
 import { cancelRequest, hideRequest, isCancelled, isSplitCompleted } from './requestStatus.js'
 
@@ -102,8 +104,8 @@ export default function App() {
   if (!currentUser) {
     return (
       <LoginPage
-        // パスワードは保存データではなく db.json のものと照らし合わせる
-        users={db.userTable}
+        // パスワードは db.json のもの。パスワード変更で変えた人は、変えたパスワード（保存データ）と照らし合わせる
+        users={usersWithPasswords(db.userTable, accounts)}
         onLogin={(userId) => {
           sessionStorage.setItem(sessionKey, userId)
           setActiveId(userId)
@@ -324,6 +326,27 @@ export default function App() {
     )
   }
 
+  // パスワード変更（設定メニューから）
+  if (currentPage === 'password') {
+    return (
+      <PasswordChangePage
+        onSubmit={(current, next) => {
+          const data = readAccounts()
+          if (!data) return '口座を読み込めませんでした。'
+          const result = changePassword(data, db.userTable, currentUser.id, current, next)
+          if (result.error) return result.error
+          try {
+            save(result.data)
+            return null
+          } catch {
+            return 'パスワードを保存できませんでした。もう一度お試しください。'
+          }
+        }}
+        onBack={() => setCurrentPage('home')}
+      />
+    )
+  }
+
   if (currentPage === 'icon') {
     return (
       <IconSelectPage
@@ -428,6 +451,7 @@ export default function App() {
       onGoToRequest={goToRequest}
 
       onGoToIcon={() => setCurrentPage('icon')}
+      onGoToPassword={() => setCurrentPage('password')}
       onGoToHistory={() => setCurrentPage('history')}
       unreadCount={unreadCount + unpaidRequests.length}
       // お知らせ画面を開くだけでは既読にしない（1件ずつ押したら既読）
