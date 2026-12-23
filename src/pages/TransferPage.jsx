@@ -1,4 +1,5 @@
-import DigitInput from '../components/DigitInput.jsx'
+import { AmountInput } from '../components/DigitInput.jsx'
+import { parseAmount } from '../lib/digits.js'
 import { useState } from 'react'
 import './TransferPage.css'
 import { UserIcon } from '../components/icons.jsx'
@@ -8,6 +9,7 @@ import { yen } from '../lib/format.js'
 
 export default function TransferPage({ recipient, balance, onTransfer, onBack, onGoHome }) {
   const [amountInput, setAmountInput] = useState('')
+  const { digits, error: amountError } = parseAmount(amountInput)
   const [sent, setSent] = useState(false)
   const [reviewing, setReviewing] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -16,13 +18,13 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
   // 現在のメッセージの文字数
   const messageCount = message.length
 
-  const amount = Number(amountInput)
+  const amount = Number(digits)
   const isOver = amount > TRANSFER_LIMIT
   const isShort = amount > balance
-  const isValid = amountInput !== '' && amount >= 1 && !isOver && !isShort
+  const isValid = digits !== '' && amount >= 1 && !isOver && !isShort
 
-  const handleChange = (digits) => {
-    setAmountInput(digits)
+  const handleChange = (text) => {
+    setAmountInput(text)
     setFailed(false)
   }
 
@@ -103,8 +105,9 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
               <h2><label htmlFor="transfer-amount">送金金額</label></h2>
               <span id="transfer-limit">1回 {yen(TRANSFER_LIMIT)}まで</span>
             </div>
-            <div className={'transfer-input' + (isOver ? ' error' : '')}>
-              <DigitInput
+            <div className={'transfer-input' + (amountError || isOver ? ' error' : '')}>
+              <AmountInput
+                aria-invalid={!!amountError || isOver}
                 id="transfer-amount"
                 type="text"
                 placeholder="金額"
@@ -128,6 +131,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
               )}
             </dl>
             <p id="transfer-error" className="transfer-error" aria-live="polite">
+              {amountError}
               {isOver && `送金上限額（${yen(TRANSFER_LIMIT)}）を超えています。`}
               {!isOver && isShort && '残高が不足しています。'}
               {failed && '送金できませんでした。'}

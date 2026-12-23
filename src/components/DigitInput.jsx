@@ -1,7 +1,22 @@
 import { useState } from 'react'
-import { normalizeDigits } from '../lib/digits.js'
+import { normalizeDigits, normalizeAmountInput, formatAmountInput } from '../lib/digits.js'
 
-export default function DigitInput({ value, onValueChange, commitAtMaxLength = false, ...props }) {
+export function AmountInput({ value, onValueChange, ...props }) {
+  return (
+    <DigitInput
+      {...props}
+      value={value}
+      onValueChange={onValueChange}
+      normalize={normalizeAmountInput}
+      onBlur={event => {
+        const formatted = formatAmountInput(event.currentTarget.value)
+        if (formatted !== value) onValueChange(formatted)
+      }}
+    />
+  )
+}
+
+export default function DigitInput({ normalize = normalizeDigits, value, onValueChange, commitAtMaxLength = false, ...props }) {
   // 日本語入力中の文字列は変換確定までそのまま表示する。
   const [draft, setDraft] = useState(null)
 
@@ -13,7 +28,7 @@ export default function DigitInput({ value, onValueChange, commitAtMaxLength = f
       onCompositionStart={event => setDraft(event.currentTarget.value)}
       onCompositionEnd={event => {
         setDraft(null)
-        onValueChange(normalizeDigits(event.currentTarget.value))
+        onValueChange(normalize(event.currentTarget.value))
       }}
       onChange={event => {
         const text = event.currentTarget.value
@@ -22,7 +37,7 @@ export default function DigitInput({ value, onValueChange, commitAtMaxLength = f
           setDraft(text)
         } else {
           setDraft(null)
-          onValueChange(normalizeDigits(text))
+          onValueChange(normalize(text))
         }
       }}
     />
