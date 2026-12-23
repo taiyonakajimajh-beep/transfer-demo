@@ -150,3 +150,16 @@ test('送金を受け取ったらお知らせになる（請求への支払い�
   // 送った側（桜井さん）には出ない
   assert.equal(notificationsFor(data, '2').length, 0)
 })
+
+test('既読を足すとき、今お知らせに出ていない古い既読の記録は片付ける', async () => {
+  const { mergeSeenIds, countUnread } = await import('./notifications.js')
+  // 既読の記録に、もう出ていない old-1・old-2 が残っている
+  const before = ['old-1', 'a', 'old-2']
+  const current = ['a', 'b', 'c']
+  const next = mergeSeenIds(before, ['b'], current)
+  assert.deepEqual(next, ['a', 'b'])
+  // 片付けても、今出ているお知らせの未読の数は変わらない（c だけ未読）
+  assert.equal(countUnread(current.map(id => ({ id })), next), 1)
+  // currentIds を渡さないときは、これまでどおり足すだけ
+  assert.deepEqual(mergeSeenIds(before, ['b']), ['old-1', 'a', 'old-2', 'b'])
+})

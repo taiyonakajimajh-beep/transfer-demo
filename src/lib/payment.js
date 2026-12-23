@@ -1,7 +1,22 @@
 import { groupPayment, batchCancelled, manuallyClosed } from './groupRequest.js'
-import { MESSAGE_LIMIT } from './limits.js'
+import { MESSAGE_LIMIT, REQUEST_LIMIT, TRANSFER_LIMIT } from './limits.js'
+import { newRequestToken } from './createRequestLink.js'
 
-export function parseRequest(hash, users) {
+// 請求リンク（#request?...）を読む
+// requests（保存してある請求の記録）を渡したときは、記録と照らし合わせる（アプリの中ではこちら）
+//   #request?id=合言葉 … 合言葉に合う記録から、金額・メッセージ・請求者を取り出す
+//   これまでの形（amount=… 入り）… 同じ請求の記録があるときだけ受け付け、金額などは記録のものを使う
+//   → URL を書き換えたり、手で作ったりしたリンクでは支払えない
+// requests を渡さないときは、リンクの中身だけを読む（請求を作るときの内部処理やテストで使う）
+export function parseRequest(hash, users, requests) {
+  if (hash.startsWith('#request?id=')) {
+    if (!requests) return null
+    const token = new URLSearchParams(hash.slice(9)).get('id')
+    const saved = requests.find(item => item.token && item.token === token && !item.group)
+    if (!saved || !users.some(user => user.id === saved.requesterId)) return null
+    const { requestId, requesterId, amount, message = '', createdAt } = saved
+    return { amount, requesterId, createdAt, message, requestId }
+  }
   if (!hash.startsWith('#request?')) return null
   const params = new URLSearchParams(hash.slice(9))
   const amount = Number(params.get('amount'))
@@ -11,9 +26,13 @@ export function parseRequest(hash, users) {
   if (['amount', 'requesterId', 'createdAt', 'message'].some(k => params.getAll(k).length > 1)
     || !/^[0-9]+$/.test(params.get('amount')) || !Number.isSafeInteger(amount) || amount < 1
     || !users.some(user => user.id === requesterId) || !Number.isFinite(Date.parse(createdAt))
-    || message.length > MESSAGE_LIMIT) return null
+    || message.length > MESSAGE_LIMIT || amount > REQUEST_LIMIT) return null
 
-  return { amount, requesterId, createdAt, message, requestId: requesterId + ':' + Date.parse(createdAt) }
+  const parsed = { amount, requesterId, createdAt, message, requestId: requesterId + ':' + Date.parse(createdAt) }
+  if (!requests) return parsed
+  const saved = requests.find(item => item.requestId === parsed.requestId && !item.group)
+  if (!saved) return null
+  return { ...parsed, amount: saved.amount, message: saved.message ?? '' }
 }
 
 // 既存の履歴は先頭ユーザー視点。各取引を閲覧中の口座から見た入出金に変換する。
@@ -40,8 +59,14 @@ export function transfer(data, senderId, recipientId, amount, request = null, me
   const to = data.userTable.find(user => user.id === recipientId)
   if (!from || !to || from === to || !Number.isSafeInteger(amount) || amount < 1) return null
   if (typeof message !== 'string' || message.length > MESSAGE_LIMIT) return null
+  // 上限（limits.js）を超える送金・支払いはできない。画面を通さずに呼ばれても止める
+  if (amount > (request ? REQUEST_LIMIT : TRANSFER_LIMIT)) return null
   if (request && (request.amount !== amount || request.requesterId !== recipientId
     || !request.requestId || paymentFor(data, request.requestId, senderId))) return null
+  // 記録してある請求なら、記録の金額・請求者と合っているときだけ支払える（書き換えた請求では支払えない）
+  const recorded = request?.requestId && !request.requestId.startsWith('group:')
+    && (data.requests ?? []).find(item => item.requestId === request.requestId)
+  if (recorded && (recorded.amount !== amount || recorded.requesterId !== recipientId)) return null
   // 請求した人が取り消した請求には支払えない
   if (request?.requestId && (data.requests ?? []).some(item => item.requestId === request.requestId && item.cancelled)) return null
   if (request?.requestId?.startsWith('group:')) {
@@ -84,6 +109,8 @@ export function recordRequest(data, request, userId) {
     const { requestId, requesterId, amount, message, createdAt, toId = null } = request
     const newRequest = {
       requestId, requesterId, amount, message, createdAt, toId,
+      // リンクに載せる合言葉（推測できない文字列）
+      token: request.token ?? newRequestToken(),
       receivedBy: isRequester ? [] : [userId],
     }
     return { ...data, requests: [newRequest, ...requests] }
