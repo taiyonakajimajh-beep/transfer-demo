@@ -49,6 +49,11 @@
   padding-right: 52px;
 }
 
+/* 独自の表示切り替えボタンと重なる Edge 標準のボタンを隠す */
+.login-password input[type="password"]::-ms-reveal {
+  display: none;
+}
+
 .login-input:disabled {
   background: #f6f1f2;
   color: #a99ca0;
