@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { normalizeDigits } from './digits.js'
 
-export default function DigitInput({ value, onValueChange, ...props }) {
+export default function DigitInput({ value, onValueChange, commitAtMaxLength = false, ...props }) {
   // 日本語入力中の文字列は変換確定までそのまま表示する。
   const [draft, setDraft] = useState(null)
 
@@ -17,9 +17,11 @@ export default function DigitInput({ value, onValueChange, ...props }) {
       }}
       onChange={event => {
         const text = event.currentTarget.value
-        if (event.nativeEvent.isComposing) {
+        // 桁数で入力を止める欄では、変換中でも上限に達した時点で親に渡す。
+        if (event.nativeEvent.isComposing && !(commitAtMaxLength && text.length >= props.maxLength)) {
           setDraft(text)
         } else {
+          setDraft(null)
           onValueChange(normalizeDigits(text))
         }
       }}
