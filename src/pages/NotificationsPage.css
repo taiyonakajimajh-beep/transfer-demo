@@ -283,3 +283,16 @@ html[data-theme="dark"] .home .unpaid-item {
   color: var(--ink);
 }
 html[data-theme="dark"] .home .unpaid-message { color: var(--muted); }
+
+/* メッセージの改行をそのまま表示し、長い英数字（URL など）も枠の中で折り返す
+   （お知らせの本文・支払いが必要な請求のメッセージ） */
+.notifications-item-body,
+.unpaid-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 見出しは改行しないが、長い文字列は折り返す */
+.notifications-item-title {
+  overflow-wrap: anywhere;
+}
