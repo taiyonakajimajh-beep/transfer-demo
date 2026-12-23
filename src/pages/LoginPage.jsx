@@ -10,6 +10,43 @@ const LOCK_LIMIT = 5
 const LOCK_MS = 60 * 60 * 1000
 // 口座番号ごとの失敗記録を保存するキー（再読み込みしてもロックが残るように保存）
 const failuresKey = 'transfer-demo.loginFailures'
+const ACCOUNT_LENGTH = 7
+
+function AccountNumberInput({ value, onChange }) {
+  const [hasSelection, setHasSelection] = useState(false)
+  // 7桁そろったらIMEの新しい変換を開始させない。選択範囲は上書きできる。
+  const full = value.length === ACCOUNT_LENGTH && !hasSelection
+
+  function handleKeyDown(event) {
+    if (!full || (event.key !== 'Backspace' && event.key !== 'Delete')) return
+    event.preventDefault()
+    const input = event.currentTarget
+    const index = input.selectionStart - (event.key === 'Backspace' ? 1 : 0)
+    if (index < 0 || index >= value.length) return
+    input.setRangeText('', index, index + 1, 'start')
+    onChange(input.value)
+  }
+
+  return (
+    <DigitInput
+      id="login-koza"
+      className="login-input"
+      type="text"
+      autoComplete="username"
+      placeholder="7桁の口座番号"
+      maxLength={ACCOUNT_LENGTH}
+      commitAtMaxLength
+      readOnly={full}
+      value={value}
+      onSelect={({ currentTarget }) => setHasSelection(currentTarget.selectionStart !== currentTarget.selectionEnd)}
+      onKeyDown={handleKeyDown}
+      onValueChange={digits => {
+        setHasSelection(false)
+        onChange(digits.slice(0, ACCOUNT_LENGTH))
+      }}
+    />
+  )
+}
 
 function readFailures() {
   try {
@@ -104,15 +141,9 @@ export default function LoginPage({ users, onLogin }) {
       <form onSubmit={handleSubmit}>
         <section className="login-section">
           <h2><label htmlFor="login-koza">口座番号</label></h2>
-          <DigitInput
-            id="login-koza"
-            className="login-input"
-            type="text"
-            autoComplete="username"
-            placeholder="7桁の口座番号"
-            maxLength={7}
+          <AccountNumberInput
             value={kozaBango}
-            onValueChange={digits => {
+            onChange={digits => {
               setKozaBango(digits)
               setError('')
             }}
