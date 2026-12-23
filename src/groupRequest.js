@@ -1,0 +1,49 @@
+// アプリ内で共有する請求。残高の移動は受け手が「支払う」を確定した時だけ。
+export const LIMIT = 50000
+
+export function calculateGroup(mode, input, count) {
+  if (!Number.isSafeInteger(count) || count < 1) return { error: '相手を1人以上選んでください。' }
+  if (mode !== 'split' && mode !== 'each') return { error: '請求方法を選んでください。' }
+  const value = Number(input)
+  if (!/^[0-9]+$/.test(String(input)) || !Number.isSafeInteger(value) || value < 1) {
+    return { error: '1円以上の整数を入力してください。' }
+  }
+  const split = mode === 'split'
+  const amount = split ? Math.floor(value / (count + 1)) : value
+  if (!amount) return { error: '1人あたり1円以上になるようにしてください。' }
+  if (amount > LIMIT) return { error: '1人あたりの請求上限は50,000円です。' }
+  const target = amount * count
+  const total = split ? value : target
+  if (!Number.isSafeInteger(target)) return { error: '金額を確認してください。' }
+  return { amount, total, target, mine: total - target, remainder: split ? value % (count + 1) : 0 }
+}
+
+// 1グループにつき1件を作り、既存の支払い履歴で相手ごとに集計する。
+export function createGroup(data, requesterId, { mode, input, ids, message }, now = Date.now()) {
+  if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length ||
+      ids.includes(requesterId) || ![requesterId, ...ids].every(id => data.userTable.some(u => u.id === id))) {
+    throw new Error('請求相手を選び直してください。')
+  }
+  if (typeof message !== 'string' || message.length > 100) throw new Error('メッセージは100文字までです。')
+  const result = calculateGroup(mode, input, ids.length)
+  if (result.error) throw new Error(result.error)
+  const requests = data.requests ?? []
+  const prefix = 'group:' + requesterId + ':' + now
+  let requestId = prefix
+  let serial = 0
+  while (requests.some(r => r.requestId === requestId)) requestId = prefix + ':' + (++serial)
+  const entry = {
+    requestId, requesterId, amount: result.amount, message: message.trim(),
+    createdAt: new Date(now).toISOString(), toId: null, receivedBy: [...ids],
+    group: { mode, total: result.total, mine: result.mine },
+  }
+  return { ...data, requests: [entry, ...requests] }
+}
+
+// 金額・請求者は保存済みの請求から取得。URLにはグループのIDだけを含める。
+export function groupPayment(data, userId, requestId) {
+  const entry = data.requests?.find(r => r.requestId === requestId && r.group)
+  if (!entry || !entry.receivedBy.includes(userId) || entry.requesterId === userId) return null
+  const { requesterId, amount, message, createdAt } = entry
+  return { requestId, requesterId, amount, message, createdAt }
+}

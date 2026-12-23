@@ -11,10 +11,12 @@ import NotificationsPage from './pages/NotificationsPage.jsx'
 import RequestChoicePage from './pages/RequestChoicePage.jsx'
 import DirectRequestPage from './pages/DirectRequestPage.jsx'
 import { sendRequest } from './directRequest.js'
-import { countUnread, notificationsFor, readSeenIds, saveSeenIds } from './notifications.js'
+import GroupRequestPage from './pages/GroupRequestPage.jsx'
+import { createGroup, groupPayment } from './groupRequest.js'
+import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidRequests, dismissRequest } from './notifications.js'
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
-import { historyFor, parseRequest, receivedRequestsFor, recordRequest, requestStatusFor, transfer } from './payment.js'
+import { historyFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
 
@@ -37,10 +39,14 @@ export default function App() {
   const [hash, setHash] = useState(window.location.hash)
   // ログイン中のユーザーのID（未ログインなら null）
   const [activeId, setActiveId] = useState(() => sessionStorage.getItem(sessionKey))
-  // 既読にしたお知らせの id（変更したときに画面を描き直すための状態。保存先は localStorage）
-  const [seenVersion, setSeenVersion] = useState(0)
+  // 既読・削除の状態はブラウザに保存し、変更時に一覧とベルを更新する。
+  const [, setInboxVersion] = useState(0)
 
-  const request = accounts && parseRequest(hash, accounts.userTable)
+  const groupId = hash.startsWith('#request?group=')
+    ? new URLSearchParams(hash.slice(9)).get('group') : null
+  const request = accounts && (groupId !== null
+    ? groupPayment(accounts, activeId, groupId)
+    : parseRequest(hash, accounts.userTable))
 
     // 保存データを localStorage と画面の両方に反映する
   function save(next) {
@@ -182,20 +188,24 @@ export default function App() {
   // お知らせ（請求が届いたときなど）と未読の数
   const notifications = notificationsFor(accounts, currentUser.id)
   const seenIds = readSeenIds(currentUser.id)
-    const unreadCount = countUnread(notifications, seenIds)
-  // 自分に届いた請求のうち、まだ支払っていないもの
-  const unpaidRequests = receivedRequestsFor(accounts, currentUser.id).filter(item => !item.paid)
+  const unreadCount = countUnread(notifications, seenIds)
+  const unpaidRequests = visibleUnpaidRequests(accounts, currentUser.id)
 
   // 押したお知らせ（id の配列）を既読にする
   function markAsRead(ids) {
     saveSeenIds(currentUser.id, ids)
-    setSeenVersion(seenVersion + 1)
+    setInboxVersion(v => v + 1)
   }
 
   if (currentPage === 'notifications') {
     return (
       <NotificationsPage
         requests={unpaidRequests}
+        onDismiss={id => {
+          if (!dismissRequest(currentUser.id, id)) return false
+          setInboxVersion(v => v + 1)
+          return true
+        }}
         myRequests={requestStatusFor(accounts, currentUser.id)}
         users={userTable}
         notifications={notifications}
@@ -230,9 +240,33 @@ export default function App() {
     )
   }
 
+  if (currentPage === 'requestGroup') {
+    return (
+      <GroupRequestPage
+        owner={currentUser}
+        users={userTable}
+        onSend={draft => {
+          try {
+            const data = readAccounts()
+            if (!data) return '口座を読み込めませんでした。'
+            const next = createGroup(data, currentUser.id, draft)
+            save(next)
+            return null
+          } catch (error) {
+            return error.message || '請求を保存できませんでした。'
+          }
+        }}
+        onBack={() => setCurrentPage('requestChoice')}
+        onStatus={() => setCurrentPage('notifications')}
+        onHome={() => setCurrentPage('home')}
+      />
+    )
+  }
+
   if (currentPage === 'requestChoice') {
     return (
       <RequestChoicePage
+        onGroup={() => setCurrentPage('requestGroup')}
         onDirect={() => {
           setRequestPartner(null)
           setCurrentPage('requestDirect')

@@ -34,7 +34,8 @@ export function createRequestLink(
 }
 
 // 請求の記録から、支払い画面のアドレス（#request?...）を作り直す
-export function requestHash({ amount, message, requesterId, createdAt }) {
+export function requestHash({ amount, message, requesterId, createdAt, group, requestId }) {
+  if (group) return '#request?group=' + encodeURIComponent(requestId)
   const params = new URLSearchParams({
     amount: String(amount),
     message: message ?? '',
