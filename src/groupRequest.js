@@ -43,10 +43,30 @@ export function createGroup(data, requesterId, { mode, input, ids, message, incl
   return { ...data, requests: [entry, ...requests] }
 }
 
+// キャンセルは一括請求の受取人ごとに記録する。元の宛先と取引履歴は残す。
+export function batchCancelled(item, userId) {
+  return item?.group?.mode === 'each' && Boolean(item.cancelledIds?.includes(userId))
+}
+
+export function cancelBatchRequest(data, userId, requestId) {
+  const item = data?.requests?.find(r => r.requestId === requestId)
+  if (item?.group?.mode !== 'each' || !item.receivedBy.includes(userId) ||
+      item.requesterId === userId || batchCancelled(item, userId) ||
+      data.history.some(h => h.requestId === requestId && h.ownerId === userId)) return null
+  const cancelledIds = [...(item.cancelledIds ?? []), userId]
+  return { ...data, requests: data.requests.map(r => r === item ? { ...r, cancelledIds } : r) }
+}
+
+// 手動完了は振込履歴ではなく、割り勘の請求自体に記録する。
+export function manuallyClosed(item, userId) {
+  return item?.group?.mode === 'split' && Boolean(item.completedIds?.includes(userId))
+}
+
 // 金額・請求者は保存済みの請求から取得。URLにはグループのIDだけを含める。
 export function groupPayment(data, userId, requestId) {
   const entry = data.requests?.find(r => r.requestId === requestId && r.group)
   if (!entry || !entry.receivedBy.includes(userId) || entry.requesterId === userId) return null
+  if (batchCancelled(entry, userId) || manuallyClosed(entry, userId)) return null
   const { requesterId, amount, message, createdAt } = entry
   return { requestId, requesterId, amount, message, createdAt }
 }

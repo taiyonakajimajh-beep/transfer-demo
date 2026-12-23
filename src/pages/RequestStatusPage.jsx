@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './RequestStatusPage.css'
+import CollectionActions from './CollectionActions.jsx'
 import { UserIcon } from '../icons.jsx'
 import { requestStatus } from '../requestStatus.js'
 import { requestHash } from '../createRequestLink.js'
@@ -25,7 +26,7 @@ const isLinkRequest = item => !item.toId && !item.group
 // 請求ごとに、支払った人と、まだ払っていない人を表示する
 // onHide(requestId)   … 支払い済みの請求を一覧から削除する（渡されたときだけボタンを出す）
 // onCancel(requestId) … まだ支払われていない請求を取り消す（渡されたときだけボタンを出す）
-export default function RequestStatusList({ requests, users, onHide, onCancel }) {
+export default function RequestStatusList({ requests, users, onCollection, onHide, onCancel }) {
   // 「もっと見る」で全部を開いているか
   const [expanded, setExpanded] = useState(false)
   // 確認を出している請求と、その操作（'hide' = 一覧から削除、'cancel' = 取り消す）
@@ -49,7 +50,7 @@ export default function RequestStatusList({ requests, users, onHide, onCancel })
   const findUser = id => users.find(user => user.id === id)
 
   // アイコン＋名前を並べる（支払済み・未払いで共通）
-  // kind が 'paid' なら緑の ✓、'unpaid' なら赤の ！ をアイコンの右下に付ける
+  const marks = { paid: '✓', unpaid: '!', cancelled: '−', manual: '−' }
   const PersonList = ({ ids, kind }) => (
     <ul className={'status-people ' + kind}>
       {ids.map(id => {
@@ -58,7 +59,7 @@ export default function RequestStatusList({ requests, users, onHide, onCancel })
           <li key={id}>
             <span className="status-person-icon">
               <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
-              <span className="status-mark" aria-hidden="true">{kind === 'paid' ? '✓' : '!'}</span>
+              <span className="status-mark" aria-hidden="true">{marks[kind]}</span>
             </span>
             <span>{person?.name ?? '不明なユーザー'}</span>
           </li>
@@ -83,13 +84,16 @@ export default function RequestStatusList({ requests, users, onHide, onCancel })
         const total = item.payments.reduce((sum, payment) => sum + payment.amount, 0)
         // 支払いの状況（支払い済み・一部支払い済み・未払い・支払い待ち）で色分けする
         const status = requestStatus(item)
+        const manual = item.completedIds ?? []
+        const cancelled = item.cancelledIds ?? []
+        const targetCount = item.receivedBy.length - cancelled.length
         return (
           <li key={item.requestId} className={'status-card ' + status.key}>
             {/* ① 請求の情報 */}
             <div className="status-summary">
               <p className="status-amount">
                 {item.group && (item.group.mode === 'split' ? '割り勘 ' : '一括請求 ')}
-                {yen(item.amount * (item.group ? item.receivedBy.length : 1))}
+                {yen(item.amount * (item.group ? targetCount : 1))}
               </p>
               <span className={'status-badge ' + status.key}>{status.label}</span>
             </div>
@@ -98,13 +102,35 @@ export default function RequestStatusList({ requests, users, onHide, onCancel })
 
             {item.group && (
               <div className="group-progress">
-                <p>1人 {yen(item.amount)} × {item.receivedBy.length}人</p>
+                <p>1人 {yen(item.amount)} × {targetCount}人</p>
+                {cancelled.length > 0 && (
+                  <p>当初 {yen(item.group.total)} ／ キャンセル分 {yen(item.amount * cancelled.length)}</p>
+                )}
                 {item.group.mode === 'split' && (
                   <p>合計金額 {yen(item.group.total)} ／ 自分の負担 {yen(item.group.mine)}{item.group.includeSelf === false && '（自分は割り勘に含めない）'}</p>
                 )}
-                <p>回収済み {yen(total)} ／ 残り {yen(item.amount * item.unpaidIds.length)}</p>
-                <progress aria-label="回収済みの人数" max={item.receivedBy.length} value={paidIds.length} />
+                {manual.length
+                  ? <p>回収済み {yen(total)} ／ 未回収 {yen(item.amount * manual.length)}</p>
+                  : <p>回収済み {yen(total)} ／ 残り {yen(item.amount * item.unpaidIds.length)}</p>}
+                {targetCount > 0 && !manual.length && (
+                  <progress aria-label="回収済みの人数" max={targetCount} value={paidIds.length} />
+                )}
               </div>
+            )}
+
+            {cancelled.length > 0 && (
+              <>
+                <h3 className="status-heading cancelled">キャンセル済み {cancelled.length}人</h3>
+                <PersonList ids={cancelled} kind="cancelled" />
+              </>
+            )}
+
+            {manual.length > 0 && (
+              <>
+                <h3 className="status-heading manual">未回収で終了 {manual.length}人</h3>
+                <PersonList ids={manual} kind="manual" />
+                <p className="status-date">{formatDate(item.endedAt)} に割り勘を終了しました</p>
+              </>
             )}
 
             {/* ② 支払済みアカウント */}
@@ -114,7 +140,7 @@ export default function RequestStatusList({ requests, users, onHide, onCancel })
               {paidIds.length > 0 && <span>（合計 {yen(total)}）</span>}
             </h3>
             {paidIds.length === 0
-              ? <p className="status-none">まだ支払いはありません。</p>
+              ? targetCount > 0 && !manual.length && <p className="status-none">まだ支払いはありません。</p>
               : <PersonList ids={paidIds} kind="paid" />}
 
             {/* 請求が届いているが、まだ払っていない人 */}
@@ -123,6 +149,9 @@ export default function RequestStatusList({ requests, users, onHide, onCancel })
                 <h3 className="status-heading unpaid">未払い {item.unpaidIds.length}人</h3>
                 <PersonList ids={item.unpaidIds} kind="unpaid" />
               </>
+            )}
+            {item.group && (
+              <CollectionActions item={item} users={users} onCollection={onCollection} />
             )}
 
             {/* ③ カードの下の操作

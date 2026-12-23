@@ -1,4 +1,4 @@
-import { groupPayment } from './groupRequest.js'
+import { groupPayment, batchCancelled, manuallyClosed } from './groupRequest.js'
 
 export function parseRequest(hash, users) {
   if (!hash.startsWith('#request?')) return null
@@ -106,12 +106,18 @@ export function requestStatusFor(data, userId) {
     .map(item => {
       const payments = data.history.filter(h => h.requestId === item.requestId)
       const paidIds = payments.map(h => h.ownerId)
+      const cancelledIds = item.receivedBy.filter(id => batchCancelled(item, id) && !paidIds.includes(id))
+      const completedIds = item.receivedBy.filter(id => manuallyClosed(item, id) && !paidIds.includes(id))
       return {
         ...item,
         payments,
+        cancelledIds,
+        completedIds,
         unpaidIds: !item.group && payments.length > 0
           ? []
-          : item.receivedBy.filter(id => !paidIds.includes(id)),
+          : item.receivedBy.filter(id =>
+              !paidIds.includes(id) && !cancelledIds.includes(id) && !completedIds.includes(id)
+            ),
       }
     })
 }
@@ -120,13 +126,15 @@ export function requestStatusFor(data, userId) {
 // paid は「この請求が決済済みで、自分がもう支払う必要がないか」を示す。
 export function receivedRequestsFor(data, userId) {
   return (data.requests ?? [])
-    .filter(item => item.requesterId !== userId)
+    .filter(item => item.requesterId !== userId &&
+      !batchCancelled(item, userId) && !manuallyClosed(item, userId))
     .filter(item => item.toId === userId || item.receivedBy.includes(userId))
     // 請求した人が取り消した請求は出さない
     .filter(item => !item.cancelled)
-    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     .map(item => ({
       ...item,
+      remindedAt: item.reminders?.[userId],
       paid: Boolean(paymentFor(data, item.requestId, userId)),
     }))
+    .sort((a, b) => Date.parse(b.remindedAt ?? b.createdAt) - Date.parse(a.remindedAt ?? a.createdAt))
 }

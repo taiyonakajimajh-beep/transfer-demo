@@ -167,6 +167,12 @@ html[data-theme="dark"] .home .notifications-read-all:hover { background: #522c3
   background: #fff7f8;
 }
 
+.hidden-batches { margin-top: 20px; font-size: 0.875rem; }
+.hidden-batches summary { cursor: pointer; color: var(--muted, #695b60); }
+.hidden-batches p { margin-top: 8px; }
+.hidden-batches .unpaid-item { grid-template-columns: minmax(0, 1fr) 44px; }
+.hidden-batches .unpaid-info { grid-column: 1; }
+
 .unpaid-item .avatar {
   width: 40px;
   height: 40px;

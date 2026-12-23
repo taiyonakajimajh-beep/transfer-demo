@@ -12,8 +12,9 @@ import RequestChoicePage from './pages/RequestChoicePage.jsx'
 import DirectRequestPage from './pages/DirectRequestPage.jsx'
 import { sendRequest } from './directRequest.js'
 import GroupRequestPage from './pages/GroupRequestPage.jsx'
-import { createGroup, groupPayment } from './groupRequest.js'
-import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidRequests, dismissRequest } from './notifications.js'
+import { updateCollection } from './collection.js'
+import { createGroup, groupPayment, cancelBatchRequest, batchCancelled, manuallyClosed } from './groupRequest.js'
+import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidRequests, hiddenBatchRequests, dismissRequest, inboxKey } from './notifications.js'
 import db from './db.json'
 import { addRecipient, restoreAccounts } from './recipients.js'
 import { historyFor, parseRequest, paymentFor, recordRequest, requestStatusFor, transfer } from './payment.js'
@@ -198,6 +199,7 @@ export default function App() {
   }
 
   if (hash.startsWith('#request')) {
+    const groupItem = groupId ? accounts.requests?.find(r => r.requestId === groupId) : null
     return (
       <PaymentPage
         key={hash}
@@ -205,7 +207,9 @@ export default function App() {
         payer={currentUser}
         requester={userTable.find(user => user.id === request?.requesterId)}
         paid={request && paymentFor(accounts, request.requestId, currentUser.id)}
-        cancelled={isCancelled(accounts, request?.requestId)}
+        declined={batchCancelled(groupItem, currentUser.id)}
+        completed={manuallyClosed(groupItem, currentUser.id)}
+        cancelled={isCancelled(accounts, groupId ?? request?.requestId)}
         onPay={handlePayment}
         onHome={() => {
           window.location.hash = ''
@@ -236,15 +240,54 @@ export default function App() {
     setInboxVersion(v => v + 1)
   }
 
+  // お知らせのゴミ箱で一括請求を断る操作だけを、支払いと同じロックで処理する。
+  async function handleDismiss(item) {
+    if (item.group?.mode !== 'each') {
+      if (!dismissRequest(currentUser.id, inboxKey(item))) return false
+      setInboxVersion(v => v + 1)
+      return true
+    }
+    try {
+      return await withRequestLock(() => {
+        const data = readAccounts()
+        const next = cancelBatchRequest(data, currentUser.id, item.requestId)
+        if (!next) {
+          if (data) setAccounts(data)
+          return false
+        }
+        save(next)
+        return true
+      })
+    } catch {
+      return false
+    }
+  }
+
+  async function handleCollection(requestId, action, ids) {
+    try {
+      return await withRequestLock(() => {
+        const data = readAccounts()
+        if (!data) return '保存データを読み込めません。'
+        const next = updateCollection(data, currentUser.id, requestId, action, ids)
+        if (!next) {
+          setAccounts(data)
+          return '請求状況が変わりました。未払いの人を選び直してください。'
+        }
+        save(next)
+        return null
+      })
+    } catch {
+      return '保存できませんでした。もう一度お試しください。'
+    }
+  }
+
   if (currentPage === 'notifications') {
     return (
       <NotificationsPage
         requests={unpaidRequests}
-        onDismiss={id => {
-          if (!dismissRequest(currentUser.id, id)) return false
-          setInboxVersion(v => v + 1)
-          return true
-        }}
+        hiddenBatches={hiddenBatchRequests(accounts, currentUser.id)}
+        onDismiss={handleDismiss}
+        onCollection={handleCollection}
         // 「一覧から削除」したもの（hidden）は出さない
         myRequests={requestStatusFor(accounts, currentUser.id).filter(item => !item.hidden)}
         onHideRequest={(requestId) => {

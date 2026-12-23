@@ -1,0 +1,59 @@
+.collection-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line, #f0e4e6);
+}
+
+.collection-buttons button {
+  flex: 1 0 auto;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--line, #ddcdd1);
+  border-radius: 12px;
+  color: var(--muted, #54464b);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 600;
+}
+
+.collection-buttons .remind-open {
+  background: var(--soft, #fff2f4);
+  border-color: var(--accent, #efb2bd);
+  color: var(--accent, #a00023);
+}
+
+.collection-buttons button:hover { border-color: currentColor; }
+.collection-buttons button:focus-visible { outline: 2px solid var(--accent, #ac0025); outline-offset: 2px; }
+.collection-notice, .collection-select small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted, #695b60);
+  font-size: .8rem;
+}
+
+.collection-dialog { max-height: 88dvh; overflow-y: auto; }
+.collection-dialog h3 { margin: 0; font-size: 1.07rem; color: var(--ink, #33272b); }
+.collection-dialog .dismiss-actions .dismiss-ok:disabled { background: #77727a; cursor: default; }
+.collection-dialog .dismiss-actions button { padding: 5px; }
+.collection-select { margin: 12px 0; }
+.collection-select label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: .92rem;
+  padding: 10px 2px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line, #eee3e5);
+  cursor: pointer;
+}
+.collection-select label:first-child { font-weight: bold; }
+.collection-select input { margin: 0; flex: none; width: 18px; height: 18px; accent-color: #ac0025; }
+.status-people.manual .status-mark { background: #706873; }
+.status-card.closed .status-summary { flex-wrap: wrap; }
+.status-card .status-message { overflow-wrap: anywhere; }
+.notifications .unpaid-info .reminder-label { color: var(--accent, #ac0025); font-weight: 700; }
