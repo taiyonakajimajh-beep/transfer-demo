@@ -92,7 +92,7 @@ export default function HistoryList({ items, users, user, onGoToSend, onGoToRequ
       {items.map(item => {
         const partner = findUser(item.partnerId)
         const isSent = item.type === 'sent'
-        // 請求されて支払ったお金は「送金（請求の支払い）」と書いて、普通の送金と見分ける
+        // 請求されて支払ったお金は「請求の支払い」と書いて、普通の送金と見分ける
         // （送金・受取と同じ文字だけの表示にそろえる）
         const isRequestPayment = isSent && Boolean(item.requestId)
         const canAct = partner && partner.id !== user.id
@@ -110,7 +110,7 @@ export default function HistoryList({ items, users, user, onGoToSend, onGoToRequ
                 <span className="history-name">{partner?.name ?? '不明なユーザー'}</span>
                 <span className="history-date">
                   {formatDate(item.date)}{'　'}
-                  <span className="history-type">{isRequestPayment ? '送金（請求の支払い）' : isSent ? '送金' : '受取'}</span>
+                  <span className="history-type">{isRequestPayment ? '請求の支払い' : isSent ? '送金' : '受取'}</span>
                 </span>
               </span>
             </button>

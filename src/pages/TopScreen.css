@@ -454,7 +454,7 @@ html[data-theme="dark"] .home .notify-badge { border-color: var(--panel); }
 
 
 
-/* 取引の種類（送金・送金（請求の支払い）・受取）は、言葉の途中で折り返さない */
+/* 取引の種類（送金・請求の支払い・受取）は、言葉の途中で折り返さない */
 .history-type {
   white-space: nowrap;
 }
