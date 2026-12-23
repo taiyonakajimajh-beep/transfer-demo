@@ -16,11 +16,16 @@ export const ICONS = [
   { id: 'icon-6', src: icon6 },
 ]
 
+// 自分で追加した写真を選んでいるときの iconImage の値
+// （写真そのものは user.iconPhoto に、data URL の文字列で保存する）
+export const UPLOAD_ID = 'upload'
+
 export function hasProfilePhoto(user) {
   return user?.id === '7'
 }
 
 export function UserIcon({ user }) {
+  if (user?.iconImage === UPLOAD_ID && user.iconPhoto) return <img src={user.iconPhoto} alt="" />
   const image = ICONS.find(icon => icon.id === user?.iconImage)
   if (image) return <img src={image.src} alt="" />
   if (hasProfilePhoto(user)) return <img className="alex-photo" src={alexPhoto} alt="" />

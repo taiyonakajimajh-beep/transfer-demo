@@ -135,7 +135,9 @@ export default function App() {
   }
 
   // ログイン中のユーザーのアイコン画像を変更して保存する（iconId が null なら文字のアイコンに戻す）
-  function handleChangeIcon(iconId) {
+  // 自分で追加した写真（photo）は iconPhoto に保存する。ほかのアイコンに切り替えても写真は残し、あとで選び直せるようにする
+  // 保存できたら true、できなかったら false を返す
+  function handleChangeIcon(iconId, photo = null) {
     try {
       const saved = readAccounts()
       const next = {
@@ -143,13 +145,16 @@ export default function App() {
         userTable: saved.userTable.map(user => {
           if (user.id !== currentUser.id) return user
           const { iconImage: _, ...rest } = user
-          return iconId ? { ...rest, iconImage: iconId } : rest
+          const withPhoto = photo ? { ...rest, iconPhoto: photo } : rest
+          return iconId ? { ...withPhoto, iconImage: iconId } : withPhoto
         }),
       }
       localStorage.setItem(storageKey, JSON.stringify(next))
       setAccounts(next)
+      return true
     } catch {
-      // 保存できなかった場合は何もしない
+      // ブラウザの保存領域がいっぱいなどで保存できなかった
+      return false
     }
   }
 
