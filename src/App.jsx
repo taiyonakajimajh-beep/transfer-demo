@@ -20,6 +20,7 @@ import { addRecipient, restoreAccounts } from './recipients.js'
 import { changePassword, usersWithPasswords } from './password.js'
 import PasswordChangePage from './pages/PasswordChangePage.jsx'
 import { historyFor, parseRequest, paymentFor, recordRequest, requestStatusFor, transfer } from './payment.js'
+import { requestHash } from './createRequestLink.js'
 import { cancelRequest, hideRequest, isCancelled, requestCompletion } from './requestStatus.js'
 
 const storageKey = 'transfer-demo.accounts.v1'
@@ -57,7 +58,8 @@ export default function App() {
     ? new URLSearchParams(hash.slice(9)).get('group') : null
   const request = accounts && (groupId !== null
     ? groupPayment(accounts, activeId, groupId)
-    : parseRequest(hash, accounts.userTable))
+    // 請求リンクは、保存してある請求の記録と照らし合わせて読む（書き換えたリンクでは支払えない）
+    : parseRequest(hash, accounts.userTable, accounts.requests ?? []))
 
   // 保存データを localStorage と画面の両方に反映する
   function save(next) {
@@ -153,14 +155,18 @@ export default function App() {
     }
   }
 
-  // 請求リンクを作成したら、その請求を記録する
+  // 請求リンクを作成したら、その請求を記録し、相手に送るリンク（合言葉だけのもの）を返す
+  // 記録できなかったときは null を返す
   function handleCreateRequest(link) {
     const created = parseRequest(new URL(link).hash, userTable)
     const data = readAccounts()
-    if (!created || !data) return
+    if (!created || !data) return null
     // 取引履歴から相手を選んで請求した場合は、その人を宛先として記録する
     const next = recordRequest(data, { ...created, toId: requestPartner?.id ?? null }, currentUser.id)
     if (next !== data) save(next)
+    const saved = (next.requests ?? []).find(item => item.requestId === created.requestId)
+    if (!saved) return null
+    return window.location.origin + window.location.pathname + requestHash(saved)
   }
 
   // 相手を指定して請求を送る（送れたら null、送れなければエラーの文言を返す）
