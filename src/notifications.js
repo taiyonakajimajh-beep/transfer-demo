@@ -1,5 +1,6 @@
 import { historyFor, receivedRequestsFor, requestStatusFor } from './payment.js'
 import { requestCompletion } from './requestStatus.js'
+import { yen } from './format.js'
 // お知らせ（通知）の一覧と、既読の管理
 
 // ユーザーごとに「既読にしたお知らせの id」を保存するキー
@@ -81,7 +82,7 @@ export function notificationsFor(data, userId, myRequests = requestStatusFor(dat
         date: item.endedAt,
         title: '割り勘を手動で終了しました',
         // メッセージと回収の内訳は改行で分ける（長いメッセージでも内訳が行の途中から始まらないように）
-        body: `${item.message || '割り勘'}\n回収済み ${total.toLocaleString('ja-JP')}円 ／ 未回収 ${item.completedIds.length}人分 ${remaining.toLocaleString('ja-JP')}円`,
+        body: `${item.message || '割り勘'}\n回収済み ${yen(total)} ／ 未回収 ${item.completedIds.length}人分 ${yen(remaining)}`,
       })
       continue
     }
@@ -94,7 +95,7 @@ export function notificationsFor(data, userId, myRequests = requestStatusFor(dat
       date: lastPayment.date,
       title: '🎉 割り勘の支払いが全員分完了しました！',
       // メッセージと回収の内訳は改行で分ける
-      body: `${item.message || '割り勘'}\n${item.payments.length}人から合計${total.toLocaleString('ja-JP')}円を回収しました。`,
+      body: `${item.message || '割り勘'}\n${item.payments.length}人から合計${yen(total)}を回収しました。`,
     })
   }
 
@@ -103,7 +104,7 @@ export function notificationsFor(data, userId, myRequests = requestStatusFor(dat
   for (const item of historyFor(data, userId)) {
     if (item.type !== 'received') continue
     const from = (data.userTable ?? []).find(user => user.id === item.partnerId)
-    const receipt = `${from?.name ?? '不明なユーザー'}さんから${item.amount.toLocaleString('ja-JP')}円を受け取りました`
+    const receipt = `${from?.name ?? '不明なユーザー'}さんから${yen(item.amount)}を受け取りました`
     const individual = paidIndividuals.has(item.requestId)
     list.push({
       id: 'received:' + item.id,

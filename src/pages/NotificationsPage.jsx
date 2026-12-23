@@ -3,12 +3,12 @@ import './NotificationsPage.css'
 import { requestHash } from '../createRequestLink.js'
 import { UserIcon } from '../icons.jsx'
 import RequestStatusList from './RequestStatusPage.jsx'
-import { formatDate } from '../format.js'
+import { formatDate, yen } from '../format.js'
 
 function DismissButton({ name, item, onDismiss }) {
   const dialog = useRef(null)
   const [failed, setFailed] = useState(false)
-  const amount = item.amount.toLocaleString('ja-JP') + '円'
+  const amount = yen(item.amount)
   const batch = item.group?.mode === 'each'
   const action = batch ? '一括請求を断る' : '請求を一覧から削除'
   const [saving, setSaving] = useState(false)
@@ -96,7 +96,7 @@ export default function NotificationsPage({ requests = [], hiddenBatches = [], m
                     </span>}
                     {item.message && <span className="unpaid-message">{item.message}</span>}
                   </span>
-                  <span className="unpaid-amount">{item.amount.toLocaleString('ja-JP')}円</span>
+                  <span className="unpaid-amount">{yen(item.amount)}</span>
                   {/* 押すと、請求リンクを開いたときと同じ支払い画面へ */}
                   <button
                     type="button"
@@ -123,7 +123,7 @@ export default function NotificationsPage({ requests = [], hiddenBatches = [], m
               return (
                 <li key={item.requestId} className="unpaid-item">
                   <span className="unpaid-info">
-                    <strong>{name}　{item.amount.toLocaleString('ja-JP')}円</strong>
+                    <strong>{name}　{yen(item.amount)}</strong>
                     <span className="unpaid-message">{formatDate(item.createdAt)}　{item.message}</span>
                   </span>
                   <DismissButton name={name} item={item} onDismiss={onDismiss} />

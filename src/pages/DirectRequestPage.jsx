@@ -6,6 +6,7 @@ import './RequestPage.css'
 import './DirectRequestPage.css'
 import { findRecipient } from '../recipients.js'
 import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../limits.js'
+import { yen } from '../format.js'
 
 // 相手を指定して請求を送る画面
 // candidates … 選べる相手（登録している送金先）
@@ -84,7 +85,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
         <section className="direct-request-done" aria-live="polite">
           <h1>請求を送りました</h1>
           <p>
-            {sent.name}さんに{sent.amount.toLocaleString('ja-JP')}円を請求しました。
+            {sent.name}さんに{yen(sent.amount)}を請求しました。
             <br />
             支払われたかどうかは、口座ホームのベルのマーク（お知らせ）にある「自分が出した請求」で見られます。
           </p>
@@ -226,7 +227,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
             <span>円</span>
           </div>
           <p className="request-error" aria-live="polite">
-            {isOver && `請求上限額（${REQUEST_LIMIT.toLocaleString('ja-JP')}円）を超えています。`}
+            {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
           </p>
         </section>
 

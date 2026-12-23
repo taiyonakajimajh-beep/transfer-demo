@@ -8,3 +8,10 @@ export const formatDate = (date) =>
     hour: '2-digit',
     minute: '2-digit',
   })
+
+// 金額を「50,000」の形にする（「円」は付けない）
+// 「円」だけ文字の大きさを変えたいときなどに使う
+export const formatAmount = (amount) => amount.toLocaleString('ja-JP')
+
+// 金額を「50,000円」の形にする
+export const yen = (amount) => formatAmount(amount) + '円'

@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useSeasonal } from '../seasonal.js'
 import { UserIcon } from '../icons.jsx'
+import { yen } from '../format.js'
 import './SantaConfirm.css'
 
 const WAIT_MS = 5000
-const yen = value => value.toLocaleString('ja-JP') + '円'
 
 // 送金前の確認と、確定までの取り消しを担当する。
 // 実際にデモ口座を更新するのは、親から受け取った onConfirm だけ。
