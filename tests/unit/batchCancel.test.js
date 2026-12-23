@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createGroup, cancelBatchRequest, groupPayment } from './groupRequest.js'
-import { transfer, requestStatusFor, receivedRequestsFor } from './payment.js'
-import { requestStatus } from './requestStatus.js'
-import { hiddenBatchRequests, visibleUnpaidRequests } from './notifications.js'
+import { createGroup, cancelBatchRequest, groupPayment } from '../../src/lib/groupRequest.js'
+import { transfer, requestStatusFor, receivedRequestsFor } from '../../src/lib/payment.js'
+import { requestStatus } from '../../src/lib/requestStatus.js'
+import { hiddenBatchRequests, visibleUnpaidRequests } from '../../src/lib/notifications.js'
 
 const initial = { userTable: ['a','b','c','d','e'].map(id => ({ id, zandaka: 10000 })), history: [] }
 const draft = { mode: 'each', input: '1200', ids: ['b','c','d'], message: '会費' }

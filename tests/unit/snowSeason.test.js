@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { snowSeason } from './snowSeason.js'
+import { snowSeason } from '../../src/lib/snowSeason.js'
 
 test('日本時間の12月だけ雪を表示し、年越しで停止する', () => {
   for (const year of [2026, 2027]) {

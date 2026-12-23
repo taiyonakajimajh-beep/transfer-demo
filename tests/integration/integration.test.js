@@ -1,18 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeDigits } from './digits.js'
-import { addRecipient, findRecipient, restoreAccounts } from './recipients.js'
-import { createRequestLink } from './createRequestLink.js'
-import { sendRequest } from './directRequest.js'
-import { cancelBatchRequest, createGroup, groupPayment } from './groupRequest.js'
-import { updateCollection } from './collection.js'
-import { cancelRequest, requestStatus } from './requestStatus.js'
+import { normalizeDigits } from '../../src/lib/digits.js'
+import { addRecipient, findRecipient, restoreAccounts } from '../../src/lib/recipients.js'
+import { createRequestLink } from '../../src/lib/createRequestLink.js'
+import { sendRequest } from '../../src/lib/directRequest.js'
+import { cancelBatchRequest, createGroup, groupPayment } from '../../src/lib/groupRequest.js'
+import { updateCollection } from '../../src/lib/collection.js'
+import { cancelRequest, requestStatus } from '../../src/lib/requestStatus.js'
 import {
   countUnread, dismissRequest, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidRequests,
-} from './notifications.js'
+} from '../../src/lib/notifications.js'
 import {
   historyFor, parseRequest, paymentFor, receivedRequestsFor, recordRequest, requestStatusFor, transfer,
-} from './payment.js'
+} from '../../src/lib/payment.js'
 
 // 各テストで独立した口座を使う。ブラウザの保存データには触れない。
 function accounts() {

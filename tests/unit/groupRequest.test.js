@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { calculateGroup, createGroup, groupPayment } from './groupRequest.js'
-import { receivedRequestsFor, requestStatusFor, transfer, recordRequest } from './payment.js'
-import { requestHash } from './createRequestLink.js'
+import { calculateGroup, createGroup, groupPayment } from '../../src/lib/groupRequest.js'
+import { receivedRequestsFor, requestStatusFor, transfer, recordRequest } from '../../src/lib/payment.js'
+import { requestHash } from '../../src/lib/createRequestLink.js'
 
 const data = { userTable: ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id, zandaka: 20000 })), history: [] }
 const draft = { mode: 'split', input: '18503', ids: ['b', 'c', 'd', 'e'], message: '会費' }

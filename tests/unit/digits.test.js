@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeDigits, normalizeAmountInput, parseAmount, formatAmountInput } from './digits.js'
+import { normalizeDigits, normalizeAmountInput, parseAmount, formatAmountInput } from '../../src/lib/digits.js'
 
 test('半角・全角・混在した数字を半角に統一し、先頭のゼロを保持する', () => {
   assert.equal(normalizeDigits('０１２３４５６７８９'), '0123456789')
