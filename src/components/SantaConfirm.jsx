@@ -156,17 +156,26 @@ function Santa({ elapsed }) {
   const step = elapsed * Math.PI * 2 / 520
   const stride = Math.sin(step)
   const lift = Math.cos(step)
-  const bounce = -3 * Math.abs(lift)
-  const offset = 12 - 48 * p + 14 * Math.sin(Math.PI * p)
+  // ゲージが追いついたら振り向き、ロープが張ると足が浮く。
+  const turn = smoothStep(0.58, 0.81, p)
+  const pull = smoothStep(0.81, 0.9, p)
+  const hop = Math.sin(Math.PI * turn)
+  const facing = 1 - 2 * turn
+  const bounce = -3 * Math.abs(lift) * (1 - pull)
+  const offset = 12 - 48 * p + 14 * Math.sin(Math.PI * p) - 34 * turn + 9 * pull
   const left = 'calc(' + p * 100 + '% + ' + offset + 'px)'
   const ropeX = (-offset + 6 - 12 * p) * 96 / 36
+  const handX = 46 - 33 * facing
+  const handY = 59 + bounce - 11 * hop - pull * (9 + 3 * lift)
+  const tilt = pull * (24 + 5 * stride)
 
   return (
     <svg className="santa-runner" style={{ left }} viewBox="0 0 92 96" aria-hidden="true">
-      <path d={`M13 ${59 + bounce} L${ropeX} 99`} fill="none" stroke="currentColor" strokeWidth="3.5" />
+      <path d={`M${handX} ${handY} L${ropeX} 99`} fill="none" stroke="currentColor" strokeWidth="3.5" />
       <circle cx={ropeX} cy="99" r="5" fill="#f7c16a" stroke="currentColor" strokeWidth="2" />
       <ellipse cx="49" cy="91" rx="31" ry="4" fill="#426786" opacity=".22"/>
-      <g stroke="#502332" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+      <g transform={`translate(${handX} ${handY}) rotate(${tilt}) scale(${facing} 1) translate(-13 ${-59 - bounce})`}
+        stroke="#502332" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
       <g transform={`translate(${-stride * 8} ${Math.min(lift, 0) * 6})`}><path fill="#a9122b" d="M54 70H67V86H54Z"/><path fill="#302638" d="M54 81H67L68 90H46Q43 82 54 84Z"/></g>
       <g transform={`translate(${stride * 8} ${-Math.max(lift, 0) * 6})`}><path fill="#ce162a" d="M34 70H47V86H34Z"/><path fill="#35293b" d="M34 81H47L48 90H25Q24 82 34 84Z"/><path stroke="#725963" d="M27 87 32 86"/></g>
       <g transform={`translate(0 ${bounce})`}>
@@ -199,4 +208,9 @@ function Santa({ elapsed }) {
       </g></g>
     </svg>
   )
+}
+
+function smoothStep(start, end, value) {
+  const t = Math.max(0, Math.min(1, (value - start) / (end - start)))
+  return t * t * (3 - 2 * t)
 }
