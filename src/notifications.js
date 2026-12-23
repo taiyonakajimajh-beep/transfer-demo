@@ -80,7 +80,8 @@ export function notificationsFor(data, userId, myRequests = requestStatusFor(dat
         id: 'split-ended:' + item.requestId,
         date: item.endedAt,
         title: '割り勘を手動で終了しました',
-        body: `${item.message || '割り勘'}　回収済み ${total.toLocaleString('ja-JP')}円 ／ 未回収 ${item.completedIds.length}人分 ${remaining.toLocaleString('ja-JP')}円`,
+        // メッセージと回収の内訳は改行で分ける（長いメッセージでも内訳が行の途中から始まらないように）
+        body: `${item.message || '割り勘'}\n回収済み ${total.toLocaleString('ja-JP')}円 ／ 未回収 ${item.completedIds.length}人分 ${remaining.toLocaleString('ja-JP')}円`,
       })
       continue
     }
@@ -92,7 +93,8 @@ export function notificationsFor(data, userId, myRequests = requestStatusFor(dat
       id: 'split-completed:' + item.requestId,
       date: lastPayment.date,
       title: '🎉 割り勘の支払いが全員分完了しました！',
-      body: `${item.message || '割り勘'}　${item.payments.length}人から合計${total.toLocaleString('ja-JP')}円を回収しました。`,
+      // メッセージと回収の内訳は改行で分ける
+      body: `${item.message || '割り勘'}\n${item.payments.length}人から合計${total.toLocaleString('ja-JP')}円を回収しました。`,
     })
   }
 
