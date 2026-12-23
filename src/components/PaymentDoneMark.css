@@ -74,14 +74,15 @@ html[data-theme="dark"] .home :is(.payment-done-circle, .payment-done-check) { s
   100% { transform: translateY(0); opacity: 1; }
 }
 
-/* 輪：ふっくらした緑。外側に濃い線、内側に明るい線を重ねて立体感を出す */
-.wreath-ring { fill: none; stroke: #3f9b4f; stroke-width: 15; }
-.wreath-ring-outer { fill: none; stroke: #2a7a3d; stroke-width: 2.5; }
-.wreath-ring-inner { fill: none; stroke: #7cc98a; stroke-width: 2.5; }
+/* 輪：濃い緑の土台に、3色の葉を重ねる */
+.wreath-ring { fill: none; stroke: #23703a; stroke-width: 13; }
+.wreath-leaf.deep { fill: #2a7d40; }
+.wreath-leaf.mid { fill: #3c9a50; }
+.wreath-leaf.light { fill: #5bb46a; }
 .wreath-dot { fill: #ffffff; opacity: 0.9; }
 
 /* ヒイラギの葉と赤い実 */
-.wreath-holly { fill: #2a7a3d; }
+.wreath-holly { fill: #1f6534; }
 .wreath-berry { fill: #d50930; }
 .wreath-berry-shine { fill: #ffffff; opacity: 0.85; }
 
@@ -112,7 +113,10 @@ html[data-theme="dark"] .home :is(.payment-done-circle, .payment-done-check) { s
 }
 
 /* ナイトモード：暗い背景で見えるよう、緑を少し明るく */
-html[data-theme="dark"] .home .wreath-ring { stroke: #4fb362; }
+html[data-theme="dark"] .home .wreath-ring { stroke: #2f8a45; }
+html[data-theme="dark"] .home .wreath-leaf.deep { fill: #379a4f; }
+html[data-theme="dark"] .home .wreath-leaf.mid { fill: #4cb460; }
+html[data-theme="dark"] .home .wreath-leaf.light { fill: #74cc82; }
 html[data-theme="dark"] .home .wreath-holly { fill: #3a9a52; }
 html[data-theme="dark"] .home .wreath-check { stroke: #ff6b81; }
 

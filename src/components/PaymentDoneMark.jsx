@@ -35,8 +35,22 @@ const onRing = (deg, r = 46) => ({
 })
 // ヒイラギの飾り（葉2枚と赤い実3つ）を付ける場所：上・左・右
 const hollies = [0, -100, 100].map(deg => ({ deg, ...onRing(deg) }))
+// 葉：輪に沿って流れるように、3列（内・中・外）に重ねて並べる
+// 列ごとに少し向きと色を変え、すき間なく重ねて、ふんわり茂った見た目にする
+const LEAF_STEPS = 26
+const leafRows = [
+  { r: 41, lean: 35, shift: 0, tone: 'deep' },
+  { r: 47, lean: 0, shift: 0.5, tone: 'mid' },
+  { r: 52, lean: -22, shift: 0.25, tone: 'light' },
+]
+const leaves = leafRows.flatMap(row =>
+  Array.from({ length: LEAF_STEPS }, (_, i) => {
+    const deg = (360 / LEAF_STEPS) * (i + row.shift)
+    return { ...onRing(deg, row.r), rot: deg + 90 + row.lean, tone: row.tone }
+  })
+)
 // 輪の上の小さな白い点（雪の粒のような飾り）
-const dots = [-150, -60, -30, 30, 60, 150, 205, 155].map(deg => onRing(deg, deg % 60 === 0 ? 50 : 42))
+const dots = [-150, -55, 45, 150, 205, 160].map(deg => onRing(deg, 47))
 
 // 金色のベル1つ分。リボンの結び目（60, 110）からひもで下げ、ひもの付け根を軸に揺らす
 // x … ベルの中心の横位置、delay … 揺れ始めを少しずらす秒数（2つが同じに揺れないように）
@@ -60,10 +74,16 @@ function WreathMark({ label }) {
     <div className="wreath-scene">
       <SantaSky />
     <svg className="payment-done-mark wreath" viewBox="0 0 120 120" role="img" aria-label={label}>
-      {/* 輪：ふっくらした緑のドーナツ（外側は濃く、内側は明るく） */}
-      <circle className="wreath-ring" cx="60" cy="60" r="46" />
-      <circle className="wreath-ring-outer" cx="60" cy="60" r="53" />
-      <circle className="wreath-ring-inner" cx="60" cy="60" r="40" />
+      {/* 輪：土台の上に、とがった葉を流れるように重ねる */}
+      <circle className="wreath-ring" cx="60" cy="60" r="47" />
+      {leaves.map((leaf, i) => (
+        <path
+          key={i}
+          className={'wreath-leaf ' + leaf.tone}
+          d="M0 0 C3.6 -3.5 3.6 -9 0 -13 C-3.6 -9 -3.6 -3.5 0 0 Z"
+          transform={`translate(${leaf.x} ${leaf.y}) rotate(${leaf.rot})`}
+        />
+      ))}
       {/* 白い点 */}
       {dots.map((d, i) => (
         <circle key={i} className="wreath-dot" cx={d.x} cy={d.y} r="1.6" />
