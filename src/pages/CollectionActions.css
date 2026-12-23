@@ -21,7 +21,7 @@
   font-weight: 600;
 }
 
-.collection-buttons .remind-open {
+.collection-buttons :is(.remind-open, .status-copy) {
   background: var(--soft, #fff2f4);
   border-color: var(--accent, #efb2bd);
   color: var(--accent, #a00023);

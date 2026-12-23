@@ -150,14 +150,10 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
                 <PersonList ids={item.unpaidIds} kind="unpaid" />
               </>
             )}
-            {item.group && (
+            {/* 割り勘・一括請求は専用の操作だけを表示する */}
+            {item.group ? (
               <CollectionActions item={item} users={users} onCollection={onCollection} />
-            )}
-
-            {/* ③ カードの下の操作
-                  支払い済み … 一覧から削除
-                  それ以外   … リンクをもう一度コピー ／ 取り消す */}
-            {confirming?.id === item.requestId ? (
+            ) : confirming?.id === item.requestId ? (
               <div className="status-hide-confirm" role="group" aria-label={confirming.kind === 'cancel' ? '取り消しの確認' : '一覧から削除の確認'}>
                 <p>
                   {confirming.kind !== 'cancel'
@@ -184,34 +180,30 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
                   </button>
                 </div>
               </div>
+            ) : status.key === 'paid' ? (
+              onHide && (
+                <button type="button" className="status-hide" onClick={() => setConfirming({ id: item.requestId, kind: 'hide' })}>
+                  一覧から削除
+                </button>
+              )
             ) : (
-              <div className="status-actions">
-                {status.key === 'paid' ? (
-                  onHide && (
-                    <button type="button" className="status-hide" onClick={() => setConfirming({ id: item.requestId, kind: 'hide' })}>
-                      一覧から削除
+              <>
+                <div className="collection-buttons">
+                  {isLinkRequest(item) && (
+                    <button type="button" className="status-copy" onClick={() => copyLink(item)}>
+                      リンクをもう一度コピー
                     </button>
-                  )
-                ) : (
-                  <>
-                    {/* リンクで送る請求（「請求リンクを作成する」で作ったもの）だけ、リンクをコピーし直せる。
-                        アプリの中で送った請求（相手を指定・割り勘・一括請求）はリンクを使わないので出さない */}
-                    {isLinkRequest(item) && (
-                      <>
-                        {copiedId === item.requestId && <span className="status-copied" role="status">コピーしました</span>}
-                        <button type="button" className="status-hide" onClick={() => copyLink(item)}>
-                          リンクをもう一度コピー
-                        </button>
-                      </>
-                    )}
-                    {onCancel && (
-                      <button type="button" className="status-hide" onClick={() => setConfirming({ id: item.requestId, kind: 'cancel' })}>
-                        取り消す
-                      </button>
-                    )}
-                  </>
+                  )}
+                  {onCancel && (
+                    <button type="button" onClick={() => setConfirming({ id: item.requestId, kind: 'cancel' })}>
+                      取り消す
+                    </button>
+                  )}
+                </div>
+                {copiedId === item.requestId && (
+                  <p className="collection-notice" role="status">コピーしました</p>
                 )}
-              </div>
+              </>
             )}
           </li>
         )
