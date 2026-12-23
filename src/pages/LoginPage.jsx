@@ -111,7 +111,6 @@ export default function LoginPage({ users, onLogin }) {
             autoComplete="username"
             placeholder="7桁の口座番号"
             maxLength={7}
-            enforceMaxLength
             value={kozaBango}
             onValueChange={digits => {
               setKozaBango(digits)
