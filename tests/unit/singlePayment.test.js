@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { paymentFor, parseRequest, recordRequest, requestStatusFor, transfer } from './payment.js'
-import { createGroup, groupPayment } from './groupRequest.js'
-import { notificationsFor, visibleUnpaidRequests } from './notifications.js'
-import { requestStatus } from './requestStatus.js'
+import { paymentFor, parseRequest, recordRequest, requestStatusFor, transfer } from '../../src/lib/payment.js'
+import { createGroup, groupPayment } from '../../src/lib/groupRequest.js'
+import { notificationsFor, visibleUnpaidRequests } from '../../src/lib/notifications.js'
+import { requestStatus } from '../../src/lib/requestStatus.js'
 
 const data = {
   userTable: ['a', 'b', 'c', 'd'].map(id => ({ id, zandaka: 10000 })),

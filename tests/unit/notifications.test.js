@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { countUnread, notificationsFor, visibleUnpaidRequests, dismissRequest } from './notifications.js'
-import { createGroup, groupPayment } from './groupRequest.js'
-import { recordRequest, requestStatusFor, transfer } from './payment.js'
-import { requestCompletion } from './requestStatus.js'
-import { sendRequest } from './directRequest.js'
-import { updateCollection } from './collection.js'
+import { countUnread, notificationsFor, visibleUnpaidRequests, dismissRequest } from '../../src/lib/notifications.js'
+import { createGroup, groupPayment } from '../../src/lib/groupRequest.js'
+import { recordRequest, requestStatusFor, transfer } from '../../src/lib/payment.js'
+import { requestCompletion } from '../../src/lib/requestStatus.js'
+import { sendRequest } from '../../src/lib/directRequest.js'
+import { updateCollection } from '../../src/lib/collection.js'
 
 const accounts = {
   userTable: ['a', 'b', 'c'].map(id => ({ id, name: id, zandaka: 10000 })),
@@ -152,7 +152,7 @@ test('送金を受け取ったらお知らせになる（請求への支払い�
 })
 
 test('既読を足すとき、今お知らせに出ていない古い既読の記録は片付ける', async () => {
-  const { mergeSeenIds, countUnread } = await import('./notifications.js')
+  const { mergeSeenIds, countUnread } = await import('../../src/lib/notifications.js')
   // 既読の記録に、もう出ていない old-1・old-2 が残っている
   const before = ['old-1', 'a', 'old-2']
   const current = ['a', 'b', 'c']
@@ -165,7 +165,7 @@ test('既読を足すとき、今お知らせに出ていない古い既読の�
 })
 
 test('既読を削除すると、消したお知らせだけが一覧から除かれる', async () => {
-  const { withoutDeleted, countUnread, mergeSeenIds } = await import('./notifications.js')
+  const { withoutDeleted, countUnread, mergeSeenIds } = await import('../../src/lib/notifications.js')
   const list = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
   const seen = ['a', 'b']
   // 既読（a・b）だけを消す。未読の c は残る

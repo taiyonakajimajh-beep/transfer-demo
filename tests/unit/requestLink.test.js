@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createRequestLink, requestHash } from './createRequestLink.js'
-import { parseRequest, recordRequest, transfer } from './payment.js'
+import { createRequestLink, requestHash } from '../../src/lib/createRequestLink.js'
+import { parseRequest, recordRequest, transfer } from '../../src/lib/payment.js'
 
 const users = [{ id: '1', zandaka: 0 }, { id: '2', zandaka: 200000 }]
 const base = 'http://localhost:5173/'

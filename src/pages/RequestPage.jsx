@@ -1,5 +1,6 @@
 import { QRCodeSVG } from 'qrcode.react'
-import DigitInput from '../components/DigitInput.jsx'
+import { AmountInput } from '../components/DigitInput.jsx'
+import { parseAmount } from '../lib/digits.js'
 import { useState } from 'react'
 import './RequestPage.css'
 import { createRequestLink } from '../lib/createRequestLink.js'
@@ -8,10 +9,9 @@ import { yen } from '../lib/format.js'
 
 export default function RequestPage({ requesterId, partner, onCreateRequest, onBack, onHome }) {
   const [amountInput, setAmountInput] = useState('')
-  const isOver = Number(amountInput) > REQUEST_LIMIT
-  const isValid = amountInput !== '' &&
-  Number(amountInput) >= 1 &&
-  !isOver
+  const { digits, error: amountError } = parseAmount(amountInput)
+  const isOver = Number(digits) > REQUEST_LIMIT
+  const isValid = digits !== '' && !isOver
   const [message, setMessage] = useState('')
   // ボタンの下に出すお知らせ（コピー完了・エラー）
   const [requestLink, setRequestLink] = useState('')
@@ -29,7 +29,7 @@ const handleShare = async (mode) => {
   if (!link) {
     try {
       const draft = createRequestLink({
-        amount: amountInput,
+        amount: digits,
         message,
         requesterId,
       })
@@ -89,14 +89,15 @@ const handleShare = async (mode) => {
           <label htmlFor="request-amount">請求金額</label>
         </h2>
 
-        <div className={'request-input' + (isOver ? ' error' : '')}>
-          <DigitInput
+        <div className={'request-input' + (amountError || isOver ? ' error' : '')}>
+          <AmountInput
+            aria-invalid={!!amountError || isOver}
             id="request-amount"
             type="text"
             placeholder="金額"
             value={amountInput}
-            onValueChange={digits => {
-              setAmountInput(digits)
+            onValueChange={text => {
+              setAmountInput(text)
               setRequestLink('')
               setShowQR(false)
               setNotice('')
@@ -106,7 +107,8 @@ const handleShare = async (mode) => {
         </div>
 
         <p className="request-error" aria-live="polite">
-           {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
+          {amountError}
+          {isOver && `請求上限額（${yen(REQUEST_LIMIT)}）を超えています。`}
         </p>
 
       </section>
@@ -159,7 +161,7 @@ const handleShare = async (mode) => {
 {showQR && requestLink && (
   <div className="qr-area">
     <p className="qr-amount">
-      {yen(Number(amountInput))}
+      {yen(Number(digits))}
     </p>
 
     <QRCodeSVG
