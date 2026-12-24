@@ -27,6 +27,12 @@ test('本人、未知の口座、桁数の誤りを拒否し、登録済みを�
   assert.equal(addRecipient(db, '1', '99'), null)
 })
 
+test('自分の口座を探したときの文言は、送金か請求かで変わる', () => {
+  const own = db.userTable[0].kozaBango
+  assert.equal(findRecipient(db.userTable, db.userTable[0], own).error, '自分の口座には送金できません。')
+  assert.equal(findRecipient(db.userTable, db.userTable[0], own, 'request').error, '自分の口座には請求できません。')
+})
+
 test('送金先はユーザー別に保存し、再登録しても重複しない', () => {
   const data = addRecipient(db, '1', '5')
   assert.deepEqual(data.userTable[0].recipientIds, ['2', '3', '4', '5'])

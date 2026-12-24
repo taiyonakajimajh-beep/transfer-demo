@@ -13,11 +13,15 @@ export function restoreAccounts(saved, defaults) {
   return { ...saved, userTable: [...users, ...missing] }
 }
 
-export function findRecipient(users, owner, number) {
+// 口座番号（7桁）から相手を探す。見つかれば { person, registered }、見つからなければ { error }
+// purpose … 'send'（送金先を探す）か 'request'（請求する相手を探す）。自分の口座を入れたときの文言が変わる
+export function findRecipient(users, owner, number, purpose = 'send') {
   if (!/^[0-9]{7}$/.test(number)) return { error: '口座番号を7桁で入力してください。' }
   const person = users.find(user => user.kozaBango === number)
   if (!person) return { error: '該当する口座がありません。' }
-  if (person.id === owner.id) return { error: '自分の口座には送金できません。' }
+  if (person.id === owner.id) {
+    return { error: purpose === 'request' ? '自分の口座には請求できません。' : '自分の口座には送金できません。' }
+  }
   return { person, registered: owner.recipientIds.includes(person.id) }
 }
 

@@ -22,19 +22,15 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
   const [error, setError] = useState('')
   const [sent, setSent] = useState(null)
 
- 
-    // 新しい相手の追加（口座番号で検索する欄）
+  // 新しい相手の追加（口座番号で検索する欄）
   const [adding, setAdding] = useState(false)
   const [number, setNumber] = useState('')
   const [searched, setSearched] = useState(false)
   const [tooLong, setTooLong] = useState(false)
   const [remember, setRemember] = useState(true)
   const [addedPerson, setAddedPerson] = useState(null)
-  const found = searched ? findRecipient(users, owner, number) : {}
-  // 送金用の文言なので、自分の口座のときだけ請求用に言い換える
-  const searchError = tooLong
-    ? t('accountTooLong')
-    : tText(found.error?.replace('送金', '請求'))
+  const found = searched ? findRecipient(users, owner, number, 'request') : {}
+  const searchError = tooLong ? t('accountTooLong') : tText(found.error)
 
   // 8桁以上を貼り付けたときに、先頭7桁で別の口座を検索しないようにする。
   const changeNumber = digits => {

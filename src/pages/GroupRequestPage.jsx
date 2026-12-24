@@ -49,8 +49,8 @@ export default function GroupRequestPage({ owner, users, onSend, onBack, onStatu
   }
 
   function add() {
-    const { person, error } = findRecipient(users, owner, number)
-    if (!person) return setLookupError(tText(error.replace('送金', '請求')))
+    const { person, error } = findRecipient(users, owner, number, 'request')
+    if (!person) return setLookupError(tText(error))
     if (ids.includes(person.id)) return setLookupError(t('alreadySelected'))
     if (!people.some(u => u.id === person.id)) setExtra([...extra, person.id])
     setIds([...ids, person.id])
