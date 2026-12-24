@@ -17,7 +17,8 @@ import { createGroup, groupPayment, cancelBatchRequest, batchCancelled, manually
 import { countUnread, notificationsFor, readSeenIds, saveSeenIds, visibleUnpaidRequests, hiddenBatchRequests, dismissRequest, inboxKey, readDeletedIds, saveDeletedIds, withoutDeleted } from './lib/notifications.js'
 import db from './db.json'
 import { useI18n } from './i18n/useI18n.js'
-import { addRecipient, restoreAccounts } from './lib/recipients.js'
+import { addRecipient } from './lib/recipients.js'
+import { loadDemoAccounts } from './lib/accountStorage.js'
 import { changePassword, usersWithPasswords } from './lib/password.js'
 import PasswordChangePage from './pages/PasswordChangePage.jsx'
 import { historyFor, parseRequest, paymentFor, recordRequest, requestStatusFor, transfer } from './lib/payment.js'
@@ -30,19 +31,11 @@ const storageKey = 'transfer-demo.accounts.v1'
 const sessionKey = 'transfer-demo.activeUser'
 
 function readAccounts() {
-  let saved
   try {
-    saved = localStorage.getItem(storageKey)
+    return loadDemoAccounts(localStorage, storageKey, db)
   } catch {
-    // 保存の機能そのものが使えない（ブラウザの設定など）ときは、読み込めない画面を出す
+    // 読み込みや残高の保存に失敗した場合は、初期値で履歴を上書きしない。
     return null
-  }
-  if (!saved) return db
-  try {
-    return restoreAccounts(JSON.parse(saved), db.userTable)
-  } catch {
-    // 保存はできるが中身が壊れているときは、db.json の初期データから始める
-    return db
   }
 }
 
