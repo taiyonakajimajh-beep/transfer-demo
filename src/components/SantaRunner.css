@@ -1,0 +1,15 @@
+/* 送金確認のカウントダウン中に走るサンタ（ロープの色は SantaConfirm.css の --review-rope） */
+.santa-runner {
+  position: absolute;
+  bottom: 56px;
+  height: 36px;
+  width: 34.5px;
+  overflow: visible;
+  z-index: 1;
+  color: var(--review-rope);
+  pointer-events: none;
+}
+/* 動きを減らす設定の人には出さない */
+@media (prefers-reduced-motion: reduce) {
+  .santa-runner { display: none; }
+}

@@ -46,16 +46,6 @@ html[data-theme="dark"] .santa-review {
   font-variant-numeric: tabular-nums;
 }
 .santa-stage { position: relative; padding-top: 40px; }
-.santa-runner {
-  position: absolute;
-  bottom: 56px;
-  height: 36px;
-  width: 34.5px;
-  overflow: visible;
-  z-index: 1;
-  color: var(--review-rope);
-  pointer-events: none;
-}
 .santa-trigger {
   position: relative;
   isolation: isolate;
@@ -102,6 +92,3 @@ html[data-theme="dark"] .santa-review {
   cursor: pointer;
 }
 .santa-edit:hover { text-decoration: underline; }
-@media (prefers-reduced-motion: reduce) {
-  .santa-runner { display: none; }
-}
