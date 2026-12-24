@@ -52,7 +52,6 @@ export function createRequestLink(
   return url.href
 }
 
-// 請求の記録から、支払い画面のアドレス（#request?...）を作り直す
 // 記録した請求から、支払い画面のアドレス（#request?...）を作る
 // 合言葉（token）がある請求は、合言葉だけのアドレスにする（金額などは載せない）
 // 合言葉がない古い請求だけ、これまでの形（アプリの中では記録と照らし合わせて使う）
@@ -66,4 +65,9 @@ export function requestHash({ amount, message, requesterId, createdAt, group, re
     createdAt,
   })
   return '#request?' + params.toString()
+}
+
+// 記録した請求から、相手に送るリンク（このアプリのアドレス＋支払い画面の #request?...）を作る
+export function requestUrl(item, location = window.location) {
+  return location.origin + location.pathname + requestHash(item)
 }

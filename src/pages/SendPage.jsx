@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import TransferPage from './TransferPage.jsx'
 import AddRecipientPage from './AddRecipientPage.jsx'
 import './SendPage.css'
@@ -6,15 +5,9 @@ import { UserIcon } from '../components/icons.jsx'
 import { formatAmount } from '../lib/format.js'
 import { useI18n } from '../i18n/useI18n.js'
 
-export default function SendPage({ currentUser, users, onAddRecipient, transactions, onTransfer, onBack }) {
+// hash … 今の URL の # 以降（App.jsx が見張っていて、変わると渡し直す）
+export default function SendPage({ hash, currentUser, users, onAddRecipient, transactions, onTransfer, onBack }) {
   const { t } = useI18n()
-  const [hash, setHash] = useState(window.location.hash)
-
-  useEffect(() => {
-    const updateHash = () => setHash(window.location.hash)
-    window.addEventListener('hashchange', updateHash)
-    return () => window.removeEventListener('hashchange', updateHash)
-  }, [])
 
   if (hash === '#add-recipient') {
     return <AddRecipientPage users={users} owner={currentUser} onAdd={onAddRecipient} />
@@ -33,7 +26,7 @@ export default function SendPage({ currentUser, users, onAddRecipient, transacti
         onGoHome={() => {
           window.location.hash = ''
           onBack()
-      }}
+        }}
       />
     )
   }
