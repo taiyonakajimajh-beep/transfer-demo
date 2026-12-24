@@ -149,10 +149,10 @@ body {
 }
 
 
-/* 請求画面への遷移ボタン */
+/* 送金・請求画面への遷移ボタン（同じ見た目。上の余白だけ違う） */
+.send-button,
 .request-button {
   width: 100%;
-  margin-top: 12px;
   padding: 14px 16px;
   border: none;
   border-radius: 12px;
@@ -162,6 +162,8 @@ body {
   font-weight: bold;
   cursor: pointer;
 }
+.send-button { margin-top: 20px; }
+.request-button { margin-top: 12px; }
 
 /* ヘッダー右側（ログアウトボタン） */
 .heading-right {

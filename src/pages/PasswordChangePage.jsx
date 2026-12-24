@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DigitInput from '../components/DigitInput.jsx'
+import PasswordToggle from '../components/PasswordToggle.jsx'
 import { PASSWORD_LENGTH } from '../lib/password.js'
 import { useI18n } from '../i18n/useI18n.js'
 import './LoginPage.css'
@@ -76,22 +77,7 @@ export default function PasswordChangePage({ onSubmit, onBack }) {
       <div className="password-title">
         <h1>{t('changePassword')}</h1>
         {/* 入力した数字の表示・非表示（3つまとめて） */}
-        <button
-          type="button"
-          className="login-eye password-eye"
-          onClick={() => setShow(!show)}
-          aria-label={t(show ? 'hidePassword' : 'showPassword')}
-          aria-pressed={show}
-          title={t(show ? 'hidePassword' : 'showPassword')}
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
-            fill="none" stroke="currentColor" strokeWidth="2"
-            strokeLinecap="round" strokeLinejoin="round">
-            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-            <circle cx="12" cy="12" r="3" />
-            {!show && <line x1="3" y1="3" x2="21" y2="21" />}
-          </svg>
-        </button>
+        <PasswordToggle className="login-eye password-eye" shown={show} onToggle={() => setShow(!show)} />
       </div>
 
       <form onSubmit={handleSubmit}>

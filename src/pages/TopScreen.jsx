@@ -8,7 +8,6 @@ import { formatAmount } from '../lib/format.js'
 import { useI18n } from '../i18n/useI18n.js'
 
 // 口座ホームに出す取引履歴の件数
-// 口座ホームに出す取引履歴の件数
 const RECENT_COUNT = 5
 
 export default function TopScreen({ user, users, history, onGoToSend, onGoToRequest, onLogout, onGoToIcon, onGoToHistory, onGoToNotifications, onGoToPassword, unreadCount = 0 }) {
@@ -84,59 +83,35 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
           <span>{t('yenUnit')}</span>
         </p>
       </section>
-      
-      <button
-        type="button"
-        className="send-button"
-        onClick={onGoToSend}
-        style={{
-          width: "100%",
-          marginTop: "20px",
-          padding: "14px 16px",
-          border: "none",
-          borderRadius: "12px",
-          background: "linear-gradient(115deg, #960022, #d50930)",
-          color: "#ffffff",
-          fontSize: "16px",
-          fontWeight: "bold",
-          cursor: "pointer",
-  }}
->
-  {t('sendMoney')}
-</button>
 
+      <button type="button" className="send-button" onClick={onGoToSend}>
+        {t('sendMoney')}
+      </button>
+      <button type="button" className="request-button" onClick={() => onGoToRequest()}>
+        {t('requestMoney')}
+      </button>
 
-{/* 請求画面への遷移ボタンのコード */}
-<button
-  type="button"
-  className="request-button"
-  onClick={() => onGoToRequest()}
->
-  {t('requestMoney')}
-</button>
-
-
-  {/* 取引履歴（最新5件） */}
-    <section className="history" aria-labelledby="history-title">
-    <h2 id="history-title">{t('history')}</h2>
-    {recentHistory.length === 0 ? (
-      <p className="history-empty">{t('historyEmpty')}</p>
-    ) : (
-      <>
-        <HistoryList
-          items={recentHistory}
-          users={users}
-          user={user}
-          onGoToSend={onGoToSend}
-          onGoToRequest={onGoToRequest}
-        />
-        {/* 全件を表示する取引履歴ページへ */}
-        <button type="button" className="history-more" onClick={onGoToHistory}>
-          {t('viewAllHistory', { count: history.length })}
-        </button>
-      </>
-    )}
-  </section>
+      {/* 取引履歴（最新5件） */}
+      <section className="history" aria-labelledby="history-title">
+        <h2 id="history-title">{t('history')}</h2>
+        {recentHistory.length === 0 ? (
+          <p className="history-empty">{t('historyEmpty')}</p>
+        ) : (
+          <>
+            <HistoryList
+              items={recentHistory}
+              users={users}
+              user={user}
+              onGoToSend={onGoToSend}
+              onGoToRequest={onGoToRequest}
+            />
+            {/* 全件を表示する取引履歴ページへ */}
+            <button type="button" className="history-more" onClick={onGoToHistory}>
+              {t('viewAllHistory', { count: history.length })}
+            </button>
+          </>
+        )}
+      </section>
 
       {/* ログアウトのマークを押したときの確認 */}
       {confirmingLogout && (
@@ -149,9 +124,5 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
         />
       )}
     </main>
-
-    
   )
 }
-
-

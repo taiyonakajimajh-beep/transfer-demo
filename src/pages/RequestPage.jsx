@@ -15,82 +15,68 @@ export default function RequestPage({ requesterId, partner, onCreateRequest, onB
   const isOver = Number(digits) > REQUEST_LIMIT
   const isValid = digits !== '' && !isOver
   const [message, setMessage] = useState('')
-  // ボタンの下に出すお知らせ（コピー完了・エラー）
+  // 作った請求リンク（まだ作っていなければ空）と、ボタンの下に出すお知らせ（コピー完了・エラー）
   const [requestLink, setRequestLink] = useState('')
   const [notice, setNotice] = useState('')
   const [showQR, setShowQR] = useState(false)
 
-  // 請求リンクを作ってクリップボードにコピーする
+  // 金額やメッセージを変えたら、作ったリンクとQRコードは使わない（次に押したときに作り直す）
+  const resetShare = () => {
+    setRequestLink('')
+    setShowQR(false)
+    setNotice('')
+  }
+
   // リンクコピーとQRコード表示の共通処理
-const handleShare = async (mode) => {
-  if (!isValid) return
+  // まだ請求を作っていなければ作成して記録し、そのリンクをコピーする（またはQRコードを開閉する）
+  const handleShare = async (mode) => {
+    if (!isValid) return
 
-  let link = requestLink
-
-  // まだ請求を作成していない場合だけ新規作成
-  if (!link) {
-    try {
-      const draft = createRequestLink({
-        amount: digits,
-        message,
-        requesterId,
-      })
-
-      link = onCreateRequest(draft)
-
+    let link = requestLink
+    if (!link) {
+      try {
+        link = onCreateRequest(createRequestLink({ amount: digits, message, requesterId }))
+      } catch (error) {
+        setNotice(error.message)
+        return
+      }
       if (!link) {
         setNotice(t('linkSaveFailed'))
         return
       }
-
       setRequestLink(link)
-    } catch (error) {
-      setNotice(error.message)
+    }
+
+    if (mode === 'qr') {
+      setShowQR(!showQR)
+      setNotice('')
       return
+    }
+
+    setShowQR(false)
+    try {
+      await navigator.clipboard.writeText(link)
+      setNotice(t('linkCopied'))
+    } catch {
+      setNotice(t('linkCopyFailed'))
     }
   }
 
-  // QRコードを表示・非表示
-  if (mode === 'qr') {
-    setShowQR(!showQR)
-    setNotice('')
-    return
-  }
-
-  // リンクをコピー
-  setShowQR(false)
-
-  try {
-    await navigator.clipboard.writeText(link)
-    setNotice(t('linkCopied'))
-  } catch {
-    setNotice(t('linkCopyFailed'))
-  }
-}
   return (
     <main className="home request">
       <header className="heading">
-        <button
-          type="button"
-          className="request-back"
-          onClick={onBack}
-        >
+        <button type="button" className="request-back" onClick={onBack}>
           ← {t('requestChoice')}
         </button>
       </header>
 
-     <h1 className="request-title">{t('linkTitle')}</h1> 
-      {partner && (
-  <p className="notice">
-    {t('linkFor', { name: partner.name })}
-  </p>
-)}
+      <h1 className="request-title">{t('linkTitle')}</h1>
+      {partner && <p className="notice">{t('linkFor', { name: partner.name })}</p>}
 
       <section className="request-section">
         <h2>
           <label htmlFor="request-amount">{t('requestAmount')}</label>
         </h2>
-
         <div className={'request-input' + (amountError || isOver ? ' error' : '')}>
           <AmountInput
             aria-invalid={!!amountError || isOver}
@@ -100,19 +86,15 @@ const handleShare = async (mode) => {
             value={amountInput}
             onValueChange={text => {
               setAmountInput(text)
-              setRequestLink('')
-              setShowQR(false)
-              setNotice('')
+              resetShare()
             }}
           />
           <span>{t('yenUnit')}</span>
         </div>
-
         <p className="request-error" aria-live="polite">
           {tText(amountError)}
           {isOver && t('overRequestLimit', { amount: formatAmount(REQUEST_LIMIT) })}
         </p>
-
       </section>
 
       <section className="request-section">
@@ -126,63 +108,53 @@ const handleShare = async (mode) => {
           value={message}
           onChange={(event) => {
             setMessage(event.target.value)
-            setRequestLink('')
-            setShowQR(false)
-            setNotice('')
+            resetShare()
           }}
           rows={3}
           maxLength={MESSAGE_LIMIT}
         />
       </section>
 
-     <section className="request-section">
-  <h2>{t('shareTitle')}</h2>
+      <section className="request-section">
+        <h2>{t('shareTitle')}</h2>
+        <div className="share-buttons">
+          <button
+            type="button"
+            className="request-copy"
+            disabled={!isValid}
+            onClick={() => handleShare('copy')}
+          >
+            {t('linkCopy')}
+          </button>
+          <button
+            type="button"
+            className="request-copy"
+            disabled={!isValid}
+            aria-expanded={showQR}
+            onClick={() => handleShare('qr')}
+          >
+            {t(showQR ? 'qrHide' : 'qrShow')}
+          </button>
+        </div>
+      </section>
 
-  <div className="share-buttons">
-    <button
-      type="button"
-      className="request-copy"
-      disabled={!isValid}
-      onClick={() => handleShare('copy')}
-    >
-      {t('linkCopy')}
-    </button>
+      {showQR && requestLink && (
+        <div className="qr-area">
+          <p className="qr-amount">{money(Number(digits))}</p>
+          <QRCodeSVG
+            value={requestLink}
+            size={200}
+            marginSize={4}
+            bgColor="#ffffff"
+            fgColor="#000000"
+            title={t('qrName')}
+          />
+          <p>{t('qrScan')}</p>
+          <small>{t('qrOnePerson')}</small>
+        </div>
+      )}
 
-    <button
-      type="button"
-      className="request-copy"
-      disabled={!isValid}
-      aria-expanded={showQR}
-      onClick={() => handleShare('qr')}
-    >
-      {t(showQR ? 'qrHide' : 'qrShow')}
-    </button>
-  </div>
-</section>
-
-{showQR && requestLink && (
-  <div className="qr-area">
-    <p className="qr-amount">
-      {money(Number(digits))}
-    </p>
-
-    <QRCodeSVG
-      value={requestLink}
-      size={200}
-      marginSize={4}
-      bgColor="#ffffff"
-      fgColor="#000000"
-      title={t('qrName')}
-    />
-
-    <p>{t('qrScan')}</p>
-    <small>{t('qrOnePerson')}</small>
-  </div>
-)}
-
-<p className="request-copied" aria-live="polite">
-  {tText(notice)}
-</p>
+      <p className="request-copied" aria-live="polite">{tText(notice)}</p>
 
       {/* リンクを作ってコピーしたあとは、口座ホームへ戻れるようにする */}
       {requestLink && onHome && (

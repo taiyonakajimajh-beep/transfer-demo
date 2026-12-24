@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import './LoginPage.css'
 import ThemeButton from '../components/ThemeButton.jsx'
 import AdBanner from '../components/AdBanner.jsx'
+import PasswordToggle from '../components/PasswordToggle.jsx'
+import { PASSWORD_LENGTH } from '../lib/password.js'
 import { useI18n } from '../i18n/useI18n.js'
 import LanguageSwitch from '../i18n/LanguageSwitch.jsx'
 
@@ -165,7 +167,7 @@ export default function LoginPage({ users, onLogin }) {
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               placeholder={t('passwordPlaceholder')}
-              maxLength={1}
+              maxLength={PASSWORD_LENGTH}
               value={password}
               disabled={isLocked}
               onValueChange={digits => {
@@ -174,24 +176,7 @@ export default function LoginPage({ users, onLogin }) {
               }}
               aria-describedby="login-error"
             />
-            {/* パスワードの表示・非表示を切り替える目のマーク */}
-            <button
-              type="button"
-              className="login-eye"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={t(showPassword ? 'hidePassword' : 'showPassword')}
-              aria-pressed={showPassword}
-              title={t(showPassword ? 'hidePassword' : 'showPassword')}
-            >
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"
-                fill="none" stroke="currentColor" strokeWidth="2"
-                strokeLinecap="round" strokeLinejoin="round">
-                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-                <circle cx="12" cy="12" r="3" />
-                {/* 表示中でないときは斜線を引いて「隠している」ことを示す */}
-                {!showPassword && <line x1="3" y1="3" x2="21" y2="21" />}
-              </svg>
-            </button>
+            <PasswordToggle shown={showPassword} onToggle={() => setShowPassword(!showPassword)} />
           </div>
         </section>
 
@@ -205,7 +190,6 @@ export default function LoginPage({ users, onLogin }) {
           {t('login')}
         </button>
       </form>
-
 
       {/* 広告バナー（ログイン情報一覧はこの下。スクロールで見る） */}
       <AdBanner />

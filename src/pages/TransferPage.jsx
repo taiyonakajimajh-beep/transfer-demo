@@ -16,10 +16,10 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
   const [sent, setSent] = useState(false)
   const [reviewing, setReviewing] = useState(false)
   const [failed, setFailed] = useState(false)
-  //送金時に入力できる任意のメッセージに関する変数↓
+  // 送金といっしょに送るメッセージ（任意）と、その文字数
   const [message, setMessage] = useState('')
-  // 現在のメッセージの文字数
   const messageCount = message.length
+  const messageFull = messageCount >= MESSAGE_LIMIT
 
   const amount = Number(digits)
   const isOver = amount > TRANSFER_LIMIT
@@ -31,7 +31,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
     setFailed(false)
   }
 
-    // 入力画面では、まだ残高も履歴も変更しない
+  // 入力画面では、まだ残高も履歴も変更しない
   const handleSubmit = (event) => {
     event.preventDefault()
     if (!isValid) return
@@ -71,14 +71,10 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
       </header>
 
       {/* ホーム画面へ戻るボタン */}
-        {!sent && (
-          <button
-            type="button"
-            className="transfer-home"
-            onClick={onGoHome}
-          >
-            {t('backToHomeLink')}
-          </button>
+      {!sent && (
+        <button type="button" className="transfer-home" onClick={onGoHome}>
+          {t('backToHomeLink')}
+        </button>
       )}
 
       {sent ? (
@@ -143,12 +139,7 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
           </section>
 
           <section className="transfer-section">
-            <h2>
-              <label htmlFor="transfer-message">
-                  {t('messageOptional')}
-              </label>
-            </h2>
-
+            <h2><label htmlFor="transfer-message">{t('messageOptional')}</label></h2>
             <textarea
               id="transfer-message"
               className="transfer-message"
@@ -159,19 +150,11 @@ export default function TransferPage({ recipient, balance, onTransfer, onBack, o
               maxLength={MESSAGE_LIMIT}
             />
 
-            {/* メッセージの文字数表示 */}
-            <p className={`transfer-message-count ${messageCount >= MESSAGE_LIMIT ? 'limit' : ''}`}>
-                {t('messageCount', { count: messageCount, limit: MESSAGE_LIMIT })}
+            {/* メッセージの文字数と、上限に達したときの警告 */}
+            <p className={`transfer-message-count ${messageFull ? 'limit' : ''}`}>
+              {t('messageCount', { count: messageCount, limit: MESSAGE_LIMIT })}
             </p>
-
-            {/* 文字数上限に達した場合の警告 */}
-            {messageCount >= MESSAGE_LIMIT && (
-              <p className="transfer-message-warning">
-                {t('messageFull')}
-              </p>
-        )}
-
-
+            {messageFull && <p className="transfer-message-warning">{t('messageFull')}</p>}
           </section>
 
           <button type="submit" className="transfer-submit" disabled={!isValid}>
