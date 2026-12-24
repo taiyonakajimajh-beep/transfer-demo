@@ -41,15 +41,16 @@ export default function SplitSlot({ people, total, onBack, onNext }) {
   const audio = useRef(null)
   const timers = useRef([])
   const started = useRef(false)
+  const [reduced, setReduced] = useState(false)
   useEffect(() => () => {
     if (animation.current !== null) cancelAnimationFrame(animation.current)
     timers.current.forEach(clearTimeout)
     audio.current?.close()
   }, [])
+  // Hook（useState など）はすべてこの上で呼ぶ。途中で return すると、描き直しのたびに Hook の数が変わって壊れる
   if (!plan) return <button type="button" onClick={onBack}>{t('slotChanged')}</button>
   const { base, remainder } = plan
   const spinning = picked !== null && !done
-  const [reduced, setReduced] = useState(false)
   const winner = people[picked]
 
   function toggleAudio() {
