@@ -1,11 +1,12 @@
 {
+  "demoBalanceVersion": 1,
   "userTable": [
     {
       "id": "1",
       "name": "青山 そら",
       "icon": "青",
       "kozaBango": "0123456",
-      "zandaka": 80000,
+      "zandaka": 100000,
       "password": "1",
       "recipientIds": [
         "2",
@@ -18,7 +19,7 @@
       "name": "桜井 花",
       "icon": "桜",
       "kozaBango": "0234567",
-      "zandaka": 30000,
+      "zandaka": 100000,
       "password": "2",
       "recipientIds": [
         "1",
@@ -31,7 +32,7 @@
       "name": "高橋 陸",
       "icon": "高",
       "kozaBango": "1345678",
-      "zandaka": 10000,
+      "zandaka": 100000,
       "password": "3",
       "recipientIds": [
         "1",
@@ -44,7 +45,7 @@
       "name": "森 美月",
       "icon": "森",
       "kozaBango": "2456789",
-      "zandaka": 1000,
+      "zandaka": 100000,
       "password": "4",
       "recipientIds": [
         "1",
@@ -57,7 +58,7 @@
       "name": "山田 太郎",
       "icon": "山",
       "kozaBango": "1234567",
-      "zandaka": 10000,
+      "zandaka": 100000,
       "password": "5",
       "recipientIds": []
     },
@@ -66,7 +67,7 @@
       "name": "佐藤 美咲",
       "icon": "佐",
       "kozaBango": "3456789",
-      "zandaka": 10000,
+      "zandaka": 100000,
       "password": "6",
       "recipientIds": []
     },
@@ -75,7 +76,7 @@
       "name": "Alex Smith",
       "icon": "A",
       "kozaBango": "4567890",
-      "zandaka": 10000,
+      "zandaka": 100000,
       "password": "7",
       "recipientIds": []
     }
