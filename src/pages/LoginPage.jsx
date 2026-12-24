@@ -203,7 +203,11 @@ export default function LoginPage({ users, onLogin }) {
       <p className="notice">練習用の架空の口座です。</p>
 
       {/* 広告バナー（ログイン情報一覧はこの下。スクロールで見る） */}
-      <AdBanner />
+        <AdBanner
+        tag="お知らせ"
+        title={'御社が第一志望です。v1.0\nをリリースしました'}
+        text={'送金・請求・割り勘・QRコードに対応。\n次のアップデートは、御社で配信予定です。'}
+      />
 
       {/* TODO: 後で消す（動作確認用に、各メンバーのログイン情報を表示） */}
       <section className="login-hint" aria-labelledby="login-hint-title">

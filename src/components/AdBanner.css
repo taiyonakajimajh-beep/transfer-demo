@@ -31,11 +31,15 @@
   color: #ac0025;
   font-size: 1.2rem;
   font-weight: 700;
+  /* 文言の中の改行（\n）をそのまま改行として表示する */
+  white-space: pre-line;
 }
 
 .ad-banner-text {
   color: #695b60;
   font-size: 0.85rem;
+  /* 文言の中の改行（\n）をそのまま改行として表示する */
+  white-space: pre-line;
 }
 
 /* ナイトモード */
