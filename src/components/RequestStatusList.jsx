@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import './RequestStatusPage.css'
-import CollectionActions from '../components/CollectionActions.jsx'
-import { UserIcon } from '../components/icons.jsx'
+import './RequestStatusList.css'
+import CollectionActions from './CollectionActions.jsx'
+import { UserIcon } from './icons.jsx'
 import { requestStatus } from '../lib/requestStatus.js'
-import { requestHash } from '../lib/createRequestLink.js'
+import { requestUrl } from '../lib/createRequestLink.js'
+import { findUser } from '../lib/users.js'
 import { shareOf, shareSum } from '../lib/splitSlot.js'
 import { formatAmount, formatDate } from '../lib/format.js'
 import { useI18n } from '../i18n/useI18n.js'
@@ -13,6 +14,33 @@ const FIRST_COUNT = 3
 
 // リンクで送る請求か（宛先 toId がなく、割り勘・一括請求でもないもの）
 const isLinkRequest = item => !item.toId && !item.group
+
+// 人の横に付ける印（支払済み・未払い・キャンセル・手動終了）
+const MARKS = { paid: '✓', unpaid: '!', cancelled: '−', manual: '−' }
+
+// アイコン＋名前を並べる（支払済み・未払いなどで共通）。割り勘スロットのときは1人ずつの金額も出す
+function PersonList({ ids, kind, item, users }) {
+  const { t, money } = useI18n()
+  return (
+    <ul className={'status-people ' + kind}>
+      {ids.map(id => {
+        const person = findUser(users, id)
+        return (
+          <li key={id}>
+            <span className="status-person-icon">
+              <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
+              <span className="status-mark" aria-hidden="true">{MARKS[kind]}</span>
+            </span>
+            <span>
+              {person?.name ?? t('unknownUser')}
+              {item.group?.amounts && <small className="status-person-share">{money(shareOf(item, id))}</small>}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 // 自分が出した請求の一覧（お知らせ画面の中で使う）
 // 請求ごとに、支払った人と、まだ払っていない人を表示する
@@ -29,7 +57,7 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
 
   // 記録した請求から、元と同じ請求リンクを作り直してコピーする
   const copyLink = async (item) => {
-    const link = window.location.origin + window.location.pathname + requestHash(item)
+    const link = requestUrl(item)
     try {
       await navigator.clipboard.writeText(link)
       setCopiedId(item.requestId)
@@ -38,28 +66,6 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
       window.prompt(t('copyThisLink'), link)
     }
   }
-
-  // ユーザーIDから名前・アイコンを探す
-  const findUser = id => users.find(user => user.id === id)
-
-  // アイコン＋名前を並べる（支払済み・未払いで共通）
-  const marks = { paid: '✓', unpaid: '!', cancelled: '−', manual: '−' }
-  const PersonList = ({ ids, kind, item }) => (
-    <ul className={'status-people ' + kind}>
-      {ids.map(id => {
-        const person = findUser(id)
-        return (
-          <li key={id}>
-            <span className="status-person-icon">
-              <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
-              <span className="status-mark" aria-hidden="true">{marks[kind]}</span>
-            </span>
-            <span>{person?.name ?? t('unknownUser')}{item.group?.amounts && <small style={{display:'block'}}>{money(shareOf(item, id))}</small>}</span>
-          </li>
-        )
-      })}
-    </ul>
-  )
 
   if (requests.length === 0) {
     return <p className="status-empty">{t('noMyRequests')}</p>
@@ -114,14 +120,14 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
             {cancelled.length > 0 && (
               <>
                 <h3 className="status-heading cancelled">{t('declinedCount', { count: cancelled.length })}</h3>
-                <PersonList item={item} ids={cancelled} kind="cancelled" />
+                <PersonList users={users} item={item} ids={cancelled} kind="cancelled" />
               </>
             )}
 
             {manual.length > 0 && (
               <>
                 <h3 className="status-heading manual">{t('endedCount', { count: manual.length })}</h3>
-                <PersonList item={item} ids={manual} kind="manual" />
+                <PersonList users={users} item={item} ids={manual} kind="manual" />
                 <p className="status-date">{t('splitEndedAt', { date: formatDate(item.endedAt) })}</p>
               </>
             )}
@@ -134,13 +140,13 @@ export default function RequestStatusList({ requests, users, onCollection, onHid
             </h3>
             {paidIds.length === 0
               ? targetCount > 0 && !manual.length && <p className="status-none">{t('nobodyPaid')}</p>
-              : <PersonList item={item} ids={paidIds} kind="paid" />}
+              : <PersonList users={users} item={item} ids={paidIds} kind="paid" />}
 
             {/* 請求が届いているが、まだ払っていない人 */}
             {item.unpaidIds.length > 0 && (
               <>
                 <h3 className="status-heading unpaid">{t('unpaidCount', { count: item.unpaidIds.length })}</h3>
-                <PersonList item={item} ids={item.unpaidIds} kind="unpaid" />
+                <PersonList users={users} item={item} ids={item.unpaidIds} kind="unpaid" />
               </>
             )}
             {/* 割り勘・一括請求は専用の操作だけを表示する */}

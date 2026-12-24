@@ -2,11 +2,15 @@ import { shareSum } from './splitSlot.js'
 import { historyFor, receivedRequestsFor, requestStatusFor } from './payment.js'
 import { requestCompletion } from './requestStatus.js'
 import { yen } from './format.js'
+import { findUser } from './users.js'
 // お知らせ（通知）の一覧と、既読の管理
 
 // ユーザーごとに「既読にしたお知らせの id」を保存するキー
 // （「開いたら全部既読」だったころの記録の影響を受けないよう、キーの名前を分けている）
 const seenKey = 'transfer-demo.notificationsRead'
+
+// ユーザーごとに「一覧から消したお知らせの id」を保存するキー（お知らせ画面の「既読を削除」）
+const deletedKey = 'transfer-demo.notificationsDeleted'
 
 // 請求データは残し、この口座で一覧から消したIDだけを別に保存する。
 const dismissedKey = userId => 'transfer-demo.dismissedRequests.v1:' + userId
@@ -104,7 +108,7 @@ export function notificationsFor(data, userId, myRequests = requestStatusFor(dat
   // ※ 届いた請求は「支払いが必要な請求」として別に表示する（receivedRequestsFor）
   for (const item of historyFor(data, userId)) {
     if (item.type !== 'received') continue
-    const from = (data.userTable ?? []).find(user => user.id === item.partnerId)
+    const from = findUser(data.userTable ?? [], item.partnerId)
     const receipt = `${from?.name ?? '不明なユーザー'}さんから${yen(item.amount)}を受け取りました`
     const individual = paidIndividuals.has(item.requestId)
     list.push({
@@ -117,15 +121,25 @@ export function notificationsFor(data, userId, myRequests = requestStatusFor(dat
   return list.sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
 }
 
-// 既読にしたお知らせの id の一覧（まだ1件も見ていなければ空）
-// 日時ではなく id で覚えるので、あとから届いた古い日付のお知らせも未読になる
-export function readSeenIds(userId) {
+// ===== ユーザーごとの id の一覧（既読・削除で共通の保存のしかた） =====
+// 1つのキーに { ユーザーID: [id, ...], ... } の形でまとめて保存する
+
+// 保存してある id の一覧（なければ・読めなければ空）
+function readUserIds(key, userId) {
   try {
-    const ids = JSON.parse(localStorage.getItem(seenKey))?.[userId]
+    const ids = JSON.parse(localStorage.getItem(key))?.[userId]
     return Array.isArray(ids) ? ids : []
   } catch {
     return []
   }
+}
+
+// id の一覧に idsToAdd を足して保存する（保存できなければ例外を投げる）
+function addUserIds(key, userId, idsToAdd, currentIds) {
+  const all = JSON.parse(localStorage.getItem(key)) ?? {}
+  const before = Array.isArray(all[userId]) ? all[userId] : []
+  const ids = mergeSeenIds(before, idsToAdd, currentIds)
+  localStorage.setItem(key, JSON.stringify({ ...all, [userId]: ids }))
 }
 
 // 既読の一覧に新しく既読にした id を足す。
@@ -136,14 +150,17 @@ export function mergeSeenIds(before, idsToAdd, currentIds) {
   return [...new Set([...kept, ...idsToAdd])]
 }
 
+// 既読にしたお知らせの id の一覧（まだ1件も見ていなければ空）
+// 日時ではなく id で覚えるので、あとから届いた古い日付のお知らせも未読になる
+export function readSeenIds(userId) {
+  return readUserIds(seenKey, userId)
+}
+
 // 指定したお知らせ（id の配列）を既読として記録する
 // currentIds を渡すと、今お知らせに出ていない古い既読の記録を一緒に片付ける
 export function saveSeenIds(userId, idsToAdd, currentIds) {
   try {
-    const all = JSON.parse(localStorage.getItem(seenKey)) ?? {}
-    const before = Array.isArray(all[userId]) ? all[userId] : []
-    const ids = mergeSeenIds(before, idsToAdd, currentIds)
-    localStorage.setItem(seenKey, JSON.stringify({ ...all, [userId]: ids }))
+    addUserIds(seenKey, userId, idsToAdd, currentIds)
   } catch {
     // 保存できなくても画面の表示には影響させない
   }
@@ -157,7 +174,6 @@ export function countUnread(notifications, seenIds) {
 // ===== 既読のお知らせの削除（お知らせ画面の「既読を削除」） =====
 // お知らせは取引履歴などから毎回作り直すので、消すのは「表示だけ」。
 // 消したお知らせの id をユーザーごとに覚えておき、一覧から除く（取引履歴や請求の記録は消さない）
-const deletedKey = 'transfer-demo.notificationsDeleted'
 
 // 消したお知らせを除いた一覧
 export function withoutDeleted(notifications, deletedIds) {
@@ -166,22 +182,14 @@ export function withoutDeleted(notifications, deletedIds) {
 
 // 消したお知らせの id の一覧
 export function readDeletedIds(userId) {
-  try {
-    const ids = JSON.parse(localStorage.getItem(deletedKey))?.[userId]
-    return Array.isArray(ids) ? ids : []
-  } catch {
-    return []
-  }
+  return readUserIds(deletedKey, userId)
 }
 
-// お知らせ（id の配列）を消したことにする。
+// お知らせ（id の配列）を消したことにする。保存できたら true
 // currentIds（今作られるお知らせ全部の id）にないものは片付けて、記録が増え続けないようにする
 export function saveDeletedIds(userId, idsToAdd, currentIds) {
   try {
-    const all = JSON.parse(localStorage.getItem(deletedKey)) ?? {}
-    const before = Array.isArray(all[userId]) ? all[userId] : []
-    const ids = mergeSeenIds(before, idsToAdd, currentIds)
-    localStorage.setItem(deletedKey, JSON.stringify({ ...all, [userId]: ids }))
+    addUserIds(deletedKey, userId, idsToAdd, currentIds)
     return true
   } catch {
     return false

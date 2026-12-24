@@ -260,3 +260,8 @@ html[data-theme="dark"] .home .status-more:hover { background: var(--soft); }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* 割り勘スロットで、名前の下に出す1人ずつの金額 */
+.status-person-share {
+  display: block;
+}

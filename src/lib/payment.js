@@ -2,6 +2,7 @@ import { shareOf } from './splitSlot.js'
 import { groupPayment, batchCancelled, manuallyClosed } from './groupRequest.js'
 import { MESSAGE_LIMIT, REQUEST_LIMIT, TRANSFER_LIMIT } from './limits.js'
 import { newRequestToken } from './createRequestLink.js'
+import { findUser } from './users.js'
 
 // 請求リンク（#request?...）を読む
 // requests（保存してある請求の記録）を渡したときは、記録と照らし合わせる（アプリの中ではこちら）
@@ -56,8 +57,8 @@ export function paymentFor(data, requestId, userId) {
 }
 
 export function transfer(data, senderId, recipientId, amount, request = null, message = '') {
-  const from = data.userTable.find(user => user.id === senderId)
-  const to = data.userTable.find(user => user.id === recipientId)
+  const from = findUser(data.userTable, senderId)
+  const to = findUser(data.userTable, recipientId)
   if (!from || !to || from === to || !Number.isSafeInteger(amount) || amount < 1) return null
   if (typeof message !== 'string' || message.length > MESSAGE_LIMIT) return null
   // 上限（limits.js）を超える送金・支払いはできない。画面を通さずに呼ばれても止める

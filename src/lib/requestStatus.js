@@ -31,30 +31,31 @@ export function requestCompletion(item) {
   return null
 }
 
-// 自分が出した請求を「一覧に出さない」ようにする（お知らせ画面の「一覧から削除」）
-// 支払いの記録や取引履歴とのつながりを残すため、請求の記録そのものは消さずに hidden を付ける。
-// 請求した本人の請求でなければ、何も変えずにそのまま返す
-export function hideRequest(data, requestId, userId) {
+// 自分が出した請求1件に changes を書き足す。請求した本人の請求でなければ、何も変えずにそのまま返す
+function updateOwnRequest(data, requestId, userId, changes) {
   const target = (data.requests ?? []).find(item => item.requestId === requestId)
   if (!target || target.requesterId !== userId) return data
   return {
     ...data,
-    requests: data.requests.map(item => (item === target ? { ...item, hidden: true } : item)),
+    requests: data.requests.map(item => (item === target ? { ...item, ...changes } : item)),
   }
+}
+
+// 自分が出した請求を「一覧に出さない」ようにする（お知らせ画面の「一覧から削除」）
+// 支払いの記録や取引履歴とのつながりを残すため、請求の記録そのものは消さずに hidden を付ける。
+export function hideRequest(data, requestId, userId) {
+  return updateOwnRequest(data, requestId, userId, { hidden: true })
 }
 
 // 自分が出した請求を取り消す（お知らせ画面の「取り消す」）
 // cancelled を付けて、これ以降は支払えないようにする。一覧からも消す（hidden）。
-// すでに支払った人の記録や取引履歴はそのまま残る。請求した本人でなければ何も変えない
+// すでに支払った人の記録や取引履歴はそのまま残る。
 export function cancelRequest(data, requestId, userId, now = Date.now()) {
-  const target = (data.requests ?? []).find(item => item.requestId === requestId)
-  if (!target || target.requesterId !== userId) return data
-  return {
-    ...data,
-    requests: data.requests.map(item => (item === target
-      ? { ...item, cancelled: true, cancelledAt: new Date(now).toISOString(), hidden: true }
-      : item)),
-  }
+  return updateOwnRequest(data, requestId, userId, {
+    cancelled: true,
+    cancelledAt: new Date(now).toISOString(),
+    hidden: true,
+  })
 }
 
 // その請求が取り消されているか

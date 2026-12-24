@@ -3,6 +3,7 @@ import './CollectionActions.css'
 import { shareOf, shareSum } from '../lib/splitSlot.js'
 import { formatAmount, formatDate } from '../lib/format.js'
 import { useI18n } from '../i18n/useI18n.js'
+import { findUser } from '../lib/users.js'
 
 export default function CollectionActions({ item, users, onCollection }) {
   const { t, tText, money } = useI18n()
@@ -17,7 +18,7 @@ export default function CollectionActions({ item, users, onCollection }) {
   const split = item.group.mode === 'split'
   const closing = action === 'complete'
   const changed = ids.some(id => !unpaid.includes(id)) || (closing && ids.length !== unpaid.length)
-  const name = id => users.find(user => user.id === id)?.name ?? t('unknownUser')
+  const name = id => findUser(users, id)?.name ?? t('unknownUser')
 
   function open(mode) {
     setAction(mode)

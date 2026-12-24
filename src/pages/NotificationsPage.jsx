@@ -2,9 +2,10 @@ import { useRef, useState } from 'react'
 import './NotificationsPage.css'
 import { requestHash } from '../lib/createRequestLink.js'
 import { UserIcon } from '../components/icons.jsx'
-import RequestStatusList from './RequestStatusPage.jsx'
+import RequestStatusList from '../components/RequestStatusList.jsx'
 import { formatAmount, formatDate } from '../lib/format.js'
 import { useI18n } from '../i18n/useI18n.js'
+import { findUser } from '../lib/users.js'
 
 function DismissButton({ name, item, onDismiss }) {
   const { t } = useI18n()
@@ -88,7 +89,7 @@ export default function NotificationsPage({ requests = [], hiddenBatches = [], m
           <h2 id="unpaid-title">{t('unpaidRequests', { count: requests.length })}</h2>
           <ul>
             {requests.map(item => {
-              const from = users.find(user => user.id === item.requesterId)
+              const from = findUser(users, item.requesterId)
               return (
                 <li key={item.requestId} className="unpaid-item">
                   <span className="avatar" aria-hidden="true"><UserIcon user={from} /></span>
@@ -125,7 +126,7 @@ export default function NotificationsPage({ requests = [], hiddenBatches = [], m
           <p>{t('hiddenRequestsNote')}</p>
           <ul>
             {hiddenBatches.map(item => {
-              const name = users.find(u => u.id === item.requesterId)?.name ?? t('unknownUser')
+              const name = findUser(users, item.requesterId)?.name ?? t('unknownUser')
               return (
                 <li key={item.requestId} className="unpaid-item">
                   <span className="unpaid-info">

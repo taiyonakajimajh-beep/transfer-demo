@@ -1,3 +1,5 @@
+import { findUser } from './users.js'
+
 // デモ口座の氏名と頭文字は最新の定義を使い、残高や選択した画像は維持する。
 export function restoreAccounts(saved, defaults) {
   const users = saved.userTable.map(user => {
@@ -26,7 +28,7 @@ export function findRecipient(users, owner, number, purpose = 'send') {
 }
 
 export function addRecipient(data, ownerId, recipientId) {
-  const owner = data.userTable.find(user => user.id === ownerId)
+  const owner = findUser(data.userTable, ownerId)
   if (!owner || ownerId === recipientId || !data.userTable.some(user => user.id === recipientId)) return null
   if (owner.recipientIds.includes(recipientId)) return data
   const userTable = data.userTable.map(user => user === owner

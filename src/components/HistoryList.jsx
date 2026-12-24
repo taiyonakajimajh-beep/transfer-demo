@@ -1,7 +1,8 @@
-import { useState,useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { UserIcon } from './icons.jsx'
 import { formatDate } from '../lib/format.js'
 import { useI18n } from '../i18n/useI18n.js'
+import { findUser } from '../lib/users.js'
 
 // 新しい順に並べ替える
 export function sortByNewest(history) {
@@ -87,13 +88,10 @@ export default function HistoryList({ items, users, user, onGoToSend, onGoToRequ
   // 送金・請求の選択欄を開いている取引のID
   const [openId, setOpenId] = useState(null)
 
-  // 相手のIDから、ユーザー情報（名前・アイコン）を探す
-  const findUser = (id) => users.find(person => person.id === id)
-
   return (
     <ul className="history-list">
       {items.map(item => {
-        const partner = findUser(item.partnerId)
+        const partner = findUser(users, item.partnerId)
         const isSent = item.type === 'sent'
         // 請求されて支払ったお金は「請求の支払い」と書いて、普通の送金と見分ける
         // （送金・受取と同じ文字だけの表示にそろえる）
