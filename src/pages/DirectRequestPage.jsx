@@ -9,6 +9,20 @@ import { REQUEST_LIMIT, MESSAGE_LIMIT } from '../lib/limits.js'
 import { formatAmount } from '../lib/format.js'
 import { useI18n } from '../i18n/useI18n.js'
 
+// 相手1人分のアイコン・名前・口座番号（相手の一覧と、口座番号で見つけた人で共通）
+function PersonInfo({ person }) {
+  const { t } = useI18n()
+  return (
+    <>
+      <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
+      <span className="direct-request-person-info">
+        <span className="direct-request-person-name">{person.name}</span>
+        <span className="direct-request-person-account">{t('accountNumber')}{'　'}{person.kozaBango}</span>
+      </span>
+    </>
+  )
+}
+
 // 相手を指定して請求を送る画面
 // candidates … 選べる相手（登録している送金先）
 // initialPartner … 最初から選んでおく相手（取引履歴から来たときなど。なければ null）
@@ -126,11 +140,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
                       setError('')
                     }}
                   >
-                    <span className="avatar" aria-hidden="true"><UserIcon user={person} /></span>
-                    <span className="direct-request-person-info">
-                      <span className="direct-request-person-name">{person.name}</span>
-                      <span className="direct-request-person-account">{t('accountNumber')}{'　'}{person.kozaBango}</span>
-                    </span>
+                    <PersonInfo person={person} />
                   </button>
                 </li>
               ))}
@@ -177,11 +187,7 @@ export default function DirectRequestPage({ candidates, users, owner, onAddRecip
                 </div>
                 {found.person && (
                   <div className="direct-request-found">
-                    <span className="avatar" aria-hidden="true"><UserIcon user={found.person} /></span>
-                    <span className="direct-request-person-info">
-                      <span className="direct-request-person-name">{found.person.name}</span>
-                      <span className="direct-request-person-account">{t('accountNumber')}{'　'}{found.person.kozaBango}</span>
-                    </span>
+                    <PersonInfo person={found.person} />
                     {!found.registered && (
                       <label className="direct-request-remember">
                         <input
