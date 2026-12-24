@@ -1,51 +1,59 @@
-/* 広告バナー（どの画面でも使える共通部品） */
 .ad-banner {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 250px;
   margin-top: 24px;
-  padding: 20px 16px;
-  border: 1px solid #f0e4e6;
+  overflow: hidden;
   border-radius: 12px;
-  background: linear-gradient(135deg, #fff1f3, #ffe1e7);
-  text-align: center;
+  background: #97072a;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+
+.ad-banner video,
+.ad-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .ad-banner-tag {
   position: absolute;
-  top: 8px;
+  top: 7px;
   left: 8px;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 4px;
-  background: #ffffffcc;
-  color: #695b60;
-  font-size: 0.7rem;
+  background: #ffffffe0;
+  color: #681729;
+  font-size: 0.68rem;
   font-weight: 700;
+  line-height: 1.35;
+  pointer-events: none;
 }
 
-.ad-banner-title {
-  color: #ac0025;
-  font-size: 1.2rem;
-  font-weight: 700;
+.ad-banner-control {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: white;
+  background: transparent;
 }
 
-.ad-banner-text {
-  color: #695b60;
-  font-size: 0.85rem;
+.ad-banner-control svg {
+  box-sizing: content-box;
+  border-radius: 50%;
+  padding: 6px;
+  background: #481120be;
 }
 
-/* ナイトモード */
-html[data-theme="dark"] .ad-banner {
-  background: var(--soft);
-  border-color: var(--line);
-}
-html[data-theme="dark"] .ad-banner-tag {
-  background: var(--field);
-  color: var(--muted);
-}
-html[data-theme="dark"] .ad-banner-title { color: var(--accent); }
-html[data-theme="dark"] .ad-banner-text { color: var(--muted); }
+.ad-banner-control:hover svg { background: #481120; }
+.ad-banner-control:focus-visible { outline: 3px solid #1675dc; outline-offset: -4px; }
+
+html[data-theme="dark"] .ad-banner { outline: 1px solid var(--line); }
+html[data-theme="dark"] .ad-banner-tag { background: var(--field); color: var(--muted); }

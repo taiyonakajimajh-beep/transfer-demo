@@ -84,7 +84,7 @@ export default function TopScreen({ user, users, history, onGoToSend, onGoToRequ
           <span>{t('yenUnit')}</span>
         </p>
       </section>
-      <p className="notice">{t('practiceNotice')}</p>
+      
       <button
         type="button"
         className="send-button"

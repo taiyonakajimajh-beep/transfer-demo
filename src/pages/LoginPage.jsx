@@ -206,7 +206,6 @@ export default function LoginPage({ users, onLogin }) {
         </button>
       </form>
 
-      <p className="notice">{t('practiceNotice')}</p>
 
       {/* 広告バナー（ログイン情報一覧はこの下。スクロールで見る） */}
       <AdBanner />
